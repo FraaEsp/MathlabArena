@@ -870,6 +870,25 @@ input,select,textarea{font-size:16px!important}
 #skipIntro{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:30;min-height:48px}
 @media (min-width:700px){#introVideo{object-fit:contain}}
 </style>
+
+<style id="texStyle">
+.tex{font-family:Georgia,'Times New Roman',serif;font-style:normal;white-space:nowrap}
+.tex .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .12em;line-height:1.15}
+.tex .frac>.num{border-bottom:.09em solid currentColor;padding:0 .28em;text-align:center}
+.tex .frac>.den{padding:0 .28em;text-align:center}
+.tex .sqrt{display:inline-flex;align-items:stretch;vertical-align:middle}
+.tex .sqrt>.rad{font-size:1.15em;line-height:1}
+.tex .sqrt>.vin{border-top:.09em solid currentColor;padding:.05em .15em 0 .05em}
+.tex sup,.tex sub{font-size:.68em;line-height:0}
+.tex .mat{display:inline-grid;vertical-align:middle;gap:.05em .55em;padding:.12em .45em;margin:0 .15em;border-left:.14em solid currentColor;border-right:.14em solid currentColor;border-radius:.55em;text-align:center;line-height:1.25}
+.tex .det{display:inline-grid;vertical-align:middle;gap:.05em .55em;padding:.12em .45em;margin:0 .15em;border-left:.09em solid currentColor;border-right:.09em solid currentColor;text-align:center;line-height:1.25}
+.tex .bigop{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 .1em}
+.tex .bigop>.op{font-size:1.45em;line-height:1}
+.tex .bigop>.bnd{font-size:.62em;line-height:1.1}
+.tex .limop{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05}
+.tex .limop>.bnd{font-size:.62em}
+@media(max-width:430px){.tex{font-size:.98em}.tex .frac>.num,.tex .frac>.den{padding:0 .18em}}
+</style>
 </head>
 <body>
 <div id="classroomBg" aria-hidden="true"><svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
@@ -2160,7 +2179,7 @@ function renderQ(){
   const box=$('qOptions');box.innerHTML='';
   if(q.type==='mc'){
     $('qNumeric').classList.add('hidden');box.classList.remove('hidden');
-    q.options.forEach((o,oi)=>{const b=document.createElement('button');b.className='opt';b.style.setProperty('--d',oi);b.innerHTML=o;b.onclick=()=>answer(o,b);box.appendChild(b);});
+    q.options.forEach((o,oi)=>{const b=document.createElement('button');b.className='opt';b.style.setProperty('--d',oi);b.dataset.raw=o;b.innerHTML=o;b.onclick=()=>answer(o,b);box.appendChild(b);});
   }else{
     box.classList.add('hidden');$('qNumeric').classList.remove('hidden');
     $('numInput').value='';$('numInput').disabled=false;$('numSubmit').disabled=false;updateNumPreview();setMathPadEnabled(true);
@@ -2247,7 +2266,7 @@ function answer(given,btn,timeout){
     else{const v=evalMathExpr(given);ok=isFinite(v)&&Math.abs(v-q.answer)<=q.tol;}
   }
   recordStats(q,ok);dailyCount();if(G.mode==='test'&&G.log)G.log.push({level:q.level,ok:ok});
-  document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.innerHTML===q.answer){b.classList.add('correct');b.innerHTML+='<span class="check">✓</span>';}});
+  document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if((b.dataset.raw||b.innerHTML)===q.answer){b.classList.add('correct');b.innerHTML+='<span class="check">✓</span>';}});
   if(btn&&!ok)btn.classList.add('wrong');
   $('numInput').disabled=true;$('numSubmit').disabled=true;setMathPadEnabled(false);try{$('numInput').blur();}catch(e){}$('hintBtn').classList.add('hidden');$('notStudiedBtn').classList.add('hidden');$('game').classList.add('answered');
   const fb=$('feedback');fb.classList.remove('hidden');
@@ -3785,6 +3804,147 @@ function setupClassroom(){
 setupMood();setupClassroom();
 
 renderMap();show('modes');playIntro();
+</script>
+
+<script id="texRenderer">
+(function(){
+"use strict";
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+// Render a math fragment (plain internal notation) into DOM nodes, recursively.
+function renderInto(parent,str){
+  let i=0;const n=str.length;
+  function plain(t){if(t)parent.appendChild(document.createTextNode(t));}
+  function group(open){ // str[i]===open, returns inner and advances past close
+    const close=open==='('?')':open==='{'?'}':']';let d=0,start=i;
+    while(i<n){const c=str[i];if(c===open)d++;else if(c===close){d--;if(d===0){const inner=str.slice(start+1,i);i++;return inner;}}i++;}
+    return str.slice(start+1);
+  }
+  function atom(){ // one math atom at i, returns string or null
+    if(i>=n)return null;const c=str[i];
+    if(c==='('||c==='{'){const s0=i;const inner=group(c);return {raw:str.slice(s0,i),inner:inner,paren:c==='('};}
+    if(c==='√'){const s0=i;i++;const a=atom();return {raw:str.slice(s0,i),sqrt:a?a.raw:''};}
+    let m=/^(?:sin|cos|tan|log|ln|exp|det|lim)\s*/.exec(str.slice(i));
+    if(m&&(str[i+m[0].length]==='('||/[A-Za-zπθ]/.test(str[i+m[0].length]||''))){const s0=i;i+=m[0].length;const a2=atom();return {raw:str.slice(s0,i)};}
+    m=/^[A-Za-zÀ-ÿ][′']?\([^()]*\)/.exec(str.slice(i));
+    if(m){i+=m[0].length;return {raw:m[0]};}
+    m=/^[Δ∂][A-Za-z]/.exec(str.slice(i));
+    if(m){i+=m[0].length;return {raw:m[0]};}
+    m=/^[A-Za-zÀ-ÿπθλΔΣΩφψαβγδεζηικμνξρστυχ][²³¹⁰⁴⁵⁶⁷⁸⁹⁻]*|[0-9]+(?:[.,][0-9]+)?[²³]?/.exec(str.slice(i));
+    if(m){i+=m[0].length;return {raw:m[0]};}
+    return null;
+  }
+  function appendAtom(a){
+    if(!a)return;
+    if(a.sqrt!==undefined){const w=el('span','sqrt');w.appendChild(el('span','rad','√'));const v=el('span','vin');renderInto(v,a.sqrt.replace(/^\((.*)\)$/,'$1'));w.appendChild(v);parent.appendChild(w);return;}
+    if(a.inner!==undefined){if(a.paren)plain('(');renderInto(parent,a.inner);if(a.paren)plain(')');return;}
+    plain(a.raw);
+  }
+  while(i<n){
+    const rest=str.slice(i);
+    // matrix / determinant [[a,b],[c,d]] optionally preceded by det
+    let m=/^(det\s*)?\[\[([^\]]*)\](?:\s*,\s*\[([^\]]*)\])*\]/.exec(rest);
+    if(m&&rest.includes('],')||m&&m[1]){
+      const rows=[];const re=/\[([^\]]*)\]/g;let r;const body=m[0].replace(/^det\s*/,'').slice(1,-1);
+      while((r=re.exec(body)))rows.push(r[1].split(',').map(x=>x.trim()));
+      if(m[1])plain('det');
+      const g=el('span',m[1]?'det':'mat');g.style.gridTemplateColumns='repeat('+Math.max(...rows.map(r=>r.length))+',auto)';
+      rows.forEach(row=>row.forEach(cell=>{const c=el('span');renderInto(c,cell);g.appendChild(c);}));
+      parent.appendChild(g);i+=m[0].length;continue;
+    }
+    // big operators with bounds ∫_a^b ∑_{..}^{..} ∏
+    m=/^([∫∑∏])\s*(?:_\{([^}]*)\}|_([^\s^]))?\s*(?:\^\{([^}]*)\}|\^([^\s]))?/.exec(rest);
+    if(m&&(m[2]||m[3]||m[4]||m[5])){
+      const w=el('span','bigop');
+      const up=m[4]||m[5],lo=m[2]||m[3];
+      if(up){const b=el('span','bnd');renderInto(b,up);w.appendChild(b);}
+      w.appendChild(el('span','op',m[1]));
+      if(lo){const b=el('span','bnd');renderInto(b,lo);w.appendChild(b);}
+      parent.appendChild(w);i+=m[0].length;continue;
+    }
+    // limit lim_{x→0} / lim x→0
+    m=/^lim\s*(?:_\{([^}]*)\}|_([A-Za-z]\s*→\s*[^\s,;]+))/.exec(rest);
+    if(m){const w=el('span','limop');w.appendChild(el('span',null,'lim'));const b=el('span','bnd');renderInto(b,m[1]||m[2]);w.appendChild(b);parent.appendChild(w);i+=m[0].length;continue;}
+    // sqrt
+    if(rest[0]==='√'){
+      const save=i;const a=atom();
+      // fraction with sqrt numerator e.g. √2/2
+      const sp=/^\s*\/\s*/.exec(str.slice(i));
+      if(sp&&!(a.raw.length===1&&/[A-Za-zÀ-ÿ]/.test(str[save-1]||''))&&!(/[A-Za-zÀ-ÿ]/.test(str[i+sp[0].length+1]||'')&&/[A-Za-z]/.test(str[i+sp[0].length]||'')&&str[i+sp[0].length+1]!=='(')){const save2=i;i++;const d=atom();
+        if(d){const f=el('span','frac');const num=el('span','num');appendAtomTo(num,a);const den=el('span','den');appendAtomTo(den,d);f.appendChild(num);f.appendChild(den);parent.appendChild(f);continue;}
+        i=save2;}
+      appendAtom(a);continue;
+    }
+    // fraction / power / subscript starting with atom
+    const save=i;const a=atom();
+    if(a){
+      // power/subscript chains, possibly then fraction
+      let node=null;
+      function wrapAtom(){if(!node){node=document.createDocumentFragment();appendAtomTo(node,a);}return node;}
+      let consumed=false;
+      while(str[i]==='^'||str[i]==='_'){
+        const kind=str[i];i++;let sign='';if(str[i]==='-'||str[i]==='−'){sign='−';i++;}const e=atom();
+        if(!e){i--;break;}if(sign)e.raw=sign+e.raw;
+        const frag=wrapAtom();const s=el(kind==='^'?'sup':'sub');appendAtomTo(s,e);frag.appendChild(s);consumed=true;
+      }
+      const sp=/^\s*\/\s*/.exec(str.slice(i));
+      if(sp&&!(a.raw.length===1&&/[A-Za-zÀ-ÿ]/.test(str[save-1]||''))&&!(/[A-Za-zÀ-ÿ]/.test(str[i+sp[0].length+1]||'')&&/[A-Za-z]/.test(str[i+sp[0].length]||'')&&str[i+sp[0].length+1]!=='(')){
+        const saveSlash=i;i+=sp[0].length;
+        // denominator: atom with optional power, or sqrt atom
+        const d=atom();
+        if(d&&(isMathSide(a)||isMathSide(d))){
+          let dnode=document.createDocumentFragment();appendAtomTo(dnode,d);
+          while(str[i]==='^'||str[i]==='_'){const kind=str[i];i++;const e=atom();if(!e){i--;break;}const s=el(kind==='^'?'sup':'sub');appendAtomTo(s,e);dnode.appendChild(s);}
+          const f=el('span','frac');const num=el('span','num');num.appendChild(node||atomFrag(a));const den=el('span','den');den.appendChild(dnode);
+          f.appendChild(num);f.appendChild(den);parent.appendChild(f);continue;
+        }
+        i=saveSlash;
+      }
+      if(consumed){parent.appendChild(node);continue;}
+      i=save; // plain fallthrough
+    }
+    plain(str[i]);i++;
+  }
+  function atomFrag(a){const f=document.createDocumentFragment();appendAtomTo(f,a);return f;}
+  function appendAtomTo(target,a){
+    const holder=parent; // renderInto closure uses parent param of outer call; emulate via temp
+    // Temporarily render by creating span and moving children
+    const tmp=el('span');renderInto(tmp,a.raw);
+    while(tmp.firstChild)target.appendChild(tmp.firstChild);
+  }
+  function isMathSide(a){
+    if(!a)return false;
+    if(a.sqrt!==undefined||a.inner!==undefined)return true;
+    return !/^[A-Za-zÀ-ÿ]{4,}$/.test(a.raw);
+  }
+}
+const MATH_RE=/√|\[\[|\bdet\s*\[|[A-Za-z0-9)πθλΔ∂²³]\s*\/\s*[A-Za-z0-9(√Δ∂]|[A-Za-z0-9)]\^|_[{A-Za-z0-9]|[∫∑∏]\s*[_^]|\blim\s*_|\bdet\s*\(/;
+function texifyTextNode(node){
+  const t=node.nodeValue;
+  if(!t||!MATH_RE.test(t))return;
+  if(node.parentElement&&node.parentElement.closest('.tex,script,style,textarea,input,select,option'))return;
+  const wrap=el('span','tex');wrap.setAttribute('role','math');wrap.setAttribute('aria-label',t.trim());
+  renderInto(wrap,t);
+  node.parentNode.replaceChild(wrap,node);
+}
+function texify(root){
+  if(!root||root.nodeType!==1)return;
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(n){
+    if(!n.nodeValue||!MATH_RE.test(n.nodeValue))return NodeFilter.FILTER_REJECT;
+    const p=n.parentElement;if(!p||p.closest('.tex,script,style,textarea,input,select,option'))return NodeFilter.FILTER_REJECT;
+    return NodeFilter.FILTER_ACCEPT;}});
+  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+  nodes.forEach(texifyTextNode);
+}
+window.texifyMath=texify;
+let busy=false;
+const obs=new MutationObserver(muts=>{
+  if(busy)return;busy=true;obs.disconnect();
+  try{muts.forEach(mu=>mu.addedNodes.forEach(nd=>{if(nd.nodeType===1)texify(nd);else if(nd.nodeType===3&&nd.parentElement)texify(nd.parentElement);}));}
+  finally{obs.observe(document.body,{childList:true,subtree:true});busy=false;}
+});
+function start(){texify(document.body);obs.observe(document.body,{childList:true,subtree:true});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
 </script>
 </body>
 </html>
