@@ -49,6 +49,7 @@ Ogni livello è un vero esame universitario, da sostenere a scelta **breve (10 d
 - **Esempi svolti passo passo**: ogni scheda di teoria (39 argomenti) ha un esempio completo alla lavagna, con calcoli verificati
 - **«Perché ho sbagliato?»**: dopo un errore Marilù spiega la tua risposta specifica (segno girato, doppio/metà, reciproco, fattore π o 10, trappola classica) e, quando non può saperlo con certezza, lo dice onestamente
 - **Diario di studio personale**: giorno per giorno (date in italiano) argomenti e teoria studiati, esami sostenuti con voto, domande e risposte giuste, segni «ancora non studiato», con riepilogo dei progressi nel tempo
+- **Ripasso misto**: domande da tutti gli argomenti già studiati (teoria letta, domande risposte o esami superati), senza timer, con spiegazioni e pulsante «ancora non studiato»
 - **Obiettivo giornaliero**: 20 domande al giorno di base, selezionabile 10/20/30 dal menu; Marilù segna se è raggiunto, senza punizioni se non ci arrivi
 - **Solo voto e libretto**: niente punti, niente stelle, niente serie a schermo; contano voto 18–30 e lode, media e crediti CFU
 - **Ripassa gli errori** con ripetizione spaziata (1, 3, 7, 21 giorni): tornano solo gli errori **in scadenza** (in anticipo puoi allenarti, ma gli intervalli non avanzano) e un errore esce dalla lista solo dopo aver superato tutti gli intervalli

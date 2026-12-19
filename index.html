@@ -1099,7 +1099,7 @@ input,select,textarea{font-size:16px!important}
 <p>Dieci domande miste, dalle più semplici alle più difficili: Marilù stima il tuo livello e ti consiglia da dove partire: tutti gli esami sono già aperti. Nessun voto sul libretto.</p>
 <button class="btn" id="modePlacement">Fai il test iniziale →</button></div>
 </div>
-<div class="row"><button class="btn small" id="modesPlan">🗓️ Piano di studio fino all'esame</button><button class="btn small" id="modesLibretto">📖 Libretto di Marilù</button><button class="btn small" id="modesStudy">📚 Ripasso e formulario</button><button class="btn small" id="modesErrors">🔁 Ripassa gli errori</button><button class="btn small" id="modesStats">📊 Statistiche di studio</button><button class="btn small" id="modesStudied">🗺️ Cosa ho studiato</button></div>
+<div class="row"><button class="btn small" id="modesPlan">🗓️ Piano di studio fino all'esame</button><button class="btn small" id="modesLibretto">📖 Libretto di Marilù</button><button class="btn small" id="modesStudy">📚 Ripasso e formulario</button><button class="btn small" id="modesErrors">🔁 Ripassa gli errori</button><button class="btn small" id="modesStats">📊 Statistiche di studio</button><button class="btn small" id="modesStudied">🗺️ Cosa ho studiato</button><button class="btn small" id="modesMixed">🔀 Ripasso misto</button></div>
 <div class="row"><button class="btn small" id="modesRewards">🏆 Trofei e guardaroba</button><button class="btn ghost small" id="replayIntro">🎬 Rivedi l'introduzione</button><button class="btn small" id="modesDiary">📓 Diario di Marilù</button><button class="btn small" id="modesClassroom">🧭 Esplora l'aula</button><button class="btn small" id="modesBreak">🌿 Pausa e respiro</button><button class="btn ghost small" id="modesHow">Come funziona</button></div>
 </section>
 <section id="home" class="hidden">
@@ -1250,6 +1250,7 @@ input,select,textarea{font-size:16px!important}
 <li>Nei problemi numerici usa la <b>tastiera matematica</b> nel gioco: meno, virgola, frazioni, √, π, potenze con ^ (per esempio 3^2) e parentesi. Sotto vedi subito il valore della tua espressione.</li>
 <li>Ogni esame è un vero <b>esame universitario</b>: il voto va da <b>18 a 30 e lode</b> e finisce sul <b>libretto di Marilù</b>, con media e crediti CFU verso la laurea.</li>
 <li>Prima di ogni esame trovi la <b>scheda di teoria</b> di Marilù; il <b>formulario</b> è cercabile e gli <b>errori</b> tornano con la ripetizione spaziata.</li>
+<li>Il <b>ripasso misto</b> pesca domande da tutti gli argomenti che hai già studiato, senza timer e con le spiegazioni: perfetto per tenere tutto fresco.</li>
 <li>La <b>simulazione d'esame</b> è come un vero scritto: 12 problemi, 20 minuti, niente aiuti, correzione completa alla fine. Il timer resta solo lì e nella <b>Sfida Rapida</b> da 60 secondi: esami normali, allenamento e orale sono senza timer.</li>
 <li>Marilù ti accompagna esame dopo esame: superando gli esami sblocchi <b>trofei, outfit e accessori</b> per lei nel guardaroba.</li>
 <li>Il <b>test iniziale</b> (facoltativo e ripetibile) capisce il tuo livello con 10 domande miste e ti consiglia da dove partire (tutti gli esami sono aperti), senza voti finti: i voti si guadagnano sostenendo gli esami.</li>
@@ -2071,17 +2072,17 @@ function beginLevel(n,len){
 function renderQ(){
   if(G.i>=G.qs.length)G.qs.push(nextQuestion());
   const q=G.qs[G.i];G.answered=false;G.hintUsed=false;G.hintLevel=0;
-  $('hudLevel').textContent=G.mode==='percorso'?('Esame '+G.level+' · '+G.L.name):G.mode==='allenamento'?('Allenamento · '+G.L.name):G.mode==='simulazione'?('📝 Simulazione · '+G.L.name):G.mode==='orale'?('🎤 Orale · '+G.L.name):G.mode==='ripasso'?'🔁 Ripassa gli errori':G.mode==='test'?'🧭 Test iniziale con Marilù':G.mode==='tesi'?'📜 Discussione della tesi · '+G.L.name:G.mode==='professoressa'?'👩‍🏫 Marilù professoressa interroga':G.mode==='ricerca'?'🔬 Esame impossibile da ricercatrice':'⚡ Sfida Rapida';
+  $('hudLevel').textContent=G.mode==='percorso'?('Esame '+G.level+' · '+G.L.name):G.mode==='allenamento'?('Allenamento · '+G.L.name):G.mode==='misto'?'🔀 Ripasso misto':G.mode==='simulazione'?('📝 Simulazione · '+G.L.name):G.mode==='orale'?('🎤 Orale · '+G.L.name):G.mode==='ripasso'?'🔁 Ripassa gli errori':G.mode==='test'?'🧭 Test iniziale con Marilù':G.mode==='tesi'?'📜 Discussione della tesi · '+G.L.name:G.mode==='professoressa'?'👩‍🏫 Marilù professoressa interroga':G.mode==='ricerca'?'🔬 Esame impossibile da ricercatrice':'⚡ Sfida Rapida';
   $('hudQ').textContent=(G.mode==='percorso'||G.mode==='simulazione'||G.mode==='orale'||G.mode==='ripasso'||G.mode==='test'||G.mode==='tesi'||G.mode==='professoressa'||G.mode==='ricerca')?('Problema '+(G.i+1)+'/'+G.qs.length):('Problema '+(G.i+1)+' · Giuste '+G.correct);
-  $('hudLives').textContent=G.mode==='percorso'?('🌿🌿🌿 serenità (senza punizioni)'):(G.mode==='allenamento'||G.mode==='ripasso')?'∞ Senza punizioni':G.mode==='test'?'🧭 Senza voto: voglio solo capire il tuo livello':G.mode==='simulazione'?'📝 Esame vero: niente aiuti, voto alla fine':G.mode==='orale'?'🎤 Marilù interroga':G.mode==='tesi'?'📜 Commissione di laurea: difendi la tesi!':G.mode==='professoressa'?'👩‍🏫 Orale vero, da docente':G.mode==='ricerca'?'🔬 Ricerca: niente sconti':'⚡ A tempo';
+  $('hudLives').textContent=G.mode==='percorso'?('🌿🌿🌿 serenità (senza punizioni)'):(G.mode==='allenamento'||G.mode==='ripasso'||G.mode==='misto')?'∞ Senza timer, senza punizioni':G.mode==='test'?'🧭 Senza voto: voglio solo capire il tuo livello':G.mode==='simulazione'?'📝 Esame vero: niente aiuti, voto alla fine':G.mode==='orale'?'🎤 Marilù interroga':G.mode==='tesi'?'📜 Commissione di laurea: difendi la tesi!':G.mode==='professoressa'?'👩‍🏫 Orale vero, da docente':G.mode==='ricerca'?'🔬 Ricerca: niente sconti':'⚡ A tempo';
   const timed=G.mode==='simulazione'||G.mode==='rapida';
   $('timerPill').classList.toggle('hidden',!timed);
   $('timerBarWrap').classList.toggle('hidden',!timed);
   $('calcBtn').classList.toggle('hidden',G.mode==='simulazione'||G.mode==='test'||G.mode==='tesi'||G.mode==='professoressa'||!calculatorAllowed());
   $('miaCoach').classList.toggle('hidden',G.mode==='simulazione');
-  $('quitBtn').textContent=G.mode==='allenamento'?'Termina allenamento':G.mode==='test'?'Interrompi il test':'Abbandona';
-  $('progBar').style.width=((G.mode==='percorso'||G.mode==='orale'||G.mode==='ripasso'||G.mode==='test'||G.mode==='tesi'||G.mode==='professoressa'||G.mode==='ricerca')?(G.i/G.qs.length*100):G.mode==='allenamento'?((G.i%10)/10*100):G.mode==='simulazione'?Math.max(0,(G.totalTime-G.timeLeft)/G.totalTime*100):Math.max(0,(60-G.timeLeft)/60*100))+'%';
-  $('qMeta').textContent=(G.mode==='test'?('Domanda da esame '+(q.level||'')+' · '+LEVELS[(q.level||1)-1].name):G.L.tier)+' · '+(q.type==='mc'?'Risposta multipla':'Risposta numerica');
+  $('quitBtn').textContent=G.mode==='allenamento'?'Termina allenamento':G.mode==='misto'?'Termina ripasso misto':G.mode==='test'?'Interrompi il test':'Abbandona';
+  $('progBar').style.width=((G.mode==='percorso'||G.mode==='orale'||G.mode==='ripasso'||G.mode==='test'||G.mode==='tesi'||G.mode==='professoressa'||G.mode==='ricerca')?(G.i/G.qs.length*100):(G.mode==='allenamento'||G.mode==='misto')?((G.i%10)/10*100):G.mode==='simulazione'?Math.max(0,(G.totalTime-G.timeLeft)/G.totalTime*100):Math.max(0,(60-G.timeLeft)/60*100))+'%';
+  $('qMeta').textContent=((G.mode==='test'||G.mode==='misto')?('Domanda da esame '+(q.level||'')+' · '+LEVELS[(q.level||1)-1].name):G.L.tier)+' · '+(q.type==='mc'?'Risposta multipla':'Risposta numerica');
   const qt=$('qText');qt.innerHTML=q.q;qt.style.animation='none';void qt.offsetWidth;qt.style.animation='';
   setMariluMood('neutral');if(G.i===0&&(G.mode==='percorso'||G.mode==='orale'))$('coachText').textContent=calcAnnouncement();
   if(G.mode==='tesi')$('coachText').textContent='Commissione: «Candidata Marilù, ci illustri la sua tesi.» Respira e racconta il ragionamento: sono con te.';
@@ -2357,7 +2358,7 @@ $('hintBtn').onclick=()=>{
 };
 $('notStudiedBtn').onclick=notStudiedSkip;
 $('nextBtn').onclick=()=>{if(G.mode==='test'){if(G.i>=G.qs.length-1)finishPlacement();else{G.i++;renderQ();}}else if(G.mode==='percorso'){if(G.i>=G.qs.length-1)finish();else{G.i++;renderQ();}}else if(G.mode==='tesi'){if(G.i>=G.qs.length-1)finishThesis();else{G.i++;renderQ();}}else if(G.mode==='orale'||G.mode==='ripasso'||G.mode==='professoressa'||G.mode==='ricerca'){if(G.i>=G.qs.length-1)finishSession();else{G.i++;renderQ();}}else if(G.mode==='rapida'&&G.timeLeft<=0)finishSession();else{G.i++;renderQ();}};
-$('quitBtn').onclick=()=>{clearInterval(timerInt);if(G&&G.mode==='test'){renderMap();show('modes');}else if(G&&G.mode==='tesi'){openThesis();}else if(G&&(G.mode==='allenamento'||G.mode==='ripasso'||G.mode==='orale'||G.mode==='professoressa'||G.mode==='ricerca')&&G.answeredCount>0)finishSession();else if(G&&G.mode==='simulazione'&&G.answeredCount>0)finishExam();else{renderMap();show('modes');}};
+$('quitBtn').onclick=()=>{clearInterval(timerInt);if(G&&G.mode==='test'){renderMap();show('modes');}else if(G&&G.mode==='tesi'){openThesis();}else if(G&&(G.mode==='allenamento'||G.mode==='misto'||G.mode==='ripasso'||G.mode==='orale'||G.mode==='professoressa'||G.mode==='ricerca')&&G.answeredCount>0)finishSession();else if(G&&G.mode==='simulazione'&&G.answeredCount>0)finishExam();else{renderMap();show('modes');}};
 function rankFor(correct,total){
   const pct=total?correct/total:0;
   if(pct>=1)return '🏆 Professore Ordinario';
@@ -2400,14 +2401,27 @@ function finish(){
   show('result');
 }
 $('resMap').onclick=()=>{renderMap();show(G&&G.mode==='percorso'?'home':'modes');};
-$('resRetry').onclick=()=>{if(G.mode==='test')startPlacement();else if(G.mode==='allenamento')startPractice();else if(G.mode==='rapida')startBlitz();else if(G.mode==='simulazione')startSim();else if(G.mode==='orale')startOral();else if(G.mode==='tesi')startThesis(G.thesisId);else if(G.mode==='professoressa')startProfessor();else if(G.mode==='ricerca')startResearch();else if(G.mode==='ripasso')startReview();else startLevel(G.level,G.total);};
+$('resRetry').onclick=()=>{if(G.mode==='test')startPlacement();else if(G.mode==='allenamento')startPractice();else if(G.mode==='misto')startMixedReview();else if(G.mode==='rapida')startBlitz();else if(G.mode==='simulazione')startSim();else if(G.mode==='orale')startOral();else if(G.mode==='tesi')startThesis(G.thesisId);else if(G.mode==='professoressa')startProfessor();else if(G.mode==='ricerca')startResearch();else if(G.mode==='ripasso')startReview();else startLevel(G.level,G.total);};
 $('resGrad').onclick=()=>{if(save.thesisGrade)showGraduation();else openThesis();};
 $('resLibretto').onclick=()=>openLibretto('result');
 $('resNext').onclick=()=>chooseExamLength(G.mode==='test'?(G.recommended||1):G.level+1);
 
 /* ---------- modalità: allenamento e sfida rapida ---------- */
+function studiedGens(){
+  const gens=LEVELS.filter((l,i)=>save.theorySeen[i+1]||(save.stats[l.gen]&&save.stats[l.gen].a>0)||save.grades[i+1]).map(l=>l.gen);
+  return gens.length?gens:LEVELS.map(l=>l.gen); /* nessuno studiato: tutti, per iniziare */
+}
+function startMixedReview(){
+  const gens=studiedGens();
+  G={mode:'misto',level:0,L:{name:'Ripasso misto',tier:'Argomenti già studiati',gen:gens[0],time:0},qs:[],i:0,total:0,lives:Infinity,
+     score:0,streak:0,correct:0,answeredCount:0,mistakes:[],answered:false,hintUsed:false,timeLeft:0,mult:1,mixedGens:gens};
+  G.qs.push(nextQuestion());show('game');renderQ();
+  $('coachText').textContent='Ripasso misto: domande da tutti gli argomenti che hai già studiato ('+gens.length+'), senza timer e con le spiegazioni. Se trovi un tipo di domanda non ancora studiato, segnalo pure. 🔀';
+}
 function nextQuestion(){
   if(G.mode==='allenamento')return genQuestion(G.L.gen,G.level);
+  if(G.mode==='misto'){const gen=pick(G.mixedGens&&G.mixedGens.length?G.mixedGens:studiedGens());
+    return genQuestion(gen,LEVELS.findIndex(l=>l.gen===gen)+1);}
   const gens=LEVELS.map(l=>l.gen);
   const gen=pick(gens);return genQuestion(gen,LEVELS.findIndex(l=>l.gen===gen)+1);
 }
@@ -2434,13 +2448,13 @@ function finishSession(){
     G.mistakes.push({q:q.q,expl:q.expl,answer:q.type==='mc'?q.answer:fmt(q.answer),timeout:true});
     bankMistake(q);
   }
-  if(G.mode==='allenamento'||G.mode==='rapida')G.total=G.answeredCount+(G.blitzUnanswered?1:0);
+  if(G.mode==='allenamento'||G.mode==='misto'||G.mode==='rapida')G.total=G.answeredCount+(G.blitzUnanswered?1:0);
   else if(G.answeredCount<G.total)G.total=G.answeredCount;
   persist();
   const isBlitz=G.mode==='rapida';const isOral=G.mode==='orale'||G.mode==='professoressa';const isReview=G.mode==='ripasso';const isResearch=G.mode==='ricerca';
   if(G.mode==='professoressa'){save.postgrad.profRuns++;save.postgrad.profBest=Math.max(save.postgrad.profBest,G.correct);persist();}
   if(isResearch){save.postgrad.researchRuns++;save.postgrad.researchBest=Math.max(save.postgrad.researchBest,G.correct);persist();updatePostgrad();}
-  $('resTitle').textContent=isBlitz?'⚡ Sfida Rapida terminata!':G.mode==='professoressa'?'👩‍🏫 Interrogazione con la professoressa Marilù':isResearch?'🔬 Esame impossibile da ricercatrice':isOral?'🎤 Interrogazione orale terminata':isReview?'🔁 Ripasso errori completato':'∫ Allenamento completato!';
+  $('resTitle').textContent=isBlitz?'⚡ Sfida Rapida terminata!':G.mode==='professoressa'?'👩‍🏫 Interrogazione con la professoressa Marilù':isResearch?'🔬 Esame impossibile da ricercatrice':isOral?'🎤 Interrogazione orale terminata':isReview?'🔁 Ripasso errori completato':G.mode==='misto'?'🔀 Ripasso misto completato!':'∫ Allenamento completato!';
   if(isOral){diaryExam('Orale',G.L.name,gradeFor(G.correct,G.total).label,G.correct,G.total);persist();}
   if(isOral||isResearch)showGradeStamp(gradeFor(G.correct,G.total));else $('resGradeWrap').classList.add('hidden');
   $('resStars').innerHTML='';
@@ -2449,7 +2463,7 @@ function finishSession(){
   $('resText').innerHTML=(isBlitz?'In 60 secondi hai risposto a <b>'+G.answeredCount+' problemi</b>'+(G.blitzUnanswered?' e il problema in corso allo scadere del tempo conta come <b>non risposto</b> (lo trovi corretto qui sotto; il timer si ferma mentre leggi le spiegazioni).':' (il timer si ferma mentre leggi le spiegazioni).'):'Argomento: <b>'+G.L.name+'</b> · Problemi affrontati: <b>'+G.answeredCount+'</b>.')+
     ('<br>Risposte giuste: <b>'+G.correct+'/'+G.total+'</b>'+(G.mode==='professoressa'?'<br>👩‍🏫 Professoressa Marilù: «'+(G.correct>=8?'Orale eccellente: così si insegna la matematica.':G.correct>=5?'Buon orale. Ma da me si punta sempre più in alto: ripassiamo e riproviamo.':'Niente paura: anche i docenti ripassano. Teoria, errori, e si torna all’orale.')+'» · Record: <b>'+save.postgrad.profBest+'/10</b>':isResearch?'<br>🔬 '+(G.correct>=8?'Risultato da pubblicazione! La ricerca è la tua casa.':G.correct>=5?'Ottimo lavoro da ricercatrice/ricercatore: i problemi aperti si domano così.':'I problemi impossibili insegnano più di tutti: rivedi le soluzioni e riprova.')+' · Record: <b>'+save.postgrad.researchBest+'/10</b>':''));
   $('resMap').textContent='Scegli la modalità';$('resGrad').classList.add('hidden');$('resLibretto').classList.toggle('hidden',!isOral);
-  $('resRetry').textContent=isBlitz?'Riprova la sfida':G.mode==='professoressa'?'Nuova interrogazione con la professoressa':isResearch?'Un altro esame impossibile':isOral?'Nuova interrogazione':isReview?'Ripassa ancora':'Continua ad allenarti';
+  $('resRetry').textContent=isBlitz?'Riprova la sfida':G.mode==='professoressa'?'Nuova interrogazione con la professoressa':isResearch?'Un altro esame impossibile':isOral?'Nuova interrogazione':isReview?'Ripassa ancora':G.mode==='misto'?'Continua il ripasso misto':'Continua ad allenarti';
   $('resNext').classList.add('hidden');
   const rev=$('resReview');
   rev.innerHTML=G.mistakes.length?'<h3>📝 Rivedi i tuoi errori</h3>'+G.mistakes.map(m=>'<div class="item"><b>'+m.q+'</b><br>Risposta corretta: <b>'+m.answer+'</b><br>'+m.expl+'</div>').join(''):'<h3>🎉 Nessun errore: sessione perfetta!</h3>';
@@ -2691,7 +2705,7 @@ function recordStats(q,ok){
 }
 /* ---------- «Questo ancora non l'ho studiato» ----------
    Solo memoria e mappa: nessuna proposta forzata, decide l'utente quando studiare. */
-function notStudiedAllowed(){return !!G&&['percorso','allenamento','orale'].includes(G.mode)&&!G.answered;}
+function notStudiedAllowed(){return !!G&&['percorso','allenamento','orale','misto'].includes(G.mode)&&!G.answered;}
 function notStudiedKey(gen,model){return gen+'#'+(model===undefined||model===null?'generale':model);}
 function clearNotStudied(gen,model){
   if(!save.notStudied)return;
@@ -3441,7 +3455,7 @@ function showGraduation(){
   $('modesLibretto').onclick=()=>openLibretto('modes');$('homeLibretto').onclick=()=>openLibretto('home');
   $('modesStudy').onclick=()=>openStudy('modes');$('homeStudy').onclick=()=>openStudy('home');
   $('modesErrors').onclick=startReview;$('modesStats').onclick=()=>openStats('modes');
-  $('modesStudied').onclick=()=>{renderStudyMap();show('studied');};$('studiedBack').onclick=()=>show('modes');
+  $('modesStudied').onclick=()=>{renderStudyMap();show('studied');};$('modesMixed').onclick=startMixedReview;$('studiedBack').onclick=()=>show('modes');
   $('modesPlan').onclick=()=>openPlan('modes');
   $('libExport').onclick=downloadLibretto;$('libCopy').onclick=copyLibretto;
   $('saveExport').onclick=()=>{
