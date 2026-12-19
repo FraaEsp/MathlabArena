@@ -833,6 +833,23 @@ input,select,textarea{font-size:16px!important}
 #numSubmit{width:100%;min-height:58px;font-size:19px}
 @media(max-width:640px){.mathPad{gap:6px}.mathPad button{min-height:50px;font-size:19px;padding:2px}}
 
+.introTitle{visibility:hidden;pointer-events:none}
+.introTitle.show{visibility:visible;pointer-events:auto}
+@media(max-width:400px){
+ .classScene{min-height:580px}
+ .classObj{min-width:50px;min-height:50px;font-size:19px;padding:5px 6px}
+ .classObj small{font-size:9px}
+ .classScene .classObj:nth-child(3){left:1%!important;top:54%!important}
+ .classScene .classObj:nth-child(4){right:1%;top:25%!important}
+ .classScene .classObj:nth-child(5){right:1%;top:54%!important}
+ .classScene .classObj:nth-child(6){left:1%!important;top:25%!important}
+ .classScene .classObj:nth-child(7){right:1%;top:40%!important}
+ .classScene .classObj:nth-child(8){left:1%!important;top:40%!important}
+ .classScene .classObj:nth-child(9){right:1%;top:68%!important}
+ .classScene .classObj:nth-child(10){left:1%!important;top:68%!important}
+ .classScene .classObj:nth-child(11){left:1%!important;top:84%!important}
+ .classScene .classObj:nth-child(12){right:1%;top:84%!important}
+}
 </style>
 </head>
 <body>
@@ -1016,7 +1033,7 @@ input,select,textarea{font-size:16px!important}
 </div>
 </div>
 <div class="wrap">
-<div class="topbar"><button class="iconbtn" id="musicBtn" aria-label="Musica">🎵 Musica off</button><button class="iconbtn" id="muteBtn" aria-label="Audio">🔊 Audio</button></div>
+<div class="topbar"><button class="iconbtn" id="musicBtn" aria-label="Musica">🎵 Musica spenta</button><button class="iconbtn" id="muteBtn" aria-label="Audio">🔊 Audio</button></div>
 <header>
 <h1 class="logo">MathLab <span>Arena</span></h1>
 <p class="tag">Tutta la matematica, dalla più banale alla più difficile. Senza timer: conta capire.</p>
@@ -1133,6 +1150,7 @@ input,select,textarea{font-size:16px!important}
 <div class="cfuBar"><i id="cfuFill"></i></div><small id="cfuText"></small></div>
 <div id="libRows"></div></div>
 <div class="row"><button class="btn small" id="libExport">⬇️ Scarica libretto</button><button class="btn ghost small" id="libCopy">📋 Copia riepilogo</button><button class="btn small hidden" id="libThesis">📜 Discussione della tesi</button><button class="btn" id="librettoBack">← Torna indietro</button></div>
+<div class="row"><button class="btn ghost small" id="saveExport">💾 Esporta progressi</button><button class="btn ghost small" id="saveImport">📂 Importa progressi</button><input type="file" id="saveImportFile" accept=".json,application/json" class="hidden" aria-label="File dei progressi da importare"></div>
 <p id="libExportMsg" aria-live="polite" style="text-align:center;min-height:1.4em"></p>
 </div></section>
 <section id="study" class="hidden"><div class="panel">
@@ -1205,7 +1223,7 @@ input,select,textarea{font-size:16px!important}
 <p>MathLab Arena è il libretto di Marilù: <b>tutti i 39 esami sono aperti</b> e scegli tu da dove partire, dalle fondamenta alla matematica e fisica universitarie. Marilù consiglia un ordine, senza mai bloccarti.</p>
 <ul>
 <li>Ogni esame si sostiene a scelta <b>breve (10 domande)</b> o <b>lungo (20 domande)</b>, con problemi generati sempre nuovi: risposta multipla e risposta numerica.</li>
-<li>Hai <b>3 cuori di serenità</b> e <b>nessun timer</b> negli esami normali: prenditi tutto il tempo per capire. Se sbagli, <b>nessuna punizione</b> — Marilù ti spiega tutto con calma e il concetto tornerà nel ripasso degli errori.</li>
+<li>Le <b>foglioline di serenità</b> sono solo decorative (non sono vite e non si perdono) e c’è <b>nessun timer</b> negli esami normali: prenditi tutto il tempo per capire. Se sbagli, <b>nessuna punizione</b> — Marilù ti spiega tutto con calma e il concetto tornerà nel ripasso degli errori.</li>
 <li>Per superare l’esame serve almeno il <b>60% di risposte giuste</b> (voto 18); con il 100% arriva il <b>30 e lode</b>. Niente punti e niente stelle: contano solo <b>voto e libretto</b>.</li>
 <li>Se sei bloccato, tocca <b>«Aiutami, Marilù»</b>: prima un piccolo suggerimento con l’idea o il teorema giusto, poi un aiuto più grande col primo passo, infine ti guida passo passo. Gli aiutini sono <b>sempre gratuiti</b>, senza costi né punizioni. Nella simulazione d’esame, come allo scritto vero, niente aiuti.</li>
 <li>Dopo ogni risposta trovi la <b>soluzione spiegata passo passo</b>: è così che si prepara un esame.</li>
@@ -1304,14 +1322,42 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
 const lcm=(a,b)=>Math.abs(a*b)/gcd(a,b);
-function fmt(n){if(typeof n==='string')return n;if(!isFinite(n))return '∞';let r=Math.round(n*10000)/10000;let s=String(r);return s.replace('.',',').replace('-','−');}
+function fmt(n){if(typeof n==='string')return n;if(!isFinite(n))return n<0?'−∞':'∞';let r=Math.round(n*10000)/10000;if(Object.is(r,-0))r=0;let s=String(Math.abs(r));const parts=s.split('.');parts[0]=parts[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.');s=parts.join(',');return (r<0?'−':'')+s;}
 function frac(n,d){if(d<0){n=-n;d=-d;}const g=gcd(n,d)||1;n/=g;d/=g;if(d===1)return fmt(n);return '<span class="frac"><span class="n">'+fmt(n)+'</span><span class="d">'+fmt(d)+'</span></span>';}
-function fracTxt(n,d){if(d<0){n=-n;d=-d;}const g=gcd(n,d)||1;n/=g;d/=g;return d===1?fmt(n):fmt(n)+'/'+fmt(d);}
+function fracTxt(n,d){if(!Number.isInteger(n)||!Number.isInteger(d)){const v=n/d;for(let q=1;q<=24;q++){const p=Math.round(v*q);if(Math.abs(p/q-v)<1e-9){n=p;d=q;break;}}if(!Number.isInteger(n)){n=Math.round(n*1000);d=Math.round(d*1000);}}if(d<0){n=-n;d=-d;}const g=gcd(n,d)||1;n/=g;d/=g;return d===1?fmt(n):fmt(n)+'/'+fmt(d);}
 function signed(n){return n<0?'− '+fmt(-n):'+ '+fmt(n);}
+function optKey(s){
+  let x=String(s).trim().toLowerCase().replace(/<sup>/g,'^').replace(/<sub>/g,'_').replace(/<[^>]+>/g,'')
+    .replace(/−/g,'-').replace(/\s+/g,' ').replace(/\s*([%€])\s*$/,'$1').replace(/^x\s*=\s*/,'');
+  const pair=x.match(/^(-?[\d.,/]+)\s+e\s+(-?[\d.,/]+)$/);
+  if(pair)return 'pair:'+[pair[1],pair[2]].sort().join('|');
+  const num=x.match(/^(-?\d+(?:[.,]\d+)?)(?:\/(\d+(?:[.,]\d+)?))?\s*(%|€|kpa|cm|m|kg|j|w|a|v|ω|d)?$/);
+  if(num){let v=parseFloat(num[1].replace(',','.'));if(num[2])v/=parseFloat(num[2].replace(',','.'));
+    return 'num:'+(Math.round(v*1e9)/1e9)+':'+(num[3]||'');}
+  return 'txt:'+x.replace(/\s/g,'');
+}
 function mc(q,correct,distractors,expl,hint){
-  let opts=[String(correct)];let seen=new Set(opts);
-  for(const d of distractors){const s=String(d);if(!seen.has(s)&&opts.length<4){opts.push(s);seen.add(s);}}
-  let k=2;while(opts.length<4){const s=fmt((parseFloat(String(correct).replace(',','.'))||0)+k);if(!seen.has(s)){opts.push(s);seen.add(s);}k++;}
+  let opts=[String(correct)];let seen=new Set([optKey(correct)]);
+  for(const d of distractors){const s=String(d);const k=optKey(s);
+    if(!seen.has(k)&&opts.length<4){opts.push(s);seen.add(k);}}
+  /* riempitivi sicuri: mai un'altra risposta corretta né un duplicato semantico.
+     Numerico puro: perturba il valore conservando unità/formato. Testo con numeri:
+     perturba l'ultimo numero conservando il formato. Altrimenti frase logicamente falsa. */
+  const generic=['Nessuna delle altre opzioni è corretta','Non è possibile stabilirlo: mancano i dati','Non è definito in nessun caso'];
+  let step=2,gi=0,guard=0;
+  while(opts.length<4&&guard++<80){
+    let s=null;const c=String(correct);
+    const pure=c.match(/^(-?\d+(?:[.,]\d+)?)(\s*(?:%|€|kPa|cm|m|kg|J|W|A|V|Ω|D))?$/);
+    if(pure){const base=parseFloat(pure[1].replace(',','.'));
+      const dec=(pure[1].split(/[.,]/)[1]||'').length;
+      const v=base+(step%2?step:-step);step++;
+      s=fmt(dec?Math.round(v*Math.pow(10,dec))/Math.pow(10,dec):v)+(pure[2]||'');}
+    else if(/\d/.test(c)&&step<14){
+      s=c.replace(/(\d+)(?!.*\d)/,m=>String(parseInt(m,10)+step));step++;}
+    else s=generic[gi++%generic.length];
+    const k=optKey(s);
+    if(!seen.has(k)){opts.push(s);seen.add(k);}
+  }
   return {type:'mc',q:q,options:shuffle(opts),answer:String(correct),expl:expl,hint:hint};}
 function num(q,answer,expl,hint,tol){return {type:'num',q:q,answer:answer,expl:expl,hint:hint,tol:tol==null?0.01:tol};}
 /* ---------- generatori di problemi ---------- */
@@ -1321,19 +1367,19 @@ aritmetica:[
 ()=>{const a=R(6,15),b=R(4,12);const g=gcd(a,b),l=lcm(a,b);return mc(`Qual è il minimo comune multiplo di ${a} e ${b}?`,fmt(l),[fmt(a*b),fmt(g),fmt(l+a)],`mcm(${a}, ${b}) = ${a}·${b} / MCD(${a}, ${b}) = ${a*b} / ${g} = <b>${l}</b>.`,'mcm = prodotto diviso per il massimo comun divisore.');},
 ()=>{const a=R(15,60),b=R(10,40);const g=gcd(a,b);return num(`Qual è il massimo comun divisore di ${a} e ${b}?`,g,`I divisori comuni di ${a} e ${b} hanno come massimo <b>${g}</b> (algoritmo di Euclide).`,'Prova con l’algoritmo di Euclide: dividi e prendi il resto.');},
 ()=>{const a=R(3,12),b=R(2,9),c=R(2,6);const v=(a+b)*c;return mc(`Calcola: (${a} + ${b}) × ${c}`,fmt(v),[fmt(a+b*c),fmt(a*b+c),fmt(v+c)],`Prima la parentesi: ${a}+${b}=${a+b}. Poi ${a+b} × ${c} = <b>${v}</b>.`,'Le parentesi hanno la precedenza su tutto.');},
-()=>{const n=pick([12,18,20,24,30,36,42,48,60]);const d=pick([2,3,4,6]);const v=n/d;return mc(`Quante volte il ${d} sta nel ${n}?`,fmt(v),[fmt(v+1),fmt(v-1),fmt(n-d)],`${n} : ${d} = <b>${v}</b>, infatti ${d} × ${v} = ${n}.`,'È una divisione: cerca il numero che moltiplicato per '+d+' dà '+n+'.');}],
+()=>{const d=pick([2,3,4,6]);const v=R(3,15);const n=d*v;return mc(`Quante volte il ${d} sta nel ${n}?`,fmt(v),[fmt(v+1),fmt(v-1),fmt(n-d)],`${n} : ${d} = <b>${v}</b>, infatti ${d} × ${v} = ${n}.`,'È una divisione: cerca il numero che moltiplicato per '+d+' dà '+n+'.');}],
 frazioni:[
 ()=>{const d=pick([4,6,8,12]);const a=R(1,d-1),b=R(1,d-1);const n=a+b;return mc(`Calcola ${frac(a,d)} + ${frac(b,d)}`,fracTxt(n,d),[fracTxt(n,d*2),fracTxt(a*b,d),fracTxt(n+1,d)],`Stesso denominatore: sommo i numeratori, (${a}+${b})/${d} = ${n}/${d} = <b>${fracTxt(n,d)}</b>.`,'Con lo stesso denominatore si sommano solo i numeratori.');},
 ()=>{const p=pick([10,20,25,40,50,75]);const base=pick([80,120,160,200,240,400]);const v=base*p/100;return num(`Quanto vale il ${p}% di ${base}?`,v,`${p}% di ${base} = ${base} × ${p}/100 = <b>${fmt(v)}</b>.`,'Moltiplica per la percentuale e dividi per 100.');},
 ()=>{const price=pick([40,60,80,100,120,200]);const p=pick([10,20,25,30,50]);const v=price*(1-p/100);return mc(`Un articolo da ${price} € è scontato del ${p}%. Quanto paghi?`,fmt(v)+' €',[fmt(price*p/100)+' €',fmt(price-p)+' €',fmt(v+10)+' €'],`Sconto = ${price} × ${p}/100 = ${fmt(price*p/100)} €. Prezzo finale = ${price} − ${fmt(price*p/100)} = <b>${fmt(v)} €</b>.`,'Prima calcola lo sconto, poi sottrailo dal prezzo.');},
 ()=>{const a=R(2,9),b=R(2,9),c=R(2,9);const v=a/b*c;return num(`Calcola ${frac(a,b)} × ${c} (risultato decimale o frazione semplificata in decimale)`,Math.round(v*1000)/1000,`(${a} × ${c}) / ${b} = ${a*c}/${b} = <b>${fmt(Math.round(v*1000)/1000)}</b>.`,'Moltiplica il numeratore per il numero intero.',0.02);},
-()=>{const tot=pick([60,90,120,150,300]);const part=pick([15,20,30,45,60,75]);const v=part/tot*100;return mc(`${part} studenti su ${tot} hanno superato l’esame. Che percentuale è?`,fmt(v)+'%',[fmt(v+5)+'%',fmt(100-v)+'%',fmt(part)+' %'],`${part}/${tot} = ${fmt(part/tot)}, cioè <b>${fmt(v)}%</b>.`,'Dividi la parte per il totale e moltiplica per 100.');}],
+()=>{const tot=pick([60,90,120,150,300]);const part=pick([15,20,30,45,60,75].filter(x=>x<=tot));const v=part/tot*100;return mc(`${part} studenti su ${tot} hanno superato l’esame. Che percentuale è?`,fmt(v)+'%',[fmt(v+5)+'%',fmt(100-v)+'%',fmt(part)+'%'],`${part}/${tot} = ${fmt(part/tot)}, cioè <b>${fmt(v)}%</b>.`,'Dividi la parte per il totale e moltiplica per 100.');}],
 potenze:[
 ()=>{const a=R(2,6),m=R(2,5),n=R(2,4);return mc(`Semplifica ${a}<sup>${m}</sup> × ${a}<sup>${n}</sup>`,a+'<sup>'+(m+n)+'</sup>',[a+'<sup>'+(m*n)+'</sup>',(a*a)+'<sup>'+(m+n)+'</sup>',a+'<sup>'+Math.abs(m-n)+'</sup>'],`Stessa base: si sommano gli esponenti, ${m}+${n}=${m+n}. Risultato <b>${a}<sup>${m+n}</sup></b>.`,'Prodotto di potenze con la stessa base: somma gli esponenti.');},
 ()=>{const r=R(4,15);return num(`Quanto vale √${r*r}?`,r,`√${r*r} = <b>${r}</b>, perché ${r}² = ${r*r}.`,'Cerca il numero che elevato al quadrato dà '+ (r*r) +'.');},
 ()=>{const b=pick([2,3,5,10]);const e=R(2,4);const v=Math.pow(b,e);return mc(`Quanto vale log<sub>${b}</sub> ${v}?`,fmt(e),[fmt(e+1),fmt(b),fmt(v/b)],`log<sub>${b}</sub> ${v} = <b>${e}</b>, perché ${b}<sup>${e}</sup> = ${v}.`,'Il logaritmo è l’esponente da dare alla base.');},
 ()=>{const a=R(2,9);const v=a*a*a;return num(`Calcola ${a}<sup>3</sup>`,v,`${a}³ = ${a} × ${a} × ${a} = <b>${v}</b>.`,'Moltiplica il numero per se stesso tre volte.');},
-()=>{const k=R(2,8);const v=k*Math.sqrt(2);return mc(`Semplifica √${2*k*k}`,k+'√2',[(2*k)+'√2',k+'√'+(2*k),fmt(2*k)],`√${2*k*k} = √(${k*k}·2) = ${k}√2.`,'Porta fuori dalla radice il quadrato perfetto.');}],
+()=>{const k=R(2,8);const v=k*Math.sqrt(2);return mc(`Semplifica √${2*k*k}`,k+'√2',[(2*k)+'√2',(k+1)+'√2',fmt(2*k)],`√${2*k*k} = √(${k*k}·2) = ${k}√2.`,'Porta fuori dalla radice il quadrato perfetto.');}],
 equazioni:[
 ()=>{const x=R(-9,12),a=R(2,9),b=R(-15,15);const c=a*x+b;return num(`Risolvi: ${a}x ${signed(b)} = ${c}`,x,`${a}x = ${c} ${signed(-b)} = ${c-b}, quindi x = ${c-b}/${a} = <b>${x}</b>.`,'Isola la x: sposta il termine noto e dividi per il coefficiente.');},
 ()=>{const r1=R(-6,6);let r2=R(-6,6);if(r2===r1)r2+=2;const s=r1+r2,p=r1*r2;return mc(`Le soluzioni di x² ${signed(-s)}x ${signed(p)} = 0 sono:`,fmt(r1)+' e '+fmt(r2),[fmt(-r1)+' e '+fmt(-r2),fmt(s)+' e '+fmt(p),fmt(r1)+' e '+fmt(-r2)],`Somma delle radici = ${s}, prodotto = ${p}: le radici sono <b>${fmt(r1)} e ${fmt(r2)}</b> (relazioni di Viète).`,'Usa somma e prodotto delle radici: s = −b/a, p = c/a.');},
@@ -1376,13 +1422,17 @@ integrali:[
 ()=>{const a=R(1,6),b=R(2,5);const v=a*b*b/2;return num(`∫<sub>0</sub><sup>${b}</sup> ${a}x dx = ?`,v,`Primitiva: ${a}x²/2. Valutata tra 0 e ${b}: ${a}·${b*b}/2 = <b>${fmt(v)}</b>.`,'Integra, poi sostituisci gli estremi e sottrai.');},
 ()=>{const n=R(2,6);return mc(`Primitiva di x<sup>${n}</sup>?`,'x<sup>'+(n+1)+'</sup>/'+(n+1)+' + C',['x<sup>'+(n-1)+'</sup> + C',n+'x<sup>'+(n-1)+'</sup> + C','x<sup>'+(n+1)+'</sup> + C'],`Si aumenta l’esponente di uno e si divide per il nuovo esponente: <b>x<sup>${n+1}</sup>/${n+1} + C</b>.`,'Inverso della regola della potenza.');},
 ()=>{const a=pick([2,3,4,6]);const v=Math.log(a);return num(`∫<sub>1</sub><sup>${a}</sup> 1/x dx = ? (decimale, 3 cifre)`,Math.round(v*1000)/1000,`Primitiva ln x: ln ${a} − ln 1 = ln ${a} ≈ <b>${fmt(Math.round(v*1000)/1000)}</b>.`,'La primitiva di 1/x è ln|x|.',0.02);},
-()=>{const r=pick([1/2,1/3,1/4,2/3]);const v=1/(1-r);return num(`Somma della serie geometrica 1 + ${fracTxt(r*100,100)} + (${fracTxt(r*100,100)})² + … ? (decimale)`,Math.round(v*1000)/1000,`|r| &lt; 1: somma = 1/(1−r) = 1/(1−${fmt(r)}) = <b>${fmt(Math.round(v*1000)/1000)}</b>.`,'Serie geometrica: 1/(1 − ragione).',0.02);},
+()=>{const rp=pick([[1,2],[1,3],[1,4],[2,3],[3,4]]);const r=rp[0]/rp[1];const v=1/(1-r);return num(`Somma della serie geometrica 1 + ${fracTxt(rp[0],rp[1])} + (${fracTxt(rp[0],rp[1])})² + … ? (decimale)`,Math.round(v*1000)/1000,`|r| &lt; 1: somma = 1/(1−r) = 1/(1−${fracTxt(rp[0],rp[1])}) = ${fracTxt(rp[1],rp[1]-rp[0])} ≈ <b>${fmt(Math.round(v*1000)/1000)}</b>.`,'Serie geometrica da n=0: 1/(1 − ragione).',0.02);},
 ()=>{return mc(`La serie Σ 1/n (armonica) è:`, 'Divergente',['Convergente a 1','Convergente a π²/6','Oscillante'],`La serie armonica <b>diverge</b>, anche se il termine generale tende a zero. (π²/6 è la somma di Σ 1/n².)`,'Termine che tende a zero non basta per convergere.');}],
 lineare:[
 ()=>{const a=R(-6,8),b=R(-6,8),c=R(-6,8),d=R(-6,8);const v=a*d-b*c;return num(`Determinante della matrice [[${a}, ${b}], [${c}, ${d}]]?`,v,`det = ${a}·${d} − ${b}·${c} = ${a*d} − (${b*c}) = <b>${v}</b>.`,'Diagonale principale meno diagonale secondaria.');},
 ()=>{const l1=R(-5,8);let l2=R(-5,8);if(l2===l1)l2+=3;const b=R(-4,4);return mc(`Autovalori della matrice triangolare [[${l1}, ${b}], [0, ${l2}]]?`,fmt(l1)+' e '+fmt(l2),[fmt(l1+l2)+' e '+fmt(l1*l2),fmt(b)+' e 0',fmt(-l1)+' e '+fmt(-l2)],`In una matrice triangolare gli autovalori sono gli elementi della diagonale: <b>${fmt(l1)} e ${fmt(l2)}</b>.`,'Triangolare: autovalori sulla diagonale.');},
 ()=>{const a=R(1,6),b=R(1,6),c=R(1,6),d=R(1,6),e=R(1,6),f=R(1,6);const v=a*e+b*f;return num(`A = [[${a}, ${b}], [${c}, ${d}]], B = [[${e}, 1], [${f}, 2]]. Elemento (1,1) di AB?`,v,`Riga 1 di A per colonna 1 di B: ${a}·${e} + ${b}·${f} = <b>${v}</b>.`,'Prodotto riga per colonna.');},
-()=>{const a=R(2,7),b=R(1,5);const det=a*a-b*b;return mc(`La matrice [[${a}, ${b}], [${b}, ${a}]] è invertibile?`,`Sì, det = ${det}`,['No, det = 0','Sì, det = '+(a*a+b*b),'Dipende'],`det = ${a}² − ${b}² = <b>${det}</b> ≠ 0, quindi è invertibile.`,'Invertibile se e solo se il determinante è diverso da zero.');},
+()=>{const a=R(2,7);let b=R(1,7);const det=a*a-b*b;const inv=det!==0;
+return mc(`La matrice [[${a}, ${b}], [${b}, ${a}]] è invertibile?`,inv?`Sì, det = ${det}`:'No, det = 0',
+[inv?'No, det = 0':`Sì, det = ${a*a+b*b}`,'Sì, det = '+(a*a+b*b),'Dipende dal vettore a cui si applica'],
+`det = ${a}² − ${b}² = <b>${det}</b>${inv?' ≠ 0, quindi è invertibile':' = 0 (le due righe coincidono), quindi NON è invertibile'}.`,
+'Una matrice quadrata è invertibile se e solo se il determinante è diverso da zero.');},
 ()=>{const v1=R(1,6),v2=R(1,6),w1=R(1,6),w2=R(1,6);const dot=v1*w1+v2*w2;return num(`Prodotto scalare di (${v1}, ${v2}) e (${w1}, ${w2})?`,dot,`${v1}·${w1} + ${v2}·${w2} = ${v1*w1} + ${v2*w2} = <b>${dot}</b>.`,'Moltiplica le componenti corrispondenti e somma.');}],
 probabilita:[
 ()=>{return mc(`Probabilità di ottenere un numero pari lanciando un dado equilibrato?`,'1/2',['1/3','2/3','1/6'],`Casi favorevoli 3 (2, 4, 6) su 6: 3/6 = <b>1/2</b>.`,'Casi favorevoli diviso casi possibili.');},
@@ -1407,12 +1457,15 @@ fisica2:[
 ()=>{const f=pick([50,100,200,440]);const lam=340/f;return num(`Onda sonora a ${f} Hz nell’aria (v = 340 m/s). Lunghezza d’onda in metri? (decimale)`,Math.round(lam*1000)/1000,`λ = v/f = 340/${f} ≈ <b>${fmt(Math.round(lam*1000)/1000)} m</b>.`,'v = λ·f.',0.02);},
 ()=>{const n=pick([1,2,3]),T=pick([300,600]);const V=pick([1,2]);const p=n*8.31*T/(V*0.001)/1000;return mc(`Gas ideale: n=${n} mol, T=${T} K, V=${V} L. La pressione è circa (R=8,31):`,fmt(Math.round(p))+' kPa',[fmt(Math.round(p/10))+' kPa',fmt(Math.round(p*10))+' kPa','101 kPa'],`p = nRT/V = ${n}·8,31·${T}/0,00${V} ≈ <b>${fmt(Math.round(p))} kPa</b>.`,'Equazione di stato: pV = nRT. Attento alle unità: litri in m³.');},
 ()=>{const C=pick([2,4,6,10]),V=pick([5,10,12]);const Q=C*V;return num(`Condensatore da ${C} µF a ${V} V: carica in µC?`,Q,`Q = C·V = ${C} × ${V} = <b>${Q} µC</b>.`,'Q = C·V.');},
-()=>{const f=pick([10,20,25,50]);const P=1/f;return num(`Lente con distanza focale ${f} cm: potere diottrico in diottrie?`,Math.round(P*100)/100,`Diottrie = 1/f(m) = 1/${fmt(f/100)} = <b>${fmt(Math.round(P*100)/100)}</b>.`,'Prima converti i centimetri in metri.');}]
+()=>{const f=pick([10,20,25,50]);const P=100/f;return num(`Lente con distanza focale ${f} cm: potere diottrico in diottrie?`,Math.round(P*100)/100,`Diottrie = 1/f(m) = 100/f(cm) = 100/${f} = <b>${fmt(Math.round(P*100)/100)} D</b>.`,'Prima converti i centimetri in metri: diottrie = 100 diviso la focale in cm.');}]
 });
 Object.assign(GEN,{
 astratta:[
 ()=>{const n=pick([12,18,20,24,30,36]);const a=pick([2,3,4,6,8,9]);const v=n/gcd(a,n);return num(`Ordine additivo dell’elemento ${a} nel gruppo ℤ<sub>${n}</sub>?`,v,`L’ordine è il più piccolo k&gt;0 con k·${a} ≡ 0 (mod ${n}): k = ${n}/MCD(${a},${n}) = ${n}/${gcd(a,n)} = <b>${v}</b>.`,'Ordine di a in ℤₙ = n / MCD(a, n).');},
-()=>{const N=pick([12,18,20,24,30]);const divs=[];for(let d=2;d<N;d++)if(N%d===0)divs.push(d);const v=pick(divs);let bad=pick([7,11,13,17,19,23]);if(N%bad===0)bad=7;return mc(`Un gruppo ha ordine ${N}. Per il teorema di Lagrange, quale può essere l’ordine di un suo sottogruppo?`,fmt(v),[fmt(bad),fmt(N+2),fmt(N-1)],`Lagrange: l’ordine di un sottogruppo <b>divide</b> ${N}. Tra le opzioni solo <b>${v}</b> divide ${N}.`,'L’ordine del sottogruppo deve dividere l’ordine del gruppo.');},
+()=>{const N=pick([12,18,20,24,30]);const divs=[];for(let d=2;d<N;d++)if(N%d===0)divs.push(d);const v=pick(divs);
+const nonDivs=[];for(let d=2;d<=N+7;d++)if(N%d!==0&&d!==v)nonDivs.push(d);
+const bads=shuffle(nonDivs).slice(0,3);
+return mc(`Un gruppo finito ha ordine ${N}. Per il teorema di Lagrange, quale può essere l’ordine di un suo sottogruppo?`,fmt(v),bads.map(fmt),`Lagrange: l’ordine di un sottogruppo <b>divide</b> ${N}. Tra le opzioni solo <b>${v}</b> divide ${N}.`,'L’ordine del sottogruppo deve dividere l’ordine del gruppo.');},
 ()=>{const n=pick([5,7,11,13]);const table={5:[2,4],7:[2,3],11:[2,10],13:[2,12]};const a=pick(table[n]);let ord=1,acc=a%n;while(acc!==1){acc=acc*a%n;ord++;}return num(`Ordine moltiplicativo di ${a} modulo ${n} (in (ℤ/${n}ℤ)*)?`,ord,`Si calcolano le potenze: ${a}<sup>${ord}</sup> ≡ 1 (mod ${n}) e nessun esponente positivo minore funziona. Ordine = <b>${ord}</b>.`,'Cerca il più piccolo k&gt;0 con aᵏ ≡ 1 mod n.');},
 ()=>{const n=pick([6,8,9,10,12,15]);return mc(`L’anello ℤ/${n}ℤ è un campo?`,'No: '+n+' non è primo',['Sì, sempre','Sì, perché è finito','No, perché è infinito'],`ℤ/nℤ è un campo se e solo se n è primo. ${n} è composto: esistono divisori dello zero (es. fattori propri il cui prodotto è 0 mod ${n}). Quindi <b>non è un campo</b>.`,'ℤ/nℤ campo ⟺ n primo.');},
 ()=>{const n=pick([4,5,6,7]);return mc(`Il gruppo simmetrico S<sub>${n}</sub> è abeliano?`,'No: le permutazioni non commutano in generale',['Sì, sempre','Sì, perché è finito','Solo se n è pari'],`Per n ≥ 3, S<sub>n</sub> <b>non è abeliano</b>: ad esempio (1 2)(1 3) ≠ (1 3)(1 2). Ha ${n}! = ${[24,120,720,5040][n-4]} elementi.`,'Prova a comporre due trasposizioni in ordine diverso.');},
@@ -1437,7 +1490,8 @@ omeomorfismi:[
 ()=>{return mc(`[0,1] e (0,1) non sono omeomorfi perché:`,'Uno è compatto, l’altro no',['Hanno cardinalità diverse','Uno è connesso, l’altro no','Hanno lunghezze diverse'],`La compattezza è conservata dagli omeomorfismi: [0,1] è compatto, (0,1) no. La lunghezza invece <b>non</b> è un invariante topologico.`,'Gli invarianti topologici decidono: compattezza sì, lunghezza no.');},
 ()=>{return mc(`Tazza e ciambella (toro) sono omeomorfe perché entrambe hanno:`,'Genere 1 (un buco)',['La stessa area','La stessa curvatura ovunque','χ = 2'],`Entrambe sono superfici di <b>genere 1</b> con χ=0: deformabili l’una nell’altra senza tagli né incollaggi.`,'Conta i buchi: il genere.');},
 ()=>{return mc(`Togliendo un punto da S¹ (cerchio) si ottiene uno spazio:`,'Connesso',['Sconnesso in due parti','Compatto','Vuoto'],`S¹ meno un punto è omeomorfo a un intervallo aperto: resta <b>connesso</b>. Invece togliendo un punto interno a [0,1] lo si sconnette: è così che si distingue cerchio e intervallo.`,'Il trucco del punto rimosso distingue gli spazi.');},
-()=>{const V=R(4,10),E=R(6,14);const F=2-V+E;return num(`Poliedro convesso con V=${V} vertici ed E=${E} spigoli. Quante facce F (formula di Eulero)?`,F,`V − E + F = 2 → F = 2 − V + E = 2 − ${V} + ${E} = <b>${F}</b>.`,'V − E + F = 2 per poliedri convessi (χ della sfera).');}],
+()=>{const pol=pick([['tetraedro',4,6],['cubo',8,12],['ottaedro',6,12],['dodecaedro',20,30],['icosaedro',12,30],['prisma triangolare',6,9],['prisma pentagonale',10,15],['piramide a base quadrata',5,8],['piramide a base esagonale',7,12]]);
+const V=pol[1],E=pol[2],F=2-V+E;return num(`Un poliedro convesso (${pol[0]}) ha V=${V} vertici ed E=${E} spigoli. Quante facce F (formula di Eulero)?`,F,`V − E + F = 2 → F = 2 − ${V} + ${E} = <b>${F}</b>.`,'V − E + F = 2 per poliedri convessi (χ della sfera).');}],
 omotopie:[
 ()=>{return mc(`Il gruppo fondamentale π₁(S¹) del cerchio è:`,'ℤ',['{0}','ℤ/2ℤ','ℝ'],`π₁(S¹) ≅ <b>ℤ</b>: le classi di omotopia dei cappi sono classificate dal numero di avvolgimento (winding number).`,'Conta quante volte il cappio gira intorno.');},
 ()=>{return mc(`π₁(S²), gruppo fondamentale della sfera bidimensionale, è:`,'Banale {0}: S² è semplicemente connessa',['ℤ','ℤ × ℤ','ℤ/2ℤ'],`Ogni cappio su S² si contrae a un punto: <b>π₁(S²)={0}</b>. Attenzione: π₂(S²)=ℤ, ma il fondamentale è banale.`,'Sulla sfera un cappio scivola via e si contrae.');},
@@ -1487,7 +1541,7 @@ GEN.proiettiva=[
 ()=>{return mc('Una conica non degenere e una retta nel piano proiettivo si incontrano in:','Al massimo 2 punti (contati con molteplicità)',['Sempre 3 punti','Infiniti punti','Mai nessun punto'],'Per Bézout: gradi 2 e 1 danno <b>al massimo 2 intersezioni</b> contate con molteplicità, sui complessi esattamente 2.','Prodotto dei gradi: 2·1.');},
 ()=>{return mc('Il principio di dualità nel piano proiettivo scambia:','Punti e rette (e «sta su» con «passa per»)',['Aree e volumi','Parallele e perpendicolari','Cerchi e rette'],'Dualità: a ogni teorema su punti e rette corrisponde il duale scambiando <b>punti ↔ rette</b>.','Pappo e il suo duale si corrispondono.');}];
 GEN.multivariabile=[
-()=>{const a=R(2,6),b=R(2,5);const v=2*a*b;return num(`f(x,y)=${a}x²y+${b}y³. Quanto vale ∂f/∂x in (1,1)?`,v,`∂f/∂x = ${2*a}xy; in (1,1): <b>${v}</b>. La variabile y è trattata come costante.`,'Deriva rispetto a x tenendo y costante.');},
+()=>{const a=R(2,6),b=R(2,5);const v=2*a;return num(`f(x,y)=${a}x²y+${b}y³. Quanto vale ∂f/∂x in (1,1)?`,v,`∂f/∂x = ${2*a}xy (il termine ${b}y³ non dipende da x); in (1,1): ${2*a}·1·1 = <b>${v}</b>. La variabile y è trattata come costante.`,'Deriva rispetto a x tenendo y costante.');},
 ()=>{const w=R(2,5),h=R(2,4),c=R(2,6);const v=c*w*h;return num(`Quanto vale ∬ ${c} dx dy sul rettangolo [0,${w}]×[0,${h}]?`,v,`Integrale di una costante = costante × area = ${c} × (${w}·${h}) = <b>${v}</b>.`,'Costante per area del dominio.');},
 ()=>{return mc('Se ∇f(P)=0 e la matrice hessiana in P è definita positiva, P è:','Un minimo locale',['Un massimo locale','Un punto di sella','Un punto di flesso'],'Test dell’hessiana: gradiente nullo e hessiana <b>definita positiva</b> ⇒ minimo locale stretto.','La superficie è «a ciotola» verso l’alto.');},
 ()=>{const a=R(2,6);return num(`f(x,y)=x²+y². Il gradiente in (${a},0) ha prima componente?`,2*a,`∇f=(2x,2y); in (${a},0) vale (${2*a},0): prima componente <b>${2*a}</b>.`,'Deriva x² rispetto a x.');},
@@ -1511,7 +1565,10 @@ GEN.statistica=[
 ()=>{const mu=pick([50,100]),sg=pick([5,10]),k=R(1,3);return num(`Media ${mu}, σ=${sg}. Lo z-score di ${mu+k*sg} vale?`,k,`z=(x−μ)/σ=(${mu+k*sg}−${mu})/${sg}=<b>${k}</b>: sta ${k} deviazioni standard sopra la media.`,'Quante σ dista dalla media?');},
 ()=>{return mc('Un coefficiente di correlazione r=−0,9 indica:','Forte relazione lineare decrescente',['Nessuna relazione','Relazione causale certa','Dati identici'],'r vicino a −1: <b>forte associazione lineare negativa</b>. Correlazione non implica causalità.','Segno = direzione, |r| = forza lineare.');}];
 GEN.termodinamica=[
-()=>{const t1=pick([300,400]),t2=pick([100,200]);const v=Math.round((1-t2/t1)*100);return num(`Macchina di Carnot tra ${t1} K e ${t2} K: rendimento in %?`,v,`η=1−T<sub>fredda</sub>/T<sub>calda</sub>=1−${t2}/${t1}=<b>${v}%</b> (temperature assolute!).`,'Usa i kelvin, mai i Celsius.');},
+()=>{const pair=pick([[300,100],[400,100],[400,200],[500,200],[600,300],[450,150],[350,140],[500,150]]);
+const t1=pair[0],t2=pair[1];const v=(1-t2/t1)*100;
+return num(`Macchina di Carnot tra ${t1} K e ${t2} K: rendimento in %? (scrivi solo il numero, es. 66,7)`,Math.round(v*100)/100,
+`η=1−T<sub>fredda</sub>/T<sub>calda</sub>=1−${t2}/${t1}=<b>${fmt(Math.round(v*100)/100)}%</b> (temperature assolute in kelvin!). È accettato anche il valore arrotondato.`,'Usa i kelvin, mai i Celsius.',0.6);},
 ()=>{return mc('Primo principio (convenzione fisica ΔU=Q−W): se un gas assorbe calore e compie lavoro uguale, ΔU è:','Zero: è una trasformazione isoterma per un gas ideale',['Positivo','Negativo','Infinito'],'ΔU=Q−W=0: per un gas ideale U dipende solo da T, quindi <b>temperatura costante</b>.','Calore in entrata = lavoro in uscita.');},
 ()=>{const m=R(2,5),c=pick([100,200]),dt=R(5,15);return num(`Q=mcΔT con m=${m} kg, c=${c} J/(kg·K), ΔT=${dt} K: Q in joule?`,m*c*dt,`Q=${m}·${c}·${dt}=<b>${m*c*dt} J</b>.`,'Moltiplica massa, calore specifico e salto termico.');},
 ()=>{return mc('In un’espansione adiabatica reversibile di un gas ideale:','Q=0 e la temperatura diminuisce compiendo lavoro',['Q=0 e T resta costante','ΔU>0 sempre','La pressione resta costante'],'Adiabatica: <b>nessun calore scambiato</b>; il lavoro è pagato dall’energia interna, T cala.','Q=0: ΔU=−W.');},
@@ -1547,11 +1604,92 @@ GEN.quantistica=[
 ()=>{return mc('Il principio di indeterminazione di Heisenberg afferma in sintesi:','Δx·Δp ≥ ħ/2: posizione e momento non sono entrambi esatti',['Le misure sono sempre imprecise per colpa degli strumenti','L’energia non si conserva','Gli elettroni sono onde classiche'],'È un limite di principio: <b>ΔxΔp≥ħ/2</b>, non un difetto degli strumenti.','Prodotto delle incertezze limitato sotto.');},
 ()=>{return mc('Nella regola di Born, |ψ(x)|² rappresenta:','Densità di probabilità di trovare la particella in x',['La velocità della particella','L’energia totale','La carica elettrica'],'Born: <b>|ψ|² è densità di probabilità</b>; ∫|ψ|²=1.','Modulo quadro = probabilità.');}];
 GEN.relativita=[
-()=>{return num('γ per v=0,6c vale? (γ=1/√(1−v²/c²))',1.25,'γ=1/√(1−0,36)=1/0,8=<b>1,25</b>.','Calcola 1−0,6²=0,64, radice 0,8, inverti.');},
+()=>{const b=pick([[0.6,'0,6',1.25],[0.8,'0,8',1.667]]);return num(`γ per v=${b[1]}c vale? (γ=1/√(1−v²/c²), decimale)`,b[2],`γ=1/√(1−${b[1]}²)=<b>${fmt(b[2])}</b>.`,'Calcola 1−β², radice, inverti.',0.02);},
 ()=>{return mc('La dilatazione dei tempi dice che un orologio in moto, visto dal laboratorio:','Batte più lentamente: Δt=γΔτ',['Batte più in fretta','Si ferma sempre','Non cambia'],'Tempo proprio τ più breve: nel laboratorio Δt=<b>γΔτ</b> con γ≥1.','γ≥1 allunga gli intervalli.');},
 ()=>{const m=R(2,6);return num(`E=mc² con c=3 unità e m=${m}: E vale?`,m*9,`E=${m}·3²=<b>${m*9}</b>: l’energia di riposo cresce con m e con c².`,'Massa per c al quadrato.');},
 ()=>{return mc('La contrazione delle lunghezze riguarda:','Solo la direzione del moto, L=L₀/γ',['Tutte le direzioni allo stesso modo','Solo le direzioni trasverse','Solo oggetti carichi'],'Si contrae <b>solo la lunghezza parallela al moto</b>: L=L₀/γ.','Trasverse invariate.');},
 ()=>{return mc('Il secondo postulato della relatività ristretta afferma:','c è uguale in ogni sistema inerziale',['La luce ha massa','Il tempo è assoluto','Le lunghezze sono assolute'],'La velocità della luce nel vuoto <b>c è invariante</b> per tutti gli osservatori inerziali.','È il postulato che rompe Galileo.');}];
+
+/* pool extra parametrizzati: più varietà numerica negli argomenti con poche domande */
+GEN.proiettiva.push(
+()=>{const q=pick([2,3,4,5,7]);return num(`Il piano proiettivo su 𝔽<sub>${q}</sub> ha quanti punti? (formula q²+q+1)`,q*q+q+1,`Punti = q²+q+1 = ${q}²+${q}+1 = <b>${q*q+q+1}</b>.`,'Conta le rette per l’origine in 𝔽_q³.');},
+()=>{const q=pick([2,3,4,5,7,8]);return num(`In un piano proiettivo su 𝔽<sub>${q}</sub>, quanti punti ha ogni retta?`,q+1,`Ogni retta proiettiva su 𝔽<sub>${q}</sub> ha q+1 = <b>${q+1}</b> punti (il punto all’infinito incluso).`,'Retta affine: q punti, più quello all’infinito.');},
+()=>{const q=pick([2,3,4,5,7]);return num(`In un piano proiettivo su 𝔽<sub>${q}</sub>, quante rette passano per un punto?`,q+1,`Per dualità, rette per un punto = punti su una retta = q+1 = <b>${q+1}</b>.`,'La dualità scambia punti e rette.');},
+()=>{const d=pick([2,3,4]),e=pick([1,2,3]);return num(`Due curve piane proiettive di gradi ${d} e ${e}, senza componenti comuni, si incontrano in quanti punti al massimo (Bézout, su ℂ con molteplicità)?`,d*e,`Bézout: ${d}·${e} = <b>${d*e}</b> intersezioni contate con molteplicità.`,'Prodotto dei gradi.');},
+()=>{const q=pick([3,4,5,7]);return mc(`La retta proiettiva su 𝔽<sub>${q}</sub> ha:`,`${q+1} punti`,[`${q} punti`,`${q*q} punti`,`${q*q+q+1} punti`],`ℙ¹(𝔽<sub>${q}</sub>): q punti affini più il punto all’infinito = <b>${q+1}</b>.`,'Non dimenticare il punto all’infinito.');});
+GEN.galois.push(
+()=>{const d=pick([2,3,5,6,7,10,11,13,14,15]);return mc(`Il campo di spezzamento di x²−${d} su ℚ è:`,`ℚ(√${d}), di grado 2`,['ℚ stesso','ℝ, di grado infinito',`ℚ(√${d+1}), di grado 2`],`Aggiungendo √${d} il polinomio si spezza in (x−√${d})(x+√${d}): <b>ℚ(√${d})</b>, grado 2.`,'Basta una radice: l’altra è l’opposta.');},
+()=>{const n=pick([2,3,4,6,8,12]);return num(`Un’estensione finita di Galois ha grado ${n}: ordine del gruppo di Galois?`,n,`Per un’estensione finita di Galois |Gal|=[K:F]=<b>${n}</b>.`,'Ordine del gruppo = grado.');},
+()=>{const d=pick([2,3,5,6,7,10]);return num(`Grado [ℚ(√${d}):ℚ]?`,2,`x²−${d} è irriducibile su ℚ (√${d} è irrazionale): grado <b>2</b>.`,'Il polinomio minimo ha grado 2.');},
+()=>{const n=pick([4,6,8,12]);const d=pick([2,3,4,6].filter(x=>n%x===0));return num(`Estensione di Galois di grado ${n}: un sottogruppo di ordine ${d} corrisponde a un campo intermedio di quale grado su ℚ?`,n/d,`Corrispondenza di Galois: [campo intermedio:ℚ] = [G:H] = ${n}/${d} = <b>${n/d}</b>.`,'Indice del sottogruppo.');},
+()=>{const d=pick([2,3,5,7]);return mc(`Il gruppo di Galois di ℚ(√${d})/ℚ è: `,'ℤ/2ℤ: manda √'+d+' in ±√'+d,['Banale','ℤ/4ℤ','S₃'],`Gli automorfismi fissano ℚ e mandano √${d} in una radice di x²−${d}: ±√${d}. Gruppo <b>ℤ/2ℤ</b>.`,'Due scelte per l’immagine di √d.');});
+GEN.dinamici.push(
+()=>{const a=R(2,12),b=R(1,4);const v=Math.round(a/b*1000)/1000;return num(`Equilibrio di ẋ=${a}−${b}x: x* vale? (decimale)`,v,`ẋ=0 ⇒ x*=${a}/${b}=<b>${fmt(v)}</b>; stabile perché la derivata del campo è −${b}<0.`,'Poni il campo uguale a zero.',0.02);},
+()=>{const c=pick([0.5,0.8,1.5,2,-0.5,-2]);const ok=Math.abs(c)<1;return mc(`Sistema discreto xₙ₊₁=${fmt(c)}·xₙ: l’origine è attrattiva?`,ok?'Sì: |'+fmt(c)+'|<1':'No: |'+fmt(c)+'|≥1',[ok?'No: il moltiplicatore è positivo':'Sì: ogni sistema lineare è stabile','Solo se x₀=0','Dipende dal segno di x₀'],`Discreto: attrattivo ⟺ |moltiplicatore|<1. Qui |${fmt(c)}| ${ok?'<':'≥'} 1.`,'Discreto: modulo minore di 1.');},
+()=>{const lam=pick([-3,-2,-1,1,2]);const ok=lam<0;return mc(`Sistema continuo ẋ=${lam}x: l’origine è asintoticamente stabile?`,ok?'Sì: autovalore negativo':'No: autovalore non negativo',[ok?'No: serve |λ|<1':'Sì: serve |λ|<1 e qui vale','Solo per x₀ piccolo','Mai per sistemi lineari'],`Continuo: stabile ⟺ Re λ<0. Qui λ=${lam}. (Il criterio |λ|<1 è per i sistemi discreti!)`,'Continuo: parte reale negativa.');},
+()=>{const a=R(2,6);return num(`Punto fisso di f(x)=${a}−x/2: x* vale? (decimale)`,Math.round(a/1.5*1000)/1000,`x=${a}−x/2 ⇒ 3x/2=${a} ⇒ x*=<b>${fmt(Math.round(a/1.5*1000)/1000)}</b>; |f′|=1/2<1, attrattivo.`,'Risolvi x=f(x).',0.02);},
+()=>{const r=pick([1.5,2,2.5,3.2,3.9]);return mc(`Nella mappa logistica con r=${fmt(r)}, il comportamento tipico è:`,r<3?'Convergenza a un punto fisso (o estinzione)':r<3.45?'Un ciclo di periodo 2':'Dinamica complessa, verso il caos',['Sempre caos','Sempre divergenza a infinito','Soluzioni intere'],`Al crescere di r: punto fisso, poi raddoppi di periodo, poi caos. Per r=${fmt(r)} vale la prima descrizione.`,'Ricorda la cascata di biforcazioni.');});
+GEN.relativita.push(
+()=>{const g=pick([[1.25,'1,25'],[1.667,'1,667']]);const tau=R(2,8);const v=Math.round(g[0]*tau*100)/100;return num(`γ=${g[1]}, tempo proprio Δτ=${tau} s: Δt nel laboratorio? (decimale)`,v,`Δt=γΔτ=${g[1]}·${tau}=<b>${fmt(v)} s</b>.`,'Moltiplica per γ.',0.05);},
+()=>{const g=pick([1.25,2,4]);const L0=g*R(2,6);return num(`Lunghezza propria L₀=${fmt(L0)} m, γ=${fmt(g)}: lunghezza contratta L?`,L0/g,`L=L₀/γ=${fmt(L0)}/${fmt(g)}=<b>${fmt(L0/g)} m</b>, solo lungo il moto.`,'Dividi per γ.');},
+()=>{const m=R(1,6),c=pick([2,3,4]);return num(`Energia di riposo E=mc² con m=${m} e c=${c} unità: E?`,m*c*c,`E=${m}·${c}²=<b>${m*c*c}</b>.`,'Massa per c al quadrato.');},
+()=>{const b=pick(['0,6','0,8','0,99']);return mc(`Con v=${b}c, γ è:`,b==='0,6'?'1,25':b==='0,8'?'Circa 1,67':'Molto maggiore di 1 (circa 7,1)',['Minore di 1','Esattamente 1','Negativo'],`γ=1/√(1−β²)≥1 e cresce senza limite per β→1.`,'γ è sempre almeno 1.');},
+()=>{const tau=R(3,9);return num(`Un orologio in moto segna Δτ=${tau} s (tempo proprio) con γ=2: nel laboratorio passano quanti secondi?`,2*tau,`Δt=γΔτ=2·${tau}=<b>${2*tau} s</b>: l’orologio in moto batte più lentamente.`,'Tempo proprio più breve.');});
+GEN.topologia.push(
+()=>{const a=R(0,4),b=a+R(2,5);return mc(`La chiusura in ℝ di (${a}, ${b}) è:`,`[${a}, ${b}]`,[`(${a}, ${b})`,`[${a}, ${b})`,`(${a}, ${b}]`],`Si aggiungono gli estremi, punti di accumulazione: <b>[${a}, ${b}]</b>.`,'Chiusura = insieme più punti limite.');},
+()=>{const a=R(0,4),b=a+R(2,5);return mc(`L’interno in ℝ di [${a}, ${b}] è:`,`(${a}, ${b})`,[`[${a}, ${b}]`,`[${a}, ${b})`,`{${a}, ${b}}`],`L’interno è il più grande aperto contenuto: <b>(${a}, ${b})</b>.`,'Via gli estremi.');},
+()=>{const a=R(1,5);return mc(`Quale insieme è compatto in ℝ?`,`[${a}, ${a+3}]`,[`(${a}, ${a+3})`,`[${a}, ∞)`,`ℚ ∩ [${a}, ${a+3}]`],`Heine–Borel in ℝ: compatto ⟺ chiuso e limitato. Solo <b>[${a}, ${a+3}]</b>.`,'Chiuso e limitato, in ℝⁿ.');},
+()=>{const a=R(0,3);return num(`Quante componenti connesse ha (${a}, ${a+1}) ∪ (${a+3}, ${a+4}) in ℝ?`,2,`Due intervalli separati: <b>2</b> componenti connesse.`,'Ogni intervallo è una componente.');},
+()=>{const a=R(1,6);return mc(`L’insieme {${a}} in ℝ è: `,'Chiuso ma non aperto',['Aperto ma non chiuso','Aperto e chiuso','Né aperto né chiuso'],`I singoletti in ℝ sono <b>chiusi</b> (complemento aperto) e non aperti (nessun intorno è contenuto).`,'Pensa al complemento.');});
+GEN.omotopie.push(
+()=>{const n=pick([2,3,4,5,-2,-3]);return num(`Grado della mappa S¹→S¹, z ↦ z<sup>${n}</sup>?`,n,`Avvolge il cerchio <b>${n}</b> volte con segno: grado ${n}.`,'Conta gli avvolgimenti con orientazione.');},
+()=>{const n=R(2,5);return mc(`π₁ di un bouquet (wedge) di ${n} cerchi è:`,`Il gruppo libero F<sub>${n}</sub> su ${n} generatori`,['ℤ','ℤ×ℤ','Il gruppo banale'],`Ogni cerchio dà un generatore senza relazioni: <b>gruppo libero F<sub>${n}</sub></b>.`,'Cappi indipendenti che non commutano.');},
+()=>{const n=R(2,6);return num(`La mappa S¹→S¹, z↦z<sup>${n}</sup> è un rivestimento di quanti fogli?`,n,`Ogni punto ha <b>${n}</b> controimmagini: rivestimento a ${n} fogli.`,'Conta le radici n-esime.');},
+()=>{const n=R(2,5);return mc(`Un cappio che gira ${n} volte in senso antiorario su S¹ rappresenta in π₁(S¹)≅ℤ:`,`L’elemento ${n}`,[`L’elemento −${n}`,'L’elemento 0','Non è un cappio'],`Numero di avvolgimento +${n} (antiorario positivo): elemento <b>${n}</b>.`,'Segno dall’orientazione.');});
+GEN.quantistica.push(
+()=>{const h=pick([2,3,4]),f=R(2,9);return num(`E=hf con h=${h} unità e f=${f}: energia del fotone?`,h*f,`E=${h}·${f}=<b>${h*f}</b>.`,'Planck: E=hf.');},
+()=>{const n=R(2,6);return num(`Buca infinita con E₁=2: E<sub>${n}</sub> vale?`,2*n*n,`E<sub>n</sub>=n²E₁=${n}²·2=<b>${2*n*n}</b>.`,'Quadrato del numero quantico.');},
+()=>{const h=pick([6,12,20]);const p=pick([2,3,4,5].filter(x=>h%x===0));return num(`λ=h/p con h=${h} unità e p=${p}: λ vale?`,h/p,`λ=${h}/${p}=<b>${h/p}</b> (de Broglie).`,'Momento al denominatore.');},
+()=>{const n=R(1,5);return mc(`Nella buca infinita, il livello n=${n} ha energia proporzionale a:`,`${n*n}`,[`${n}`,`${2*n}`,'1 sempre'],`E<sub>n</sub>∝n²: per n=${n}, proporzionale a <b>${n*n}</b>.`,'Livelli come i quadrati.');},
+()=>{const k=R(2,8);return num(`Se la frequenza raddoppia da ${k} a ${2*k} (h=1), l’energia del fotone passa da ${k} a?`,2*k,`E=hf è proporzionale a f: raddoppia, <b>${2*k}</b>.`,'Proporzionalità diretta.');});
+GEN.edp.push(
+()=>{const n=R(2,7);return num(`Autovalore λ di −u′′=λu su [0,π] (Dirichlet) per sin(${n}x)?`,n*n,`−(sin ${n}x)′′=${n}²sin ${n}x: λ=<b>${n*n}</b>.`,'Deriva due volte.');},
+()=>{const c=R(2,7);return num(`u<sub>tt</sub>=${c*c}u<sub>xx</sub>: velocità delle onde?`,c,`c=√${c*c}=<b>${c}</b>.`,'Radice del coefficiente.');},
+()=>{const a=R(2,5);return mc(`L’equazione u<sub>t</sub>=${a}Δu è: `,'Parabolica (calore)',['Ellittica (Laplace)','Iperbolica (onde)','Algebrica'],`Diffusione con coefficiente ${a}>0: <b>parabolica</b>, regolarizza subito.`,'Calore = parabolica.');},
+()=>{const n=R(2,6);return mc(`Su [0,π] con Dirichlet, l’autofunzione sin(${n}x) si annulla agli estremi perché:`,`sin 0 = sin ${n}π = 0`,['È costante','Ha derivata nulla ovunque','È un polinomio'],`sin(${n}·0)=0 e sin(${n}π)=0: soddisfa <b>Dirichlet omogenea</b>.`,'Controlla gli estremi.');});
+GEN.edo.push(
+()=>{const r=R(2,6);return mc(`Le radici caratteristiche di y′′+${r*r}y=0 sono:`,`±i${r}`,[`±${r}`,`${r} doppia`,`±${r*r}`],`λ²+${r*r}=0 ⇒ λ=<b>±i${r}</b>: oscillazioni sin/cos di frequenza ${r}.`,'Sostituisci y=e^(λx).');},
+()=>{const a=R(2,6),b=R(2,12);const v=Math.round(b/a*1000)/1000;return num(`Equilibrio di y′=${b}−${a}y: y* vale? (decimale)`,v,`y′=0 ⇒ y*=${b}/${a}=<b>${fmt(v)}</b>.`,'Poni y′=0.',0.02);},
+()=>{const k=R(2,6),y0=R(1,5);return num(`y′=${k}y, y(0)=${y0}: y(1)/e<sup>${k}</sup> vale?`,y0,`y=${y0}e<sup>${k}x</sup>: y(1)=${y0}e<sup>${k}</sup>, rapporto <b>${y0}</b>.`,'Soluzione esponenziale con C=y(0).');},
+()=>{const a=R(2,7);return mc(`Per y′=y(y−${a}), gli equilibri sono:`,`y=0 e y=${a}`,[`Solo y=${a}`,'Solo y=0','Nessuno'],`y′=0 ⟺ y=0 oppure y=${a}: <b>due equilibri</b>. Separando le variabili non vanno persi.`,'Zeri del secondo membro.');},
+()=>{const r=R(2,5);return num(`y′′−${r*r}y=0, soluzione e<sup>${r}x</sup>: la sua derivata in x=0 vale?`,r,`Derivata ${r}e<sup>${r}x</sup>, in 0: <b>${r}</b>.`,'Deriva l’esponenziale.');});
+GEN.logica.push(
+()=>{const n=R(3,8);return num(`Quanti sottoinsiemi propri ha un insieme di ${n} elementi?`,2**n-1,`Sottoinsiemi totali 2<sup>${n}</sup>=${2**n}, meno l’insieme stesso: <b>${2**n-1}</b>.`,'Togli l’insieme intero.');},
+()=>{const a=R(10,20),b=R(10,20),c=R(2,7);return num(`|A|=${a}, |B|=${b}, |A∪B|=${a+b-c}. Quanto vale |A∩B|?`,c,`Inclusione-esclusione: |A∩B|=${a}+${b}−${a+b-c}=<b>${c}</b>.`,'Riordina la formula.');});
+GEN.numerica.push(
+()=>{const n=R(3,7);return num(`Bisezione su [0,1]: dopo ${n} passi la lunghezza è 1/2<sup>${n}</sup>. Il denominatore vale?`,2**n,`2<sup>${n}</sup>=<b>${2**n}</b>.`,'Potenza di 2.');},
+()=>{const h=R(1,4),a=R(2,7),b=a+R(2,7);return num(`Trapezi con h=${h}, f(a)=${a}, f(b)=${b}: area approssimata?`,h*(a+b)/2,`h(f(a)+f(b))/2=${h}·${a+b}/2=<b>${fmt(h*(a+b)/2)}</b>.`,'Base per semisomma delle altezze.');});
+
+GEN.trigonometria.push(
+()=>{const a=pick([0,30,45,60,90]);const vals={0:'1',30:'√3/2',45:'√2/2',60:'1/2',90:'0'};return mc(`Quanto vale cos ${a}°?`,vals[a],['0','1/2','√2/2','√3/2','1'].filter(x=>x!==vals[a]),`Valore notevole: cos ${a}° = <b>${vals[a]}</b>.`,'Tabella degli angoli notevoli.');},
+()=>{const deg=pick([15,75,105,150,210,270,330]);const rad={15:'π/12',75:'5π/12',105:'7π/12',150:'5π/6',210:'7π/6',270:'3π/2',330:'11π/6'}[deg];return mc(`${deg}° in radianti valgono:`,rad,['π/12','5π/12','7π/12','5π/6','7π/6','3π/2','11π/6'].filter(x=>x!==rad),`${deg}° × π/180 = <b>${rad}</b>.`,'Gradi per π/180.');},
+()=>{const ip=pick([10,14,20,26,40]);return num(`Triangolo rettangolo, ipotenusa ${ip}, angolo acuto 60°. Cateto adiacente all’angolo?`,ip/2,`Cateto adiacente = ipotenusa × cos 60° = ${ip} × 1/2 = <b>${ip/2}</b>.`,'cos(angolo)=adiacente/ipotenusa.');});
+GEN.ottica.push(
+()=>{const f=pick([5,8,10,20,40]);const v=Math.round(100/f*100)/100;return num(`Lente con focale ${f} cm: potere in diottrie?`,v,`Diottrie = 100/${f} = <b>${fmt(v)} D</b>.`,'100 diviso focale in cm.');},
+()=>{const n=pick([1.5,2,4/3]);const v=Math.round(3/n*100)/100;return num(`Velocità della luce in un mezzo con n=${fmt(Math.round(n*100)/100)} (c=3 unità): v=c/n vale? (decimale)`,v,`v=c/n=3/${fmt(Math.round(n*100)/100)}≈<b>${fmt(v)}</b>.`,'Nel mezzo la luce rallenta: v=c/n.',0.02);},
+()=>{const lam=R(2,9);return num(`Interferenza costruttiva con λ=${lam} unità e m=3: differenza di cammino Δ?`,3*lam,`Δ=mλ=3·${lam}=<b>${3*lam}</b>.`,'Multiplo intero di λ.');});
+GEN.differenziale.push(
+()=>{const r=pick([2,3,5,8,10]);const v=Math.round(1000/r)/1000;return num(`Curvatura di una circonferenza di raggio ${r}? (decimale)`,v,`κ=1/r=1/${r}=<b>${fmt(v)}</b>.`,'κ=1/raggio.',0.02);},
+()=>{const chi=pick([-4,-2,0,2,4]);return num(`Gauss–Bonnet: superficie chiusa orientata con χ=${chi}. ∫∫K dA diviso π vale?`,2*chi,`∫∫K dA=2πχ=${2*chi}π: diviso π fa <b>${2*chi}</b>.`,'2πχ.');},
+()=>{const g=R(0,4);return num(`Superficie chiusa orientabile connessa di genere ${g}: χ vale?`,2-2*g,`χ=2−2g=2−${2*g}=<b>${2-2*g}</b>.`,'χ=2−2g.');});
+GEN.complessa.push(
+()=>{const a=R(3,9);return mc(`∮<sub>|z|=2</sub> dz/(z − ${a}) vale (contorno antiorario):`,'0',['2πi','−2πi','4πi'],`Il polo z=${a} è fuori dal cerchio di raggio 2: integrale <b>0</b> per Cauchy.`,'Poli dentro il contorno?');},
+()=>{const c=R(2,9);return num(`Residuo in z=0 di f(z)=${c}/z² + ${c+1}/z + z ?`,c+1,`Residuo = coefficiente di 1/z: <b>${c+1}</b>.`,'Coefficiente di z⁻¹.');},
+()=>{const n=R(2,6);return num(`Ordine del polo in z=0 di f(z)=e<sup>z</sup>/z<sup>${n}</sup>?`,n,`e<sup>z</sup> vale 1 in 0: ordine <b>${n}</b>.`,'Come 1/z^n.');});
+GEN.omeomorfismi.push(
+()=>{const g=R(0,6);return num(`χ di una superficie chiusa orientabile connessa di genere ${g}?`,2-2*g,`χ=2−2g=<b>${2-2*g}</b>.`,'χ=2−2g.');},
+()=>{const n=R(2,5);return num(`Togliendo ${n} punti distinti da ℝ, quante componenti connesse restano?`,n+1,`${n} punti tagliano la retta in <b>${n+1}</b> intervalli aperti.`,'Ogni punto in più aggiunge una componente.');});
+
 GEN.finale=[...GEN.derivate,...GEN.integrali,...GEN.multivariabile,...GEN.edo,...GEN.lineare,...GEN.lineare2,...GEN.probabilita,...GEN.statistica,...GEN.complessi,...GEN.meccanica,...GEN.fisica2,...GEN.termodinamica,...GEN.ottica];
 GEN.finaleAssoluta=[...GEN.finale,...GEN.logica,...GEN.proiettiva,...GEN.astratta,...GEN.galois,...GEN.complessa,...GEN.topologia,...GEN.omeomorfismi,...GEN.omotopie,...GEN.differenziale,...GEN.funzionale,...GEN.edp,...GEN.numeri,...GEN.numerica,...GEN.dinamici,...GEN.quantistica,...GEN.relativita];
 /* ---------- livelli ---------- */
@@ -1603,15 +1741,60 @@ const TIERS=[
 const LEVELS=[];TIERS.forEach(t=>t.levels.forEach(l=>LEVELS.push(Object.assign({tier:t.tier},l))));
 /* ---------- salvataggio ---------- */
 const SAVE_KEY='mathlab-arena-v1';
-let save={unlocked:1,stars:{},best:{},solved:0,outfit:0,accessory:'none',music:false,seenStory:{},grades:{},stats:{},bank:[],theorySeen:{},history:{},plan:null,session:null,graduated:false,professor:false,symbols:{},mood:null,moodDate:null,placementDone:false,placementSkipped:false,placementLevel:null,placementDate:null,thesisTopic:null,thesisTitle:null,thesisGrade:null,thesisLode:false,thesisDate:null,postgrad:{profBest:0,profRuns:0,researchBest:0,researchRuns:0},examVersion:0};
-try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&s.unlocked)save=Object.assign(save,s);}catch(e){}
-save.stars=save.stars||{};save.best=save.best||{};save.seenStory=save.seenStory||{};
-save.symbols=save.symbols||{};save.grades=save.grades||{};save.postgrad=Object.assign({profBest:0,profRuns:0,researchBest:0,researchRuns:0},save.postgrad||{});save.stats=save.stats||{};save.bank=save.bank||[];save.theorySeen=save.theorySeen||{};save.history=save.history||{};
+function defaultSave(){return {unlocked:1,stars:{},best:{},solved:0,outfit:0,accessory:'none',music:false,seenStory:{},grades:{},stats:{},bank:[],theorySeen:{},history:{},plan:null,session:null,graduated:false,professor:false,symbols:{},mood:null,moodDate:null,placementDone:false,placementSkipped:false,placementLevel:null,placementDate:null,thesisTopic:null,thesisTitle:null,thesisGrade:null,thesisLode:false,thesisDate:null,gradCelebrated:false,postgrad:{profBest:0,profRuns:0,researchBest:0,researchRuns:0},examVersion:0};}
+/* Salvataggio robusto: ogni campo è controllato per tipo; una parte corrotta
+   non fa perdere il resto dei progressi. */
+function sanitizeSave(raw){
+  const d=defaultSave();if(!raw||typeof raw!=='object'||Array.isArray(raw))return d;
+  const obj=v=>(v&&typeof v==='object'&&!Array.isArray(v))?v:{};
+  const num=(v,lo,hi,def)=>{const n=typeof v==='number'&&isFinite(v)?v:def;return Math.max(lo,Math.min(hi,n));};
+  const examMap=(v,lo,hi)=>{const o={};Object.keys(obj(v)).forEach(k=>{const n=parseInt(k,10);
+    if(n>=1&&n<=LEVELS.length&&typeof v[k]==='number'&&isFinite(v[k]))o[n]=Math.max(lo,Math.min(hi,v[k]));});return o;};
+  d.unlocked=Math.round(num(raw.unlocked,1,LEVELS.length,1));
+  d.solved=Math.round(num(raw.solved,0,1e9,0));
+  d.outfit=Math.round(num(raw.outfit,0,5,0));
+  d.accessory=['none','glasses','clip','scarf','phones','grad'].includes(raw.accessory)?raw.accessory:'none';
+  d.music=raw.music===true;d.graduated=raw.graduated===true;d.professor=raw.professor===true;
+  d.gradCelebrated=raw.gradCelebrated===true;
+  d.stars=examMap(raw.stars,0,3);d.best=examMap(raw.best,0,1e9);d.grades=examMap(raw.grades,0,31);
+  Object.keys(d.grades).forEach(k=>{if(d.grades[k]<18)delete d.grades[k];});
+  d.seenStory=obj(raw.seenStory);d.theorySeen=obj(raw.theorySeen);d.symbols=obj(raw.symbols);
+  d.history={};Object.keys(obj(raw.history)).forEach(k=>{if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&typeof raw.history[k]==='number')d.history[k]=Math.max(0,raw.history[k]);});
+  d.stats={};Object.keys(obj(raw.stats)).forEach(k=>{const s=obj(raw.stats[k]);
+    if(typeof s.a==='number')d.stats[k]={a:Math.max(0,s.a),c:Math.max(0,Math.min(s.a,typeof s.c==='number'?s.c:0))};});
+  d.bank=(Array.isArray(raw.bank)?raw.bank:[]).filter(b=>b&&typeof b==='object'&&typeof b.q==='string'&&typeof b.gen==='string')
+    .slice(-200).map(b=>({gen:b.gen,level:Math.round(num(b.level,0,LEVELS.length,0)),q:b.q,
+      type:b.type==='num'?'num':'mc',options:Array.isArray(b.options)?b.options.map(String).slice(0,4):null,
+      answer:b.type==='num'?(typeof b.answer==='number'?b.answer:0):String(b.answer==null?'':b.answer),
+      expl:String(b.expl||''),hint:String(b.hint||''),tol:typeof b.tol==='number'?b.tol:0.01,
+      rep:Math.round(num(b.rep,0,10,0)),due:typeof b.due==='number'?b.due:Date.now()}));
+  if(raw.plan&&typeof raw.plan==='object'&&/^\d{4}-\d{2}-\d{2}$/.test(raw.plan.date||''))
+    d.plan={date:raw.plan.date,subject:Math.round(num(raw.plan.subject,0,LEVELS.length-1,0)),
+            goal:Math.round(num(raw.plan.goal,1,100,10))};
+  d.session=['rapida','esame','libera'].includes(raw.session)?raw.session:null;
+  d.mood=['stanco','normale','carico'].includes(raw.mood)?raw.mood:null;
+  d.moodDate=typeof raw.moodDate==='string'?raw.moodDate:null;
+  d.placementDone=raw.placementDone===true;d.placementSkipped=raw.placementSkipped===true;
+  d.placementLevel=typeof raw.placementLevel==='number'?Math.round(num(raw.placementLevel,1,LEVELS.length,1)):null;
+  d.placementDate=typeof raw.placementDate==='string'?raw.placementDate:null;
+  d.thesisTopic=typeof raw.thesisTopic==='string'?raw.thesisTopic:null;
+  d.thesisTitle=typeof raw.thesisTitle==='string'?raw.thesisTitle:null;
+  d.thesisGrade=typeof raw.thesisGrade==='number'?Math.round(num(raw.thesisGrade,66,110,66)):null;
+  d.thesisLode=raw.thesisLode===true&&d.thesisGrade===110;
+  d.thesisDate=typeof raw.thesisDate==='string'?raw.thesisDate:null;
+  const pg=obj(raw.postgrad);
+  d.postgrad={profBest:Math.round(num(pg.profBest,0,10,0)),profRuns:Math.round(num(pg.profRuns,0,1e6,0)),
+              researchBest:Math.round(num(pg.researchBest,0,10,0)),researchRuns:Math.round(num(pg.researchRuns,0,1e6,0))};
+  d.examVersion=typeof raw.examVersion==='number'&&isFinite(raw.examVersion)?raw.examVersion:0;
+  return d;
+}
+let save=defaultSave();
+try{save=sanitizeSave(JSON.parse(localStorage.getItem(SAVE_KEY)));}catch(e){}
 /* migrazione 26 → 39 esami: voti/stelle/record rimappati per nome esame */
 const OLD_EXAM_NAMES=['Aritmetica','Frazioni e percentuali','Potenze, radici, logaritmi','Equazioni e sistemi','Geometria piana','Trigonometria','Geometria analitica','Funzioni e limiti','Derivate','Integrali e serie','Algebra lineare','Probabilità e statistica','Numeri complessi','Fisica: meccanica','Fisica: elettromagnetismo e oltre','Arena Finale','Algebra astratta','Analisi complessa','Topologia generale','Omeomorfismi e invarianti','Omotopie e cammini','Geometria differenziale','Analisi funzionale e misura','Equazioni alle derivate parziali','Teoria dei numeri e grafi','Arena Finale Assoluta'];
 const OLD_NAME_ALIAS={'Probabilità e statistica':'Probabilità','Fisica: elettromagnetismo e oltre':'Fisica: elettromagnetismo'};
 function migrateExamSave(){
-  if(save.examVersion>=2)return;
+  if(save.examVersion>=2)return; /* versioni future: non toccare i dati */
   const byName={};LEVELS.forEach((l,i)=>byName[l.name]=i+1);
   ['grades','stars','best'].forEach(k=>{
     const old=save[k]||{},out={};
@@ -1662,7 +1845,7 @@ function startMusic(){
   }catch(e){}
 }
 function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null;}}
-function refreshMusicBtn(){$('musicBtn').textContent=save.music?'🎵 Musica':'🎵 Musica off';}
+function refreshMusicBtn(){$('musicBtn').textContent=save.music?'🎵 Musica':'🎵 Musica spenta';}
 $('musicBtn').onclick=()=>{save.music=!save.music;persist();refreshMusicBtn();if(save.music)startMusic();else stopMusic();};
 document.addEventListener('pointerdown',()=>startMusic(),{once:true});
 refreshMusicBtn();
@@ -1744,7 +1927,8 @@ function show(id){['modes','home','how','game','result','rewards','story','libre
   const el=$(id);el.classList.remove('screen-in');void el.offsetWidth;el.classList.add('screen-in');window.scrollTo(0,0);}
 $('howBtn').onclick=()=>show('how');
 $('howBack').onclick=()=>{renderMap();show('home');};
-$('resetBtn').onclick=()=>{if(confirm('Azzerare tutti i progressi di MathLab Arena?')){save={unlocked:1,stars:{},best:{},solved:0,outfit:0,accessory:'none',music:save.music,seenStory:{},grades:{},stats:{},bank:[],theorySeen:{},history:{},plan:null,session:save.session,symbols:{},mood:null,moodDate:null,placementDone:false,placementSkipped:false,placementLevel:null,placementDate:null,thesisTopic:null,thesisTitle:null,thesisGrade:null,thesisLode:false,thesisDate:null,postgrad:{profBest:0,profRuns:0,researchBest:0,researchRuns:0},examVersion:2,graduated:false,professor:false};persist();applyWardrobe();updateClassroom();renderMap();}};
+$('resetBtn').onclick=()=>{if(confirm('Azzerare tutti i progressi di MathLab Arena?')){const music=save.music,session=save.session;save=defaultSave();save.music=music;save.session=session;save.examVersion=2;persist();refreshAllUI();}};
+function refreshAllUI(){applyWardrobe();updateClassroom();renderMap();renderDaily();renderPlacementCard();updatePostgrad();refreshMusicBtn();}
 /* ---------- partita ---------- */
 let G=null,timerInt=null;
 /* ---------- storia leggera, trofei, guardaroba ---------- */
@@ -1784,7 +1968,7 @@ function applyWardrobe(){
   document.body.classList.add('outfit-'+(save.outfit||0));
   if(save.accessory&&save.accessory!=='none')document.body.classList.add('acc-'+save.accessory);
 }
-let rewardsFrom='modes',storyNext=null;
+let rewardsFrom='modes',storyNext=null,storyExamN=null;
 function renderRewards(){
   $('rewardRank').textContent=passedCount()>=LEVELS.length?'👑 Professore Ordinario':passedCount()>=33?'🏆 Dottorando brillante':passedCount()>=24?'🎓 Laureando':passedCount()>=12?'📚 Studente modello':passedCount()>=1?'✏️ Esame superato':'🌱 Matricola';
   $('trophyGrid').innerHTML=TROPHIES.map(t=>{const un=t.test();
@@ -1805,9 +1989,10 @@ function renderRewards(){
 function openRewards(from){rewardsFrom=from;renderRewards();show('rewards');}
 function showStory(n,next){
   const st=EXAM_STORY[n];if(!st){next();return;}
+  storyExamN=n;
   $('storyTitle').textContent=st.t;$('storyText').textContent=st.x+' '+calcAnnouncement();storyNext=next;show('story');
 }
-$('storyGo').onclick=()=>{const n=storyNext;storyNext=null;if(n)n();};
+$('storyGo').onclick=()=>{const n=storyNext;storyNext=null;if(storyExamN){save.seenStory[storyExamN]=1;storyExamN=null;persist();}if(n)n();};
 $('modesRewards').onclick=()=>openRewards('modes');
 $('homeRewards').onclick=()=>openRewards('home');
 $('rewardsBack').onclick=()=>{renderMap();show(rewardsFrom);};
@@ -1827,8 +2012,8 @@ $('examLenCancel').onclick=closeExamLength;
 $('examLenOverlay').addEventListener('click',e=>{if(e.target.id==='examLenOverlay')closeExamLength();});
 function startLevel(n,len){
   const total=len===20?20:10;
-  const proceed=()=>{if(EXAM_STORY[n]&&!save.seenStory[n]){save.seenStory[n]=1;persist();showStory(n,()=>beginLevel(n,total));}else beginLevel(n,total);};
-  if(!save.theorySeen[n]){save.theorySeen[n]=1;persist();showTheory(n,proceed,'home');return;}
+  const proceed=()=>{if(EXAM_STORY[n]&&!save.seenStory[n]){showStory(n,()=>beginLevel(n,total));}else beginLevel(n,total);};
+  if(!save.theorySeen[n]){showTheory(n,proceed,'home');return;}
   proceed();
 }
 function beginLevel(n,len){
@@ -1846,7 +2031,7 @@ function renderQ(){
   const q=G.qs[G.i];G.answered=false;G.hintUsed=false;G.hintLevel=0;
   $('hudLevel').textContent=G.mode==='percorso'?('Esame '+G.level+' · '+G.L.name):G.mode==='allenamento'?('Allenamento · '+G.L.name):G.mode==='simulazione'?('📝 Simulazione · '+G.L.name):G.mode==='orale'?('🎤 Orale · '+G.L.name):G.mode==='ripasso'?'🔁 Ripassa gli errori':G.mode==='test'?'🧭 Test iniziale con Marilù':G.mode==='tesi'?'📜 Discussione della tesi · '+G.L.name:G.mode==='professoressa'?'👩‍🏫 Marilù professoressa interroga':G.mode==='ricerca'?'🔬 Esame impossibile da ricercatrice':'⚡ Sfida Rapida';
   $('hudQ').textContent=(G.mode==='percorso'||G.mode==='simulazione'||G.mode==='orale'||G.mode==='ripasso'||G.mode==='test'||G.mode==='tesi'||G.mode==='professoressa'||G.mode==='ricerca')?('Problema '+(G.i+1)+'/'+G.qs.length):('Problema '+(G.i+1)+' · Giuste '+G.correct);
-  $('hudLives').textContent=G.mode==='percorso'?('🌿'.repeat(Math.max(0,G.lives))+'🍂'.repeat(3-Math.max(0,G.lives))+' serenità'):(G.mode==='allenamento'||G.mode==='ripasso')?'∞ Senza punizioni':G.mode==='test'?'🧭 Senza voto: voglio solo capire il tuo livello':G.mode==='simulazione'?'📝 Esame vero: niente aiuti, voto alla fine':G.mode==='orale'?'🎤 Marilù interroga':G.mode==='tesi'?'📜 Commissione di laurea: difendi la tesi!':G.mode==='professoressa'?'👩‍🏫 Orale vero, da docente':G.mode==='ricerca'?'🔬 Ricerca: niente sconti':'⚡ A tempo';
+  $('hudLives').textContent=G.mode==='percorso'?('🌿🌿🌿 serenità (senza punizioni)'):(G.mode==='allenamento'||G.mode==='ripasso')?'∞ Senza punizioni':G.mode==='test'?'🧭 Senza voto: voglio solo capire il tuo livello':G.mode==='simulazione'?'📝 Esame vero: niente aiuti, voto alla fine':G.mode==='orale'?'🎤 Marilù interroga':G.mode==='tesi'?'📜 Commissione di laurea: difendi la tesi!':G.mode==='professoressa'?'👩‍🏫 Orale vero, da docente':G.mode==='ricerca'?'🔬 Ricerca: niente sconti':'⚡ A tempo';
   const timed=G.mode==='simulazione'||G.mode==='rapida';
   $('timerPill').classList.toggle('hidden',!timed);
   $('timerBarWrap').classList.toggle('hidden',!timed);
@@ -1881,7 +2066,7 @@ function startTimer(){
   timerInt=setInterval(()=>{if(G.mode==='rapida'&&G.answered)return;G.timeLeft--;updateTimer();
     if(G.timeLeft<=0){clearInterval(timerInt);if(G.mode==='rapida')finishSession();else if(G.mode==='simulazione')finishExam();}},1000);
 }
-function updateTimer(){$('hudTimer').textContent=Math.max(0,G.timeLeft)+'s';$('timerPill').className='pill'+(G.timeLeft<=10?' warn':'');
+function updateTimer(){const tl=Math.max(0,G.timeLeft);$('hudTimer').textContent=Math.floor(tl/60)+':'+String(tl%60).padStart(2,'0');$('timerPill').className='pill'+(G.timeLeft<=10?' warn':'');
   const bar=$('timerBar'),fracLeft=Math.max(0,G.timeLeft/(G.mode==='rapida'?60:G.totalTime));
   if(G.mode==='rapida')$('progBar').style.width=Math.min(100,Math.max(0,(60-G.timeLeft)/60*100))+'%';
   if(G.mode==='simulazione')$('progBar').style.width=Math.min(100,Math.max(0,(G.totalTime-G.timeLeft)/G.totalTime*100))+'%';
@@ -1923,16 +2108,17 @@ function answer(given,btn,timeout){
   const fb=$('feedback');fb.classList.remove('hidden');
   if(ok){
     G.correct++;G.streak++;save.solved++;
-    if(G.mode==='ripasso'){const item=save.bank.find(b=>b.q===q.bankQ);
+    if(G.mode==='ripasso'&&!G.earlyReview){const item=save.bank.find(b=>b.q===q.bankQ);
       if(item){item.rep=(item.rep||0)+1;const days=[1,3,7,21][Math.min(3,item.rep-1)];
-        if(item.rep>=3)save.bank=save.bank.filter(b=>b.q!==q.bankQ);else item.due=Date.now()+days*86400000;}}
+        /* rimozione solo dopo aver superato tutti gli intervalli (1, 3, 7, 21 giorni) */
+        if(item.rep>=4)save.bank=save.bank.filter(b=>b.q!==q.bankQ);else item.due=Date.now()+days*86400000;}}
     const pts=G.mode==='percorso'?(100+(G.streak-1)*10):G.mode==='allenamento'?Math.round((100+(G.streak-1)*10)*(G.mult||1)):(100+(G.streak-1)*15);G.score+=pts;beep(880,.18);
     const anchor=btn||$('numSubmit'),ar=anchor.getBoundingClientRect();
     confettiBurst(ar.left+ar.width/2,ar.top+ar.height/2,55,false);
     fb.className='feedback ok';setMariluMood('happy');
     fb.innerHTML=boardHTML('🎉 Esatto!','Marilù festeggia con te, poi scrive alla lavagna:<br>'+professorExpl(q)+diagramHTML(q.gen));mountBoardMia();
   }else{
-    if(G.mode==='percorso')G.lives=Math.max(0,G.lives-1);G.streak=0;beep(196,.3,'triangle');
+    G.streak=0; /* serenità decorativa: gli errori non tolgono nulla */beep(196,.3,'triangle');
     if(G.mode==='ripasso'){const item=save.bank.find(b=>b.q===q.bankQ);if(item){item.rep=0;item.due=Date.now()+86400000;}}
     else if(G.mode!=='test')bankMistake(q);
     const panel=document.querySelector('#game .panel');panel.classList.remove('shake');void panel.offsetWidth;panel.classList.add('shake');
@@ -1941,7 +2127,7 @@ function answer(given,btn,timeout){
     fb.className='feedback bad';setMariluMood('encourage');
     fb.innerHTML=boardHTML((timeout?'⏱ Tempo scaduto, nessun problema.':'🌿 Non è corretto, e va bene così: impariamo insieme.'),'La risposta giusta è: <b>'+(q.type==='mc'?q.answer:fmt(q.answer))+'</b><br>Marilù spiega l’errore passo passo alla lavagna:<br>'+professorExpl(q)+diagramHTML(q.gen)+'<br>Questo concetto tornerà nel ripasso degli errori, finché non diventa tuo.');mountBoardMia();
   }
-  if(G.mode==='percorso')$('hudLives').textContent='🌿'.repeat(Math.max(0,G.lives))+'🍂'.repeat(3-Math.max(0,G.lives))+' serenità';
+  if(G.mode==='percorso')$('hudLives').textContent='🌿🌿🌿 serenità (senza punizioni)';
   $('nextBtn').classList.remove('hidden');
   $('nextBtn').textContent=G.mode==='test'?(G.i>=G.qs.length-1?'Vedi il risultato del test 🧭':'Avanti →'):(G.mode==='percorso'||G.mode==='orale'||G.mode==='ripasso'||G.mode==='professoressa'||G.mode==='ricerca')?(G.i>=G.qs.length-1?'Vedi il risultato e il voto':'Avanti →'):G.mode==='tesi'?(G.i>=G.qs.length-1?'La commissione si ritira… 📜':'Avanti →'):(G.mode==='allenamento'?'Prossimo problema →':'Avanti →');
   persist();
@@ -1956,14 +2142,30 @@ function evalMathExpr(src){
   if(!str)return NaN;
   str=str.replace(/−/g,'-').replace(/×/g,'*').replace(/÷/g,'/').replace(/²/g,'^2').replace(/³/g,'^3')
          .replace(/√\s*\(/g,'sqrt(').replace(/√/g,'sqrt').replace(/π/g,'pi').replace(/∞/g,'inf');
+  /* chiudi automaticamente le parentesi aperte (es. √(16 → √(16)) */
+  const open=(str.match(/\(/g)||[]).length-(str.match(/\)/g)||[]).length;
+  if(open>0)str+=')'.repeat(open);
   const toks=[];let i=0;
   while(i<str.length){
     const c=str[i];
     if(c===' '||c==='\t'){i++;continue;}
     if(/[0-9]/.test(c)||((c===','||c==='.')&&/[0-9]/.test(str[i+1]||''))){
-      let j=i,seenSep=false;
-      while(j<str.length&&(/[0-9]/.test(str[j])||((str[j]===','||str[j]==='.')&&!seenSep))){if(str[j]===','||str[j]==='.')seenSep=true;j++;}
-      toks.push({t:'num',v:parseFloat(str.slice(i,j).replace(',','.'))});i=j;continue;
+      /* Numeri in formato italiano: 1.234,56 = 1234.56; 1.000 = mille (punto delle
+         migliaia con gruppi di 3); 1,5 = 1.5 (virgola decimale). Anche 1e3, 1,5e-2. */
+      let j=i;
+      while(j<str.length&&/[0-9.,]/.test(str[j]))j++;
+      let raw=str.slice(i,j);
+      if(raw.endsWith('.')||raw.endsWith(',')){raw=raw.slice(0,-1);j--;}
+      let val;
+      if(raw.includes(',')){const p=raw.split(',');val=parseFloat(p[0].replace(/\./g,'')+'.'+p.slice(1).join(''));}
+      else if(/^\d{1,3}(\.\d{3})+$/.test(raw))val=parseFloat(raw.replace(/\./g,''));
+      else val=parseFloat(raw);
+      if((str[j]==='e')&&/[0-9]/.test(str[j+1]||'')||(str[j]==='e'&&(str[j+1]==='-'||str[j+1]==='+')&&/[0-9]/.test(str[j+2]||''))){
+        let k=j+1;if(str[k]==='-'||str[k]==='+')k++;
+        while(k<str.length&&/[0-9]/.test(str[k]))k++;
+        val=val*Math.pow(10,parseInt(str.slice(j+1,k),10));j=k;
+      }
+      toks.push({t:'num',v:val});i=j;continue;
     }
     if(str.startsWith('sqrt',i)){toks.push({t:'sqrt'});i+=4;continue;}
     if(str.startsWith('pi',i)){toks.push({t:'num',v:Math.PI});i+=2;continue;}
@@ -2021,7 +2223,7 @@ function setMathPadEnabled(on){document.querySelectorAll('#mathPad button').forE
       const inp=$('numInput');let v=inp.value;
       if(label==='⌫')v=v.slice(0,-1);
       else if(label==='C')v='';
-      else if(label==='±')v=v.startsWith('−')||v.startsWith('-')?v.slice(1):'−'+v;
+      else if(label==='±')v=(v.startsWith('−(')&&v.endsWith(')'))?v.slice(2,-1):'−('+v+')'; /* ± nega tutta l’espressione */
       else if(label==='='){updateNumPreview();return;}
       else v+=(ins[label]!==undefined?ins[label]:label);
       inp.value=v;updateNumPreview();beep(520,.04);
@@ -2030,7 +2232,7 @@ function setMathPadEnabled(on){document.querySelectorAll('#mathPad button').forE
   });
   $('numInput').addEventListener('input',updateNumPreview);
 })();
-$('numSubmit').onclick=()=>{const v=$('numInput').value.trim();if(v!=='')answer(v,null,false);};
+$('numSubmit').onclick=()=>{const v=$('numInput').value.trim();if(v===''){$('numPreview').textContent='Scrivi una risposta con la tastiera matematica 🙂';beep(220,.15,'triangle');return;}answer(v,null,false);};
 $('numInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('numSubmit').click();});
 /* Aiuti progressivi di Marilù: 1 idea/teorema, 2 primo passo, 3 guida passo passo.
    Mai la risposta: i risultati in grassetto nella spiegazione vengono nascosti. */
@@ -2131,18 +2333,29 @@ function nextQuestion(){
 function startPractice(idxOpt){
   const idx=(typeof idxOpt==='number')?idxOpt:(parseInt($('practiceTopic').value,10)||0);const L=LEVELS[idx];
   $('practiceTopic').value=idx;
-  G={mode:'allenamento',level:idx+1,L:L,qs:[],i:0,lives:Infinity,score:0,streak:0,correct:0,answeredCount:0,
+  G={mode:'allenamento',level:idx+1,L:L,qs:[],i:0,total:0,lives:Infinity,score:0,streak:0,correct:0,answeredCount:0,
      mistakes:[],answered:false,hintUsed:false,timeLeft:0,mult:parseFloat($('practiceDiff').value)||1};
   G.qs.push(nextQuestion());show('game');renderQ();
 }
 function startBlitz(){
-  G={mode:'rapida',level:0,L:{name:'Sfida Rapida',tier:'Problemi misti',time:60},qs:[],i:0,lives:Infinity,score:0,
+  G={mode:'rapida',level:0,L:{name:'Sfida Rapida',tier:'Problemi misti',time:60},qs:[],i:0,total:0,lives:Infinity,score:0,
      streak:0,correct:0,answeredCount:0,mistakes:[],answered:false,hintUsed:false,timeLeft:60,mult:1};
   for(let k=0;k<8;k++)G.qs.push(nextQuestion());
   show('game');renderQ();
 }
 function finishSession(){
-  clearInterval(timerInt);persist();
+  clearInterval(timerInt);
+  /* totali coerenti: allenamento/ripasso/orale interrotti contano le risposte date;
+     nella Sfida Rapida il problema in corso allo scadere conta come non risposto. */
+  G.blitzUnanswered=false;
+  if(G.mode==='rapida'&&!G.answered&&G.timeLeft<=0&&G.qs[G.i]){
+    const q=G.qs[G.i];G.blitzUnanswered=true;
+    G.mistakes.push({q:q.q,expl:q.expl,answer:q.type==='mc'?q.answer:fmt(q.answer),timeout:true});
+    bankMistake(q);
+  }
+  if(G.mode==='allenamento'||G.mode==='rapida')G.total=G.answeredCount+(G.blitzUnanswered?1:0);
+  else if(G.answeredCount<G.total)G.total=G.answeredCount;
+  persist();
   const isBlitz=G.mode==='rapida';const isOral=G.mode==='orale'||G.mode==='professoressa';const isReview=G.mode==='ripasso';const isResearch=G.mode==='ricerca';
   if(G.mode==='professoressa'){save.postgrad.profRuns++;save.postgrad.profBest=Math.max(save.postgrad.profBest,G.correct);persist();}
   if(isResearch){save.postgrad.researchRuns++;save.postgrad.researchBest=Math.max(save.postgrad.researchBest,G.correct);persist();updatePostgrad();}
@@ -2151,7 +2364,7 @@ function finishSession(){
   $('resStars').innerHTML='';
   $('resScore').textContent=G.correct+'/'+G.total+' risposte giuste';
   $('resRank').textContent=G.correct>=15?'🏆 Professore Ordinario':G.correct>=10?'🎓 Dottorando brillante':G.correct>=6?'📚 Studente modello':G.correct>=3?'✏️ Buon allenamento':'🌱 Ogni esame inizia dal primo problema';
-  $('resText').innerHTML=(isBlitz?'In 60 secondi hai affrontato <b>'+G.answeredCount+' problemi</b>.':'Argomento: <b>'+G.L.name+'</b> · Problemi affrontati: <b>'+G.answeredCount+'</b>.')+
+  $('resText').innerHTML=(isBlitz?'In 60 secondi hai risposto a <b>'+G.answeredCount+' problemi</b>'+(G.blitzUnanswered?' e il problema in corso allo scadere del tempo conta come <b>non risposto</b> (lo trovi corretto qui sotto; il timer si ferma mentre leggi le spiegazioni).':' (il timer si ferma mentre leggi le spiegazioni).'):'Argomento: <b>'+G.L.name+'</b> · Problemi affrontati: <b>'+G.answeredCount+'</b>.')+
     ('<br>Risposte giuste: <b>'+G.correct+'/'+G.total+'</b>'+(G.mode==='professoressa'?'<br>👩‍🏫 Professoressa Marilù: «'+(G.correct>=8?'Orale eccellente: così si insegna la matematica.':G.correct>=5?'Buon orale. Ma da me si punta sempre più in alto: ripassiamo e riproviamo.':'Niente paura: anche i docenti ripassano. Teoria, errori, e si torna all’orale.')+'» · Record: <b>'+save.postgrad.profBest+'/10</b>':isResearch?'<br>🔬 '+(G.correct>=8?'Risultato da pubblicazione! La ricerca è la tua casa.':G.correct>=5?'Ottimo lavoro da ricercatrice/ricercatore: i problemi aperti si domano così.':'I problemi impossibili insegnano più di tutti: rivedi le soluzioni e riprova.')+' · Record: <b>'+save.postgrad.researchBest+'/10</b>':''));
   $('resMap').textContent='Scegli la modalità';$('resGrad').classList.add('hidden');$('resLibretto').classList.toggle('hidden',!isOral);
   $('resRetry').textContent=isBlitz?'Riprova la sfida':G.mode==='professoressa'?'Nuova interrogazione con la professoressa':isResearch?'Un altro esame impossibile':isOral?'Nuova interrogazione':isReview?'Ripassa ancora':'Continua ad allenarti';
@@ -2163,45 +2376,45 @@ function finishSession(){
 }
 /* ---------- teoria, formulario, orale ---------- */
 const THEORY={
-aritmetica:{i:'Le fondamenta di tutto: operazioni, divisibilità, MCD e mcm. All’esame scritto servono velocità e zero errori di calcolo.',p:['Precedenza: parentesi, potenze, moltiplicazioni/divisioni, addizioni/sottrazioni.','MCD: massimo divisore comune; algoritmo di Euclide con i resti.','mcm: minimo multiplo comune; mcm(a,b)=a·b/MCD(a,b).','Un numero è primo se ha solo divisori 1 e se stesso.'],f:['mcm(a,b) = a·b / MCD(a,b)','a = q·b + r, 0 ≤ r < b (divisione euclidea)','(a+b)(a−b) = a² − b²'],m:'applica la precedenza delle operazioni e l’algoritmo di Euclide',t:'confondere MCD e mcm, o sommare prima di moltiplicare',o:[['Che cos’è il MCD di due numeri?','Il più grande intero che li divide entrambi',['Il più piccolo multiplo comune','Il prodotto dei due numeri','La loro differenza']],['Che cosa afferma la divisione euclidea?','a = q·b + r con 0 ≤ r < b',['a = q·b sempre','r può essere maggiore di b','q è sempre uguale ad a']]],pr:['Scrivi a = q·b + r','Ripeti con b e r','Continua finché il resto è 0','L’ultimo resto non nullo è il MCD']},
-frazioni:{i:'Frazioni, percentuali e proporzioni: la lingua dei problemi applicati e della probabilità.',p:['Somma con denominatori diversi: riduci al denominatore comune (mcm).','Percentuale: p% di N = N·p/100; sconto: N·(1−p/100).','Proporzione a:b = c:d significa a·d = b·c.','Semplifica sempre dividendo numeratore e denominatore per il MCD.'],f:['a/b + c/d = (ad+bc)/bd','p% di N = N·p/100','a:b = c:d ⟺ ad = bc'],m:'riduci allo stesso denominatore o usa la proporzione',t:'sommare numeratori e denominatori separatamente',o:[['Quando due frazioni sono equivalenti?','Quando rappresentano lo stesso numero razionale',['Quando hanno lo stesso numeratore','Quando il denominatore è pari','Mai, se sono diverse']],['Che cos’è una proporzione?','Un’uguaglianza tra due rapporti',['Una somma di frazioni','Un numero decimale','Un’equazione di secondo grado']]],pr:['Trova il mcm dei denominatori','Riscrivi le frazioni equivalenti','Somma i numeratori','Semplifica il risultato']},
-potenze:{i:'Potenze, radici e logaritmi: il ponte verso funzioni esponenziali e analisi.',p:['Prodotto di potenze stessa base: si sommano gli esponenti.','√a è il numero non negativo il cui quadrato è a.','log_b a = c significa b^c = a, con b>0, b≠1, a>0.','Cambio di base: log_b a = ln a / ln b.'],f:['a^m · a^n = a^(m+n)','(a^m)^n = a^(mn)','log_b(xy)=log_b x + log_b y','e^(ln x)=x per x>0'],m:'riconosci base ed esponente, usa le proprietà',t:'√(a+b) ≠ √a+√b; log(a+b) non si spezza',o:[['Definizione di logaritmo?','log_b a è l’esponente c tale che b^c=a',['È il rapporto a/b','È la radice di a','È b elevato ad a']],['Quanto vale a^0 per a≠0?','1',['0','a','Non è definito']]],pr:['Scrivi il logaritmo come esponente','Uguaglia le basi','Confronta gli esponenti','Risolvi l’equazione ottenuta']},
-equazioni:{i:'Equazioni e disequazioni: il cuore dell’algebra elementare e di ogni modello fisico.',p:['Equazione di secondo grado ax²+bx+c=0: discriminante Δ=b²−4ac.','Δ>0 due soluzioni reali, Δ=0 una doppia, Δ<0 nessuna reale.','Relazioni di Viète: somma radici = −b/a, prodotto = c/a.','Disequazioni: moltiplicando per un numero negativo il verso si rovescia.'],f:['x = (−b ± √Δ) / 2a','x₁+x₂ = −b/a, x₁x₂ = c/a','|x| < a ⟺ −a < x < a (a>0)'],m:'porta tutto a primo membro e studia segno/discriminante',t:'dimenticare la soluzione negativa di x²=a o non rovesciare il verso',o:[['Che cosa dice il teorema fondamentale dell’algebra?','Un polinomio complesso di grado n ha n radici complesse contate con molteplicità',['Ogni equazione ha soluzione reale','Le radici sono sempre intere','Il grado non conta']],['Quando un’equazione di secondo grado non ha soluzioni reali?','Quando Δ<0',['Quando Δ>0','Quando a=0','Sempre']]],pr:['Calcola il discriminante Δ','Studia il segno di Δ','Applica la formula risolutiva','Verifica le soluzioni']},
+aritmetica:{i:'Le fondamenta di tutto: operazioni, divisibilità, MCD e mcm. All’esame scritto servono velocità e zero errori di calcolo.',p:['Precedenza: parentesi, potenze, moltiplicazioni/divisioni, addizioni/sottrazioni.','MCD: massimo divisore comune; algoritmo di Euclide con i resti.','mcm: minimo multiplo comune; mcm(a,b)=|a·b|/MCD(a,b) per a,b≠0.','Un intero p>1 è primo se i suoi divisori positivi sono solo 1 e p (1 non è primo).'],f:['mcm(a,b) = a·b / MCD(a,b)','a = q·b + r, 0 ≤ r < |b|, b≠0 (divisione euclidea)','(a+b)(a−b) = a² − b²'],m:'applica la precedenza delle operazioni e l’algoritmo di Euclide',t:'confondere MCD e mcm, o sommare prima di moltiplicare',o:[['Che cos’è il MCD di due numeri?','Il più grande intero che li divide entrambi',['Il più piccolo multiplo comune','Il prodotto dei due numeri','La loro differenza']],['Che cosa afferma la divisione euclidea?','a = q·b + r con 0 ≤ r < b',['a = q·b sempre','r può essere maggiore di b','q è sempre uguale ad a']]],pr:['Scrivi a = q·b + r','Ripeti con b e r','Continua finché il resto è 0','L’ultimo resto non nullo è il MCD']},
+frazioni:{i:'Frazioni, percentuali e proporzioni: la lingua dei problemi applicati e della probabilità.',p:['Somma con denominatori diversi: riduci al denominatore comune (mcm).','Percentuale: p% di N = N·p/100; sconto: N·(1−p/100).','Proporzione a:b = c:d (b,d≠0) significa a·d = b·c.','Semplifica sempre dividendo numeratore e denominatore per il MCD.'],f:['a/b + c/d = (ad+bc)/bd (b,d≠0)','p% di N = N·p/100','a:b = c:d ⟺ ad = bc'],m:'riduci allo stesso denominatore o usa la proporzione',t:'sommare numeratori e denominatori separatamente',o:[['Quando due frazioni sono equivalenti?','Quando rappresentano lo stesso numero razionale',['Quando hanno lo stesso numeratore','Quando il denominatore è pari','Mai, se sono diverse']],['Che cos’è una proporzione?','Un’uguaglianza tra due rapporti',['Una somma di frazioni','Un numero decimale','Un’equazione di secondo grado']]],pr:['Trova il mcm dei denominatori','Riscrivi le frazioni equivalenti','Somma i numeratori','Semplifica il risultato']},
+potenze:{i:'Potenze, radici e logaritmi: il ponte verso funzioni esponenziali e analisi.',p:['Prodotto di potenze stessa base (a>0, o esponenti interi con a≠0): si sommano gli esponenti.','Per a≥0, √a è il numero non negativo il cui quadrato è a; √(x²)=|x|, non x in generale.','log_b a = c significa b^c = a, con b>0, b≠1, a>0.','Cambio di base: log_b a = ln a / ln b.'],f:['a^m · a^n = a^(m+n) (a>0)','(a^m)^n = a^(mn) (a>0)','log_b(xy)=log_b x + log_b y (x,y>0; b>0, b≠1)','e^(ln x)=x per x>0'],m:'riconosci base ed esponente, usa le proprietà',t:'√(a+b) ≠ √a+√b e √(x²)=|x| (non x se x<0); log(a+b) non si spezza',o:[['Definizione di logaritmo?','log_b a è l’esponente c tale che b^c=a',['È il rapporto a/b','È la radice di a','È b elevato ad a']],['Quanto vale a^0 per a≠0?','1',['0','a','Non è definito']]],pr:['Scrivi il logaritmo come esponente','Uguaglia le basi','Confronta gli esponenti','Risolvi l’equazione ottenuta']},
+equazioni:{i:'Equazioni e disequazioni: il cuore dell’algebra elementare e di ogni modello fisico.',p:['Equazione di secondo grado ax²+bx+c=0 con a≠0: discriminante Δ=b²−4ac.','Δ>0 due soluzioni reali, Δ=0 una doppia, Δ<0 nessuna reale.','Relazioni di Viète: somma radici = −b/a, prodotto = c/a.','Disequazioni: moltiplicando per un numero negativo il verso si rovescia.'],f:['x = (−b ± √Δ) / (2a), a≠0','x₁+x₂ = −b/a, x₁x₂ = c/a','|x| < a ⟺ −a < x < a (a>0)'],m:'porta tutto a primo membro e studia segno/discriminante',t:'dimenticare la soluzione negativa di x²=a o non rovesciare il verso',o:[['Che cosa dice il teorema fondamentale dell’algebra?','Un polinomio complesso di grado n ha n radici complesse contate con molteplicità',['Ogni equazione ha soluzione reale','Le radici sono sempre intere','Il grado non conta']],['Quando un’equazione di secondo grado non ha soluzioni reali?','Quando Δ<0',['Quando Δ>0','Quando a=0','Sempre']]],pr:['Calcola il discriminante Δ','Studia il segno di Δ','Applica la formula risolutiva','Verifica le soluzioni']},
 geometria:{i:'Geometria piana euclidea: Pitagora, aree, cerchio, similitudine.',p:['Teorema di Pitagora: in un triangolo rettangolo a²+b²=c².','Area triangolo = base·altezza/2; cerchio = πr², circonferenza 2πr.','Triangoli simili: lati in proporzione, aree con rapporto al quadrato.','Somma degli angoli interni di un triangolo: 180°.'],f:['a² + b² = c²','A = πr², C = 2πr','Teorema di Talete: rette parallele tagliano segmenti proporzionali'],m:'disegna la figura e individua triangoli rettangoli/simili',t:'usare il diametro al posto del raggio',o:[['Enunciato del teorema di Pitagora?','In un triangolo rettangolo il quadrato dell’ipotenusa è somma dei quadrati dei cateti',['Vale per ogni triangolo','L’ipotenusa è la somma dei cateti','Vale solo per i quadrati']],['Che cosa significa che due figure sono simili?','Stessa forma, lati in proporzione costante',['Stessa area','Stesso perimetro','Stessi lati']]],pr:['Disegna e segna i dati','Individua il triangolo rettangolo','Applica Pitagora o le aree','Controlla unità e plausibilità']},
-trigonometria:{i:'Seno, coseno e tangente sul cerchio unitario: indispensabili per fisica e analisi.',p:['Sul cerchio unitario: cos θ è l’ascissa, sin θ l’ordinata.','Identità fondamentale: sin²θ+cos²θ=1.','Teorema dei seni e del coseno per triangoli qualsiasi.','Radianti: 180° = π rad; l’arco è r·θ.'],f:['sin²θ + cos²θ = 1','tan θ = sin θ / cos θ','c² = a²+b²−2ab cos γ','sin(2θ)=2 sinθ cosθ'],m:'riporta l’angolo sul cerchio unitario o usa i teoremi dei triangoli',t:'confondere gradi e radianti',o:[['Definizione di seno sul cerchio unitario?','Ordinata del punto associato all’angolo',['Ascissa del punto','Rapporto tra cateti opposti','Lunghezza dell’arco']],['Quanto vale sin(π/2)?','1',['0','−1','√2/2']]],pr:['Converti in radianti se serve','Posiziona l’angolo sul cerchio','Leggi seno e coseno','Applica le identità']},
-analitica:{i:'Geometria analitica: rette, coniche e coordinate. Il linguaggio di grafici e modelli.',p:['Retta: y=mx+q, m coefficiente angolare; rette parallele hanno stessa m.','Perpendicolari: m₁·m₂=−1.','Parabola y=ax²+bx+c: vertice in x=−b/2a.','Circonferenza: (x−a)²+(y−b)²=r².'],f:['distanza = √((x₂−x₁)²+(y₂−y₁)²)','vertice parabola: xᵥ = −b/2a','punto medio = ((x₁+x₂)/2,(y₁+y₂)/2)'],m:'traduci la condizione geometrica in equazioni',t:'scambiare centro e raggio nella circonferenza',o:[['Che cos’è il coefficiente angolare?','La pendenza della retta: Δy/Δx',['L’intercetta','La lunghezza della retta','L’angolo in gradi']],['Equazione di una circonferenza di centro (a,b) e raggio r?','(x−a)²+(y−b)²=r²',['(x+a)²+(y+b)²=r','x²+y²=a+b','y=ax²+b']]],pr:['Scrivi le coordinate dei punti','Imponi la condizione geometrica','Risolvi il sistema','Interpreta centro/vertice']},
-funzioni:{i:'Funzioni e limiti: il fondamento dell’Analisi 1, esame chiave di Matematica e Fisica.',p:['Limite: comportamento di f vicino a un punto, non necessariamente nel punto.','Limiti notevoli: sin x/x→1, (1+1/x)^x→e, (e^x−1)/x→1.','Continuità in x₀: limite = valore f(x₀).','Teorema di Weierstrass: continua su [a,b] ha massimo e minimo.'],f:['lim sin x/x = 1 (x→0)','lim (1+1/x)^x = e','lim (1−cos x)/x² = 1/2'],m:'riconosci la forma indeterminata e ricondúcila a un limite notevole',t:'sostituire subito e concludere 0/0 = 0',o:[['Definizione intuitiva di limite?','Il valore a cui f(x) si avvicina quando x si avvicina al punto',['Sempre il valore nel punto','Il massimo della funzione','La derivata nel punto']],['Che cosa afferma il teorema degli zeri?','Continua su [a,b] con segni opposti agli estremi ha uno zero interno',['Ogni funzione ha uno zero','Gli zeri sono unici','Vale senza continuità']]],pr:['Individua la forma indeterminata','Semplifica o fattorizza','Usa un limite notevole','Concludi con il valore del limite']},
-derivate:{i:'Derivate: velocità di variazione, tangenti, studio di funzione. Essenziali in fisica.',p:['Derivata = limite del rapporto incrementale = pendenza della tangente.','Regole: prodotto, quoziente, catena (funzione composta).','Teorema di Lagrange: esiste c con f′(c)=(f(b)−f(a))/(b−a).','Punti critici: f′=0 o non derivabile; segno di f′ dà monotonia.'],f:['(fg)′ = f′g + fg′','(f∘g)′ = f′(g(x))·g′(x)','(xⁿ)′ = n xⁿ⁻¹, (eˣ)′ = eˣ, (ln x)′ = 1/x'],m:'applica le regole di derivazione nell’ordine giusto',t:'dimenticare la derivata interna nella catena',o:[['Definizione di derivata in x₀?','Limite del rapporto incrementale per h→0',['Valore della funzione','Area sotto il grafico','Rapporto f(x₀)/x₀']],['Enunciato del teorema di Rolle?','Continua su [a,b], derivabile in (a,b), f(a)=f(b): esiste c con f′(c)=0',['Esiste sempre un massimo globale','La derivata è costante','Vale senza continuità']]],pr:['Scrivi f come composizione/prodotto','Deriva pezzo per pezzo','Semplifica','Valuta nel punto richiesto']},
-integrali:{i:'Integrali e serie: aree, primitive, convergenza. Il cuore di Analisi 1 e 2.',p:['Teorema fondamentale: ∫ₐᵇ f = F(b)−F(a) se F′=f.','Per parti: ∫u dv = uv − ∫v du; sostituzione per le composte.','Serie geometrica converge se |r|<1, somma 1/(1−r).','Criteri: confronto, rapporto, radice, Leibniz per alternate.'],f:['∫ xⁿ dx = xⁿ⁺¹/(n+1) + c (n≠−1)','∫ 1/x dx = ln|x| + c','∑ rⁿ = 1/(1−r) se |r|<1'],m:'riconosci la primitiva o il criterio di convergenza adatto',t:'dimenticare la costante c o i nuovi estremi nella sostituzione',o:[['Che cosa afferma il teorema fondamentale del calcolo?','Se F′=f continua, ∫ₐᵇf=F(b)−F(a)',['Ogni funzione è derivabile','L’integrale è sempre positivo','Le serie convergono sempre']],['Quando converge la serie geometrica?','Quando |r|<1',['Quando r>1','Sempre','Quando r=1']]],pr:['Riconosci il tipo di integrale/serie','Scegli parti, sostituzione o criterio','Calcola primitiva o limite','Applica estremi e concludi']},
-lineare:{i:'Algebra lineare: vettori, matrici, autovalori. Base di fisica quantistica e dati.',p:['Determinante 2×2: ad−bc; nullo ⟺ righe linearmente dipendenti.','Autovalori: det(A−λI)=0; autovettori risolvono (A−λI)v=0.','Rango = dimensione dell’immagine; teorema rango-nullità.','Sistemi: Cramer se det≠0; Rouché-Capelli per la compatibilità.'],f:['det [[a,b],[c,d]] = ad − bc','A v = λ v','dim ker + dim im = n'],m:'calcola determinante/autovalori e interpreta geometricamente',t:'confondere autovalore e autovettore',o:[['Definizione di autovettore?','Vettore non nullo v con Av=λv',['Qualsiasi vettore','Il vettore nullo','Una riga della matrice']],['Quando una matrice è invertibile?','Quando il determinante è diverso da zero',['Quando è quadrata','Quando ha zeri','Sempre']]],pr:['Scrivi det(A−λI)=0','Trova gli autovalori λ','Risolvi (A−λI)v=0','Normalizza se richiesto']},
-probabilita:{i:'Probabilità e statistica: eventi, Bayes, variabili aleatorie. Fondamentale per Fisica e dati.',p:['P(A∪B)=P(A)+P(B)−P(A∩B); indipendenti: P(A∩B)=P(A)P(B).','Teorema di Bayes: aggiorna le probabilità con l’evidenza.','Valore atteso E[X]; varianza Var(X)=E[X²]−E[X]².','Binomiale: prove indipendenti con probabilità p di successo.'],f:['P(A|B) = P(A∩B)/P(B)','Bayes: P(A|B)=P(B|A)P(A)/P(B)','Var(X)=E[X²]−(E[X])²'],m:'disegna l’albero degli eventi e condiziona correttamente',t:'confondere P(A|B) con P(B|A)',o:[['Definizione di eventi indipendenti?','P(A∩B)=P(A)P(B)',['A e B incompatibili','P(A)=P(B)','A∪B è certo']],['Che cosa fa il teorema di Bayes?','Aggiorna una probabilità a priori con nuova evidenza',['Elimina l’incertezza','Vale solo per dadi','Somma le probabilità']]],pr:['Definisci eventi e priori','Calcola le verosimiglianze','Applica Bayes','Normalizza e interpreta']},
-complessi:{i:'Numeri complessi: piano di Gauss, forma polare, radici. Ponte verso analisi complessa.',p:['i²=−1; z=a+ib, coniugato a−ib, modulo √(a²+b²).','Forma polare: z=r(cosθ+i sinθ)=r e^{iθ}.','Formula di De Moivre per le potenze.','Radici n-esime: n valori equispaziati sul cerchio.'],f:['|z|² = z·z̄','e^{iθ}=cosθ+i sinθ','(cosθ+i sinθ)ⁿ=cos nθ+i sin nθ'],m:'passa in forma polare per potenze e radici',t:'dimenticare le altre radici n-esime',o:[['Che cos’è il modulo di z=a+ib?','√(a²+b²)',['a+b','a−b','ab']],['Formula di Eulero?','e^{iθ}=cosθ+i sinθ',['e^{iθ}=cosθ−sinθ','e^{iθ}=iθ','e^{iθ}=1+θ']]],pr:['Calcola modulo e argomento','Scrivi la forma polare','Applica De Moivre','Torna in forma algebrica']},
-meccanica:{i:'Meccanica classica: cinematica, Newton, energia, oscillazioni, gravitazione.',p:['Moto uniformemente accelerato: v=v₀+at, s=s₀+v₀t+½at².','Seconda legge di Newton: F=ma; peso mg.','Energia: cinetica ½mv², potenziale mgh; conservazione se forze conservative.','Oscillatore armonico: ω=√(k/m), periodo T=2π/ω.'],f:['F = m·a','E_c = ½ m v²','T = 2π√(m/k)','F_grav = G m₁m₂/r²'],m:'disegna le forze, scegli assi e leggi di conservazione',t:'mescolare massa e peso, o dimenticare le unità SI',o:[['Enunciato della seconda legge di Newton?','La forza risultante è massa per accelerazione',['A ogni azione corrisponde una reazione','Un corpo resta fermo senza forze','L’energia si conserva sempre']],['Quando si conserva l’energia meccanica?','Con sole forze conservative (o lavoro nullo delle altre)',['Sempre','Mai con la gravità','Solo a velocità costante']]],pr:['Disegna forze e assi','Scrivi F=ma o l’energia','Risolvi per l’incognita','Controlla unità e ordini di grandezza']},
-fisica2:{i:'Elettromagnetismo, onde, termodinamica e ottica: Fisica 2 in pillole.',p:['Legge di Ohm V=RI; potenza P=VI.','Onde: v=λf; periodo T=1/f.','Gas ideali: pV=nRT.','Lenti: 1/f=1/p+1/q; campo elettrico E=F/q.'],f:['V = R·I','v = λ·f','pV = nRT','P = V·I = R I²'],m:'individua la legge giusta e converti in unità SI',t:'usare °C invece di kelvin nei gas',o:[['Definizione di campo elettrico?','Forza per unità di carica di prova',['Carica per unità di volume','Energia per unità di tempo','Potenziale per metro']],['Che cosa dice la legge di Ohm?','V=RI per un conduttore ohmico',['V=R/I','I=VR sempre','La resistenza è nulla']]],pr:['Elenca dati e unità SI','Scegli la legge fisica','Sostituisci e calcola','Verifica plausibilità']},
-finale:{i:'Arena Finale: miscela universitaria. Strategia d’esame: prima i problemi sicuri, poi i difficili.',p:['Gestisci il tempo: non restare bloccato su un solo problema.','Scrivi sempre il metodo: anche i passaggi parziali contano.','Controlla segni, unità e casi limite.'],f:['Rivedi formulario di analisi, lineare, probabilità, fisica'],m:'riconosci l’argomento dai dati e richiama il teorema giusto',t:'farsi prendere dal panico e saltare i controlli',o:[['Strategia migliore in uno scritto?','Risolvere prima i problemi sicuri e tornare sui difficili',['Partire dal più difficile','Non scrivere i passaggi','Lasciare tutto alla fine']],['Perché scrivere il metodo?','Mostra il ragionamento e consente credito parziale',['Fa perdere tempo','Non serve mai','Sostituisce il risultato']]],pr:['Leggi tutto il compito','Ordina i problemi per difficoltà','Risolvi con metodo scritto','Revisiona segni e unità']},
-astratta:{i:'Algebra astratta: gruppi, anelli, campi, omomorfismi. Il linguaggio della matematica moderna.',p:['Gruppo: operazione associativa, elemento neutro, inversi.','Teorema di Lagrange: ordine di un sottogruppo divide ordine del gruppo.','Omomorfismo: conserva l’operazione; nucleo e immagine sono sottogruppi.','Campo: anello commutativo dove ogni elemento non nullo è invertibile.'],f:['|G| = [G:H]·|H| (Lagrange)','ker φ = {g : φ(g)=e}','G/ker φ ≅ im φ (primo teorema di isomorfismo)'],m:'verifica assiomi e usa Lagrange/isomorfismi',t:'dimenticare che Sₙ per n≥3 non è abeliano',o:[['Definizione di gruppo?','Insieme con operazione associativa, neutro e inversi',['Insieme con due operazioni','Insieme finito','Insieme ordinato']],['Che cosa afferma il teorema di Lagrange?','L’ordine di un sottogruppo divide l’ordine del gruppo',['Ogni gruppo è abeliano','Ogni elemento ha ordine 2','I sottogruppi sono normali']]],pr:['Verifica chiusura e associatività','Trova neutro e inversi','Applica Lagrange','Concludi su ordini e sottogruppi']},
-complessa:{i:'Analisi complessa: olomorfia, Cauchy, residui. Strumento potentissimo per integrali reali e fisica.',p:['Cauchy-Riemann: u_x=v_y, u_y=−v_x per f=u+iv olomorfa.','Teorema di Cauchy: integrale su cammino chiuso di olomorfa = 0.','Residui: integrale = 2πi × somma dei residui interni.','Liouville: intera e limitata ⟹ costante.'],f:['∮ f(z)dz = 2πi ∑ Res','Res in polo semplice: lim (z−z₀)f(z)','u_x=v_y, u_y=−v_x'],m:'individua singolarità e residui dentro il contorno',t:'includere residui fuori dal cammino o sbagliare orientamento',o:[['Che cosa significa olomorfa?','Derivabile in senso complesso in ogni punto del dominio',['Continua','Limitata','Reale']],['Enunciato del teorema dei residui?','Integrale chiuso = 2πi per somma dei residui interni',['Integrale sempre zero','Residui sempre nulli','Vale solo su rette']]],pr:['Trova le singolarità','Classifica i poli','Calcola i residui interni','Moltiplica per 2πi']},
-topologia:{i:'Topologia generale: aperti, compattezza, connessione. La geometria senza distanze.',p:['Topologia: famiglia di aperti chiusa per unioni arbitrarie e intersezioni finite.','Compatto: ogni ricoprimento aperto ha un sottoricoprimento finito; Heine-Borel in ℝⁿ: chiuso e limitato.','Connesso: non è unione di due aperti disgiunti non vuoti.','Hausdorff (T2): punti distinti hanno intorni disgiunti; limiti unici.'],f:['Heine–Borel: K⊂ℝⁿ compatto ⟺ chiuso e limitato','Continua: controimmagine di aperti è aperta','Immagine continua di compatto è compatta'],m:'ragiona con aperti, ricoprimenti e controimmagini',t:'credere che compatto significhi sempre chiuso e limitato in ogni spazio',o:[['Definizione di compattezza?','Ogni ricoprimento aperto ammette un sottoricoprimento finito',['Essere limitato','Essere chiuso','Avere interno vuoto']],['Che cosa significa Hausdorff?','Punti distinti separabili con intorni disgiunti',['Ogni insieme è aperto','Lo spazio è finito','Ogni successione converge']]],pr:['Scrivi la definizione coinvolta','Prendi un ricoprimento/intorno','Usa la proprietà chiave','Concludi con la definizione']},
-omeomorfismi:{i:'Omeomorfismi e invarianti: quando due spazi sono topologicamente lo stesso.',p:['Omeomorfismo: biiezione continua con inversa continua.','Invarianti: connessione, compattezza, numero di componenti, genere.','Caratteristica di Eulero per superfici chiuse orientabili: χ=2−2g.','Tazza e ciambella: stesso genere g=1, omeomorfe.'],f:['χ = V − E + F','χ = 2 − 2g','Sfera: χ=2; toro: χ=0'],m:'cerca un invariante che distingua gli spazi',t:'confondere omeomorfismo con uguaglianza geometrica',o:[['Definizione di omeomorfismo?','Biiezione continua con inversa continua',['Funzione derivabile','Isometria','Funzione costante']],['Che cos’è un invariante topologico?','Proprietà conservata dagli omeomorfismi',['Una misura di lunghezza','Un angolo','Il colore della superficie']]],pr:['Confronta gli invarianti','Calcola χ o il genere','Se differiscono, non sono omeomorfi','Se coincidono, cerca la deformazione']},
-omotopie:{i:'Omotopie e cammini: deformazioni continue e gruppo fondamentale.',p:['Cammino: funzione continua da [0,1] nello spazio.','Omotopia: deformazione continua tra cammini con estremi fissi.','π₁(S¹)≅ℤ: numero di avvolgimento; π₁(S²) è banale.','Rivestimento ℝ→S¹: t↦e^{2πit}; sollevamento dei cammini.'],f:['π₁(S¹) ≅ ℤ','π₁(T²) ≅ ℤ×ℤ','π₁(S²) = {e}'],m:'pensa a come il cappio si deforma e quante volte gira',t:'credere che ogni cappio si contragga sempre',o:[['Che cos’è un cammino?','Funzione continua da [0,1] nello spazio',['Una retta','Un insieme aperto','Una successione']],['Quanto vale π₁(S¹)?','ℤ, gli interi con il numero di avvolgimento',['Il gruppo banale','ℝ','ℤ/2ℤ']]],pr:['Disegna il cappio','Conta gli avvolgimenti','Prova a contrarlo','Leggi l’elemento di π₁']},
-differenziale:{i:'Geometria differenziale: curve, superfici, curvatura, varietà.',p:['Curvatura di una curva: quanto devia dalla retta; cerchio raggio R: κ=1/R.','Curvatura gaussiana della sfera raggio R: K=1/R².','Theorema Egregium: K è intrinseca, invariante per isometrie.','Gauss-Bonnet: ∫K dA = 2πχ per superfici chiuse.'],f:['κ cerchio = 1/R','K sfera = 1/R²','∫∫ K dA = 2πχ'],m:'distingui proprietà intrinseche ed estrinseche',t:'confondere curvatura media e gaussiana',o:[['Che cosa misura la curvatura di una curva?','La rapidità con cui cambia la direzione tangente',['La lunghezza','L’area racchiusa','La velocità']],['Che cosa afferma il Theorema Egregium?','La curvatura gaussiana è intrinseca',['Le sfere sono piatte','Ogni superficie è un piano','K è sempre zero']]],pr:['Parametrizza curva/superficie','Calcola derivate e curvatura','Usa Gauss-Bonnet se chiusa','Interpreta il segno di K']},
-funzionale:{i:'Analisi funzionale e misura: Banach, Hilbert, Lebesgue. La base rigorosa di probabilità e quantistica.',p:['Spazio di Banach: normato e completo; Hilbert: con prodotto scalare completo.','Misura di Lebesgue: m(ℚ)=0, insieme di Cantor misura nulla.','Convergenza dominata: dominata da integrabile ⟹ scambio limite/integrale.','Esponenti coniugati: 1/p+1/q=1, disuguaglianza di Hölder.'],f:['1/p + 1/q = 1','m(ℚ) = 0','|⟨x,y⟩| ≤ ‖x‖‖y‖ (Cauchy–Schwarz)'],m:'verifica completezza, dominazione e integrabilità',t:'scambiare limite e integrale senza dominazione',o:[['Definizione di spazio di Banach?','Spazio normato completo',['Spazio finito','Spazio con prodotto scalare','Insieme misurabile']],['Perché m(ℚ)=0?','ℚ è numerabile: unione numerabile di punti di misura nulla',['ℚ è vuoto','ℚ è limitato','ℚ è chiuso']]],pr:['Verifica le ipotesi','Trova la dominante o la norma','Applica il teorema','Concludi sullo scambio']},
-edp:{i:'Equazioni alle derivate parziali: Laplace, calore, onde. Il linguaggio della fisica matematica.',p:['Classificazione: ellittica (Laplace), parabolica (calore), iperbolica (onde).','Separazione delle variabili: autovalori n² su [0,π] con Dirichlet.','Principio del massimo per funzioni armoniche e calore.','Dirichlet: valore sul bordo; Neumann: derivata normale.'],f:['Δu=0 (Laplace)','u_t = α²u_xx (calore)','u_tt = c²u_xx (onde)'],m:'classifica l’equazione e separa le variabili',t:'confondere condizioni di Dirichlet e Neumann',o:[['Come si classifica l’equazione del calore?','Parabolica',['Ellittica','Iperbolica','Algebrica']],['Condizione di Neumann?','Prescrive la derivata normale sul bordo',['Prescrive il valore','Prescrive l’integrale','Annulla la soluzione']]],pr:['Classifica l’EDP','Separa le variabili','Risolvi il problema agli autovalori','Sovrapponi le soluzioni']},
-numeri:{i:'Teoria dei numeri e grafi: congruenze, Fermat, Eulero, strutture discrete.',p:['φ(n) conta i coprimi con n; φ(p)=p−1 per p primo.','Piccolo teorema di Fermat: a^{p−1}≡1 mod p se p∤a.','Albero con n vertici: n−1 spigoli; Kₙ ha n(n−1)/2 spigoli.','Circuito euleriano ⟺ tutti i gradi pari; bipartito ⟺ niente cicli dispari.'],f:['φ(n)=n∏(1−1/p)','a^{p−1} ≡ 1 (mod p)','spigoli Kₙ = n(n−1)/2'],m:'usa congruenze e conteggi combinatori',t:'applicare Fermat con base multipla di p',o:[['Che cosa conta φ(n)?','Gli interi tra 1 e n coprimi con n',['I divisori di n','I multipli di n','I primi minori di n']],['Quando un grafo è bipartito?','Quando non ha cicli dispari',['Quando è completo','Quando è un albero soltanto','Quando ha gradi pari']]],pr:['Fattorizza o disegna il grafo','Applica Fermat/Eulero o conta','Semplifica la congruenza','Verifica le ipotesi']},
-logica:{i:"Logica e insiemi: il linguaggio rigoroso di ogni dimostrazione.",p:["P⇒Q è falsa solo se P vera e Q falsa.","¬∀x P(x) ⟺ ∃x ¬P(x); ¬∃x P(x) ⟺ ∀x ¬P(x).","De Morgan: ¬(P∧Q)⟺¬P∨¬Q.","|A∪B|=|A|+|B|−|A∩B|; sottoinsiemi di n elementi: 2ⁿ."],f:["|A∪B| = |A|+|B|−|A∩B|","|𝒫(A)| = 2^|A|","¬(P∧Q) ⟺ ¬P∨¬Q"],m:"traduci in simboli e cerca il controesempio",t:"negare un’implicazione come se fosse una congiunzione",o:[["Negazione di «per ogni x, P(x)»?","Esiste x con non P(x)",["Per ogni x, non P(x)","Nessun x con P(x)","P è sempre falsa"]],["Quando P⇒Q è falsa?","P vera e Q falsa",["P falsa e Q vera","Entrambe vere","Entrambe false"]]],pr:["Scrivi l’enunciato in simboli","Nega quantificatori e connettivi","Cerca un controesempio","Concludi con precisione"]},
-proiettiva:{i:"Geometria proiettiva: niente parallele, punti all’infinito e dualità.",p:["Due rette distinte si incontrano in un punto.","ℝP¹ = retta affine + un punto all’infinito.","Dualità: punti ↔ rette.","Bézout: conica e retta, al massimo 2 intersezioni."],f:["ℝP² = (ℝ³∖{0})/∼","Gradi d,e ⇒ al massimo d·e intersezioni","Piano di Fano: 7 punti, 7 rette"],m:"pensa in coordinate omogenee e usa la dualità",t:"credere che le parallele restino parallele anche nel proiettivo",o:[["Due rette proiettive distinte?","Si incontrano in esattamente un punto",["Sono parallele","Si incontrano in due punti","Mai"]],["Che cosa scambia la dualità?","Punti e rette",["Aree e volumi","Cerchi e rette","Angoli e lati"]]],pr:["Passa in coordinate omogenee","Individua punti all’infinito","Applica dualità o Bézout","Interpreta il risultato"]},
-multivariabile:{i:"Analisi in più variabili: gradiente, hessiana, integrali multipli.",p:["∇f raccoglie le derivate parziali; direzione di massima crescita.","Punto critico: ∇f=0; decide l’hessiana.","Clairaut: f_xy=f_yx se continue.","Integrale doppio di costante = costante × area."],f:["∇f = (f_x, f_y)","D_u f = ∇f·u","∬_R c = c·Area(R)"],m:"deriva tenendo costanti le altre variabili",t:"confondere minimo locale con globale",o:[["Hessiana definita positiva in un punto critico?","Minimo locale",["Massimo locale","Sella","Flesso"]],["Il gradiente indica?","Direzione di massima crescita",["Direzione di crescita nulla","Sempre il minimo","La curvatura"]]],pr:["Calcola le derivate parziali","Trova i punti critici","Studia l’hessiana","Concludi sulla natura"]},
-edo:{i:"Equazioni differenziali ordinarie: modelli di crescita, oscillazioni, stabilità.",p:["y′=ky ⇒ y=C·e^(kx).","Separabili: dy/g(y)=f(x)dx.","Coefficienti costanti: equazione caratteristica.","Equilibrio stabile se f′(y*)<0; Picard–Lindelöf: unicità."],f:["y′=ky ⇒ y=C e^(kx)","λ²+aλ+b=0 (caratteristica)","f′(y*)<0 ⇒ stabile"],m:"riconosci il tipo: separabile, lineare, a coefficienti costanti",t:"dimenticare la condizione iniziale o la costante C",o:[["Soluzione di y′=ky?","y=C·e^(kx)",["y=Cx^k","y=kx+C","y=C·e^(−kx) sempre"]],["Equilibrio asintoticamente stabile se?","f′(y*)<0",["f′(y*)>0","f(y*)=1","Mai stabile"]]],pr:["Classifica l’equazione","Trova la soluzione generale","Imponi la condizione iniziale","Studia stabilità e andamento"]},
-lineare2:{i:"Algebra lineare avanzata: teorema spettrale e diagonalizzazione.",p:["Simmetrica reale: autovalori reali, base ortonormale.","Rango-nullità: dim ker + rango = dim dominio.","Traccia = somma autovalori; determinante = prodotto.","A=PDP⁻¹ ⇒ Aⁿ=PDⁿP⁻¹."],f:["dim ker T + rango T = dim V","tr A = Σλᵢ, det A = Πλᵢ","Aⁿ = P Dⁿ P⁻¹"],m:"usa autovalori, rango e struttura spettrale",t:"credere che ogni matrice sia diagonalizzabile",o:[["Matrice reale simmetrica?","Diagonalizzabile con autovalori reali",["Sempre invertibile","Autovalori complessi","Nilpotente"]],["Teorema rango-nullità?","dim ker + rango = dim dominio",["rango = nullità sempre","dim ker = 0 sempre","rango = determinante"]]],pr:["Calcola autovalori e autovettori","Verifica diagonalizzabilità","Usa rango-nullità","Interpreta geometricamente"]},
-statistica:{i:"Statistica descrittiva: riassumere dati senza farsi ingannare.",p:["Media sensibile agli outlier; mediana robusta.","Varianza σ², deviazione standard σ.","z=(x−μ)/σ misura la distanza in σ.","Correlazione ≠ causalità."],f:["μ = Σxᵢ/n","σ² = media degli scarti quadratici","z = (x−μ)/σ"],m:"ordina i dati e scegli l’indice giusto",t:"confondere correlazione con causalità",o:[["La mediana è robusta perché?","Dipende dall’ordine, non dagli estremi",["È uguale alla media","Usa i quadrati","Solo per dati normali"]],["r=−0,9 significa?","Forte relazione lineare decrescente",["Causalità certa","Nessuna relazione","Dati uguali"]]],pr:["Ordina e descrivi i dati","Calcola centro e dispersione","Standardizza con z","Interpreta senza causalità indebite"]},
-termodinamica:{i:"Termodinamica: energia, calore, entropia e macchine termiche.",p:["Primo principio: ΔU=Q−W (convenzione fisica).","Carnot: η=1−T_f/T_c, temperature assolute.","Adiabatica: Q=0.","Secondo principio: niente conversione totale calore→lavoro in un ciclo."],f:["ΔU = Q − W","η_Carnot = 1 − T_f/T_c","Q = mcΔT"],m:"disegna il ciclo e segui segni di Q e W",t:"usare i Celsius nel rendimento di Carnot",o:[["Rendimento di Carnot?","1−T_f/T_c in kelvin",["T_f/T_c","1−T_c/T_f","Sempre 100%"]],["Trasformazione adiabatica?","Q=0",["ΔU=0 sempre","T costante sempre","W=0"]]],pr:["Definisci sistema e convenzione dei segni","Applica il primo principio","Usa kelvin per Carnot","Verifica il secondo principio"]},
-ottica:{i:"Ottica e onde: lenti, rifrazione, interferenza.",p:["Lenti sottili: 1/f=1/d_o+1/d_i.","Diottrie = 1/f in metri.","Snell: n₁sinθ₁=n₂sinθ₂.","Interferenza costruttiva: Δ=mλ."],f:["1/f = 1/d_o + 1/d_i","n₁ sinθ₁ = n₂ sinθ₂","λf = c"],m:"traccia il raggio e applica Snell o le lenti",t:"dimenticare di convertire cm in metri per le diottrie",o:[["Passando a n maggiore, il raggio?","Si avvicina alla normale",["Si allontana","Non devia","Si ferma"]],["Interferenza costruttiva se?","Differenza di cammino multiplo intero di λ",["Multiplo dispari di λ/2","Sempre","Mai"]]],pr:["Disegna raggi e normale","Applica Snell o equazione lenti","Converti le unità","Interpreta immagine o frange"]},
-galois:{i:"Teoria di Galois: simmetrie delle radici e risolubilità per radicali.",p:["Galois = normale + separabile; |Gal|=[K:F].","Corrispondenza: sottocampi ↔ sottogruppi.","Abel–Ruffini: niente formula generale dal grado 5.","Campo di spezzamento: dove il polinomio si spezza."],f:["|Gal(K/F)| = [K:F]","Sottocampi ↔ sottogruppi","S₅ non risolubile ⇒ grado 5 non generale"],m:"studia estensione, grado e gruppo insieme",t:"credere che ogni equazione di grado 5 sia irrisolubile in assoluto",o:[["Estensione di Galois è?","Normale e separabile",["Solo finita","Di grado primo","Trascendente"]],["Abel–Ruffini dice?","Niente formula per radicali generale dal grado 5",["Il grado 5 non ha radici","Tutto è risolubile","Galois trovò la formula"]]],pr:["Determina il campo di spezzamento","Calcola il grado","Individua il gruppo di Galois","Usa la corrispondenza"]},
-numerica:{i:"Analisi numerica: approssimare bene, con errori sotto controllo.",p:["Bisezione: intervallo dimezzato a ogni passo.","Newton: x−f(x)/f′(x), convergenza quadratica.","Trapezi: h(f(a)+f(b))/2.","Condizionamento ≠ stabilità dell’algoritmo."],f:["Errore bisezione ≤ (b−a)/2ⁿ","xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ)","Trapezi: h(f(a)+f(b))/2"],m:"stima l’errore prima di fidarti del numero",t:"confondere errore di troncamento e arrotondamento",o:[["Iterazione di Newton?","x−f(x)/f′(x)",["x+f(x)","(x+f(x))/2","f′(x)"]],["Problema mal condizionato?","Piccoli errori dati, grandi errori soluzione",["Algoritmo lento","Soluzione intera","Computer vecchio"]]],pr:["Scegli il metodo","Stima errore e convergenza","Itera con criterio di arresto","Valida il risultato"]},
-dinamici:{i:"Sistemi dinamici: stabilità, biforcazioni e caos deterministico.",p:["Punto fisso attrattivo se |f′(x*)|<1.","Lineare stabile se Re λ<0.","Sella: autovalori reali opposti.","Logistica: raddoppi di periodo verso il caos."],f:["|f′(x*)|<1 ⇒ attrattivo","Re λ<0 ⇒ stabile","xₙ₊₁=rxₙ(1−xₙ)"],m:"linearizza intorno agli equilibri",t:"confondere stabilità locale e globale",o:[["Punto fisso attrattivo se?","|f′(x*)|<1",["|f′(x*)|>1","f(x*)=0","Sempre"]],["Sella ha autovalori?","Reali di segno opposto",["Entrambi negativi","Complessi","Nulli"]]],pr:["Trova gli equilibri","Linearizza","Classifica stabilità","Disegna il ritratto di fase"]},
-quantistica:{i:"Meccanica quantistica introduttiva: quanti, onde di materia, probabilità.",p:["Planck: E=hf.","De Broglie: λ=h/p.","Heisenberg: ΔxΔp≥ħ/2.","Born: |ψ|² densità di probabilità; buca: E_n∝n²."],f:["E = hf","λ = h/p","Δx·Δp ≥ ħ/2","E_n ∝ n²"],m:"pensa in termini di probabilità e quantizzazione",t:"trattare ψ come un’onda classica materiale",o:[["Regola di Born?","|ψ|² è densità di probabilità",["ψ è la velocità","|ψ| è energia","ψ è carica"]],["Lunghezza d’onda di de Broglie?","λ=h/p",["λ=p/h","λ=mc²","λ=hf"]]],pr:["Identifica grandezze quantizzate","Applica E=hf o λ=h/p","Usa |ψ|² per le probabilità","Controlla normalizzazione"]},
-relativita:{i:"Relatività ristretta introduttiva: c invariante e geometria dello spaziotempo.",p:["γ=1/√(1−v²/c²) ≥ 1.","Dilatazione: Δt=γΔτ.","Contrazione solo lungo il moto: L=L₀/γ.","E=mc² energia di riposo."],f:["γ = 1/√(1−v²/c²)","Δt = γΔτ","L = L₀/γ","E = mc²"],m:"distingui tempo proprio e coordinate del laboratorio",t:"applicare γ alle lunghezze trasverse",o:[["Secondo postulato?","c uguale in ogni sistema inerziale",["Tempo assoluto","Lunghezze assolute","Luce con massa"]],["Orologio in moto visto dal laboratorio?","Batte più lentamente",["Più in fretta","Si ferma","Uguale sempre"]]],pr:["Definisci i sistemi inerziali","Calcola γ","Applica dilatazione/contrazione","Verifica il limite v≪c"]},
-finaleAssoluta:{i:'Arena Finale Assoluta: tutta tutta la matematica, da laurea magistrale. Marilù è quasi alla laurea: dalle il meglio.',p:['Strategia: riconosci argomento, teorema, ipotesi da verificare.','Scrivi metodo e passaggi: all’orale e allo scritto contano.','Controlla casi limite, segni, unità, invarianti.'],f:['Formulario completo: analisi, algebra, topologia, fisica'],m:'classifica il problema e richiama il teorema esatto',t:'usare un teorema senza verificarne le ipotesi',o:[['Prima cosa da fare davanti a un problema difficile?','Capire argomento, dati e teorema applicabile con le sue ipotesi',['Calcolare a caso','Saltarlo sempre','Memorizzare la risposta']],['Perché verificare le ipotesi?','Un teorema fuori dalle ipotesi può dare conclusioni false',['È solo formalità','Non serve mai','Rallenta e basta']]],pr:['Classifica il problema','Richiamo il teorema e le ipotesi','Applica con passaggi scritti','Controlla il risultato']}
+trigonometria:{i:'Seno, coseno e tangente sul cerchio unitario: indispensabili per fisica e analisi.',p:['Sul cerchio unitario: cos θ è l’ascissa, sin θ l’ordinata.','Identità fondamentale: sin²θ+cos²θ=1.','Teorema dei seni e del coseno per triangoli qualsiasi.','Radianti: 180° = π rad; lunghezza d’arco s=r·θ con θ in radianti.'],f:['sin²θ + cos²θ = 1','tan θ = sin θ / cos θ (cos θ≠0)','c² = a²+b²−2ab cos γ','sin(2θ)=2 sinθ cosθ'],m:'riporta l’angolo sul cerchio unitario o usa i teoremi dei triangoli',t:'confondere gradi e radianti',o:[['Definizione di seno sul cerchio unitario?','Ordinata del punto associato all’angolo',['Ascissa del punto','Rapporto tra cateti opposti','Lunghezza dell’arco']],['Quanto vale sin(π/2)?','1',['0','−1','√2/2']]],pr:['Converti in radianti se serve','Posiziona l’angolo sul cerchio','Leggi seno e coseno','Applica le identità']},
+analitica:{i:'Geometria analitica: rette, coniche e coordinate. Il linguaggio di grafici e modelli.',p:['Retta: y=mx+q, m coefficiente angolare; rette parallele hanno stessa m.','Perpendicolari non verticali: m₁·m₂=−1 (una verticale è perpendicolare a una orizzontale).','Parabola y=ax²+bx+c con a≠0: vertice in x=−b/(2a).','Circonferenza: (x−a)²+(y−b)²=r².'],f:['distanza = √((x₂−x₁)²+(y₂−y₁)²)','vertice parabola (a≠0): xᵥ = −b/(2a)','punto medio = ((x₁+x₂)/2,(y₁+y₂)/2)'],m:'traduci la condizione geometrica in equazioni',t:'scambiare centro e raggio nella circonferenza',o:[['Che cos’è il coefficiente angolare?','La pendenza della retta: Δy/Δx',['L’intercetta','La lunghezza della retta','L’angolo in gradi']],['Equazione di una circonferenza di centro (a,b) e raggio r?','(x−a)²+(y−b)²=r²',['(x+a)²+(y+b)²=r','x²+y²=a+b','y=ax²+b']]],pr:['Scrivi le coordinate dei punti','Imponi la condizione geometrica','Risolvi il sistema','Interpreta centro/vertice']},
+funzioni:{i:'Funzioni e limiti: il fondamento dell’Analisi 1, esame chiave di Matematica e Fisica.',p:['Limite: comportamento di f vicino a un punto, non necessariamente nel punto.','Limiti notevoli: sin x/x→1 per x→0; (1+1/x)^x→e per x→∞; (e^x−1)/x→1 per x→0.','Continuità in x₀ (punto del dominio): limite per x→x₀ = valore f(x₀).','Teorema di Weierstrass: continua su [a,b] ha massimo e minimo.'],f:['lim sin x/x = 1 (x→0)','lim (1+1/x)^x = e (x→∞)','lim (1−cos x)/x² = 1/2 (x→0)'],m:'riconosci la forma indeterminata e ricondúcila a un limite notevole',t:'sostituire subito e concludere 0/0 = 0',o:[['Definizione intuitiva di limite?','Il valore a cui f(x) si avvicina quando x si avvicina al punto',['Sempre il valore nel punto','Il massimo della funzione','La derivata nel punto']],['Che cosa afferma il teorema degli zeri?','Continua su [a,b] con segni opposti agli estremi ha uno zero interno',['Ogni funzione ha uno zero','Gli zeri sono unici','Vale senza continuità']]],pr:['Individua la forma indeterminata','Semplifica o fattorizza','Usa un limite notevole','Concludi con il valore del limite']},
+derivate:{i:'Derivate: velocità di variazione, tangenti, studio di funzione. Essenziali in fisica.',p:['Derivata = limite del rapporto incrementale = pendenza della tangente.','Regole: prodotto, quoziente, catena (funzione composta).','Teorema di Lagrange: f continua su [a,b] e derivabile in (a,b) ⇒ esiste c∈(a,b) con f′(c)=(f(b)−f(a))/(b−a).','Punti critici: f′=0 o non derivabile; segno di f′ dà monotonia.'],f:['(fg)′ = f′g + fg′','(f∘g)′ = f′(g(x))·g′(x)','(xⁿ)′ = n xⁿ⁻¹, (eˣ)′ = eˣ, (ln x)′ = 1/x per x>0'],m:'applica le regole di derivazione nell’ordine giusto',t:'dimenticare la derivata interna nella catena',o:[['Definizione di derivata in x₀?','Limite del rapporto incrementale per h→0',['Valore della funzione','Area sotto il grafico','Rapporto f(x₀)/x₀']],['Enunciato del teorema di Rolle?','Continua su [a,b], derivabile in (a,b), f(a)=f(b): esiste c con f′(c)=0',['f è costante su [a,b]','La derivata è costante','Vale senza continuità']]],pr:['Scrivi f come composizione/prodotto','Deriva pezzo per pezzo','Semplifica','Valuta nel punto richiesto']},
+integrali:{i:'Integrali e serie: aree, primitive, convergenza. Il cuore di Analisi 1 e 2.',p:['Teorema fondamentale: se f è continua su [a,b] e F′=f, allora ∫ₐᵇ f = F(b)−F(a).','Per parti (u,v derivabili con derivate continue): ∫u dv = uv − ∫v du; sostituzione per le composte.','Serie geometrica ∑_{n=0}^∞ rⁿ converge se |r|<1, somma 1/(1−r).','Criteri: confronto, rapporto, radice, Leibniz per alternate.'],f:['∫ xⁿ dx = xⁿ⁺¹/(n+1) + c (n≠−1)','∫ 1/x dx = ln|x| + c','∑_{n=0}^∞ rⁿ = 1/(1−r) se |r|<1'],m:'riconosci la primitiva o il criterio di convergenza adatto',t:'dimenticare la costante c o i nuovi estremi nella sostituzione',o:[['Che cosa afferma il teorema fondamentale del calcolo?','Se f è continua su [a,b] e F′=f, ∫ₐᵇf=F(b)−F(a)',['Ogni funzione è derivabile','L’integrale è sempre positivo','Le serie convergono sempre']],['Quando converge la serie geometrica?','Quando |r|<1',['Quando r>1','Sempre','Quando r=1']]],pr:['Riconosci il tipo di integrale/serie','Scegli parti, sostituzione o criterio','Calcola primitiva o limite','Applica estremi e concludi']},
+lineare:{i:'Algebra lineare: vettori, matrici, autovalori. Base di fisica quantistica e dati.',p:['Determinante 2×2: ad−bc; per una matrice quadrata, det=0 ⟺ righe linearmente dipendenti ⟺ non invertibile.','Autovalori: det(A−λI)=0; autovettori risolvono (A−λI)v=0.','Rango = dimensione dell’immagine; teorema rango-nullità.','Sistemi: Cramer se det≠0; Rouché-Capelli per la compatibilità.'],f:['det [[a,b],[c,d]] = ad − bc','A v = λ v','dim ker T + dim im T = dim V (dimensione finita)'],m:'calcola determinante/autovalori e interpreta geometricamente',t:'confondere autovalore e autovettore',o:[['Definizione di autovettore?','Vettore non nullo v con Av=λv',['Qualsiasi vettore','Il vettore nullo','Una riga della matrice']],['Quando una matrice è invertibile?','Quando è quadrata e il determinante è diverso da zero',['Quando è rettangolare con determinante diverso da zero','Quando ha qualche zero','Sempre']]],pr:['Scrivi det(A−λI)=0','Trova gli autovalori λ','Risolvi (A−λI)v=0','Normalizza se richiesto']},
+probabilita:{i:'Probabilità e statistica: eventi, Bayes, variabili aleatorie. Fondamentale per Fisica e dati.',p:['P(A∪B)=P(A)+P(B)−P(A∩B); indipendenti: P(A∩B)=P(A)P(B).','Teorema di Bayes: aggiorna le probabilità con l’evidenza.','Valore atteso E[X]; varianza Var(X)=E[X²]−E[X]².','Binomiale: prove indipendenti con probabilità p di successo.'],f:['P(A|B) = P(A∩B)/P(B) se P(B)>0','Bayes: P(A|B)=P(B|A)P(A)/P(B) se P(B)>0','Var(X)=E[X²]−(E[X])²'],m:'disegna l’albero degli eventi e condiziona correttamente',t:'confondere P(A|B) con P(B|A)',o:[['Definizione di eventi indipendenti?','P(A∩B)=P(A)P(B)',['A e B incompatibili','P(A)=P(B)','A∪B è certo']],['Che cosa fa il teorema di Bayes?','Aggiorna una probabilità a priori con nuova evidenza',['Elimina l’incertezza','Vale solo per dadi','Somma le probabilità']]],pr:['Definisci eventi e priori','Calcola le verosimiglianze','Applica Bayes','Normalizza e interpreta']},
+complessi:{i:'Numeri complessi: piano di Gauss, forma polare, radici. Ponte verso analisi complessa.',p:['i²=−1; z=a+ib, coniugato a−ib, modulo √(a²+b²).','Forma polare: z=r(cosθ+i sinθ)=r e^{iθ}.','Formula di De Moivre per le potenze.','Radici n-esime di z≠0: n valori distinti equispaziati sul cerchio.'],f:['|z|² = z·z̄','e^{iθ}=cosθ+i sinθ','(cosθ+i sinθ)ⁿ=cos nθ+i sin nθ'],m:'passa in forma polare per potenze e radici',t:'dimenticare le altre radici n-esime',o:[['Che cos’è il modulo di z=a+ib?','√(a²+b²)',['a+b','a−b','ab']],['Formula di Eulero?','e^{iθ}=cosθ+i sinθ',['e^{iθ}=cosθ−sinθ','e^{iθ}=iθ','e^{iθ}=1+θ']]],pr:['Calcola modulo e argomento','Scrivi la forma polare','Applica De Moivre','Torna in forma algebrica']},
+meccanica:{i:'Meccanica classica: cinematica, Newton, energia, oscillazioni, gravitazione.',p:['Moto uniformemente accelerato: v=v₀+at, s=s₀+v₀t+½at².','Seconda legge di Newton (sistema inerziale, massa costante): F=ma; peso mg vicino alla superficie terrestre.','Energia: cinetica ½mv², potenziale mgh; conservazione se forze conservative.','Oscillatore armonico: ω=√(k/m), periodo T=2π/ω.'],f:['F = m·a','E_c = ½ m v²','T = 2π√(m/k)','F_grav = G m₁m₂/r²'],m:'disegna le forze, scegli assi e leggi di conservazione',t:'mescolare massa e peso, o dimenticare le unità SI',o:[['Enunciato della seconda legge di Newton?','La forza risultante è massa per accelerazione',['La forza è sempre proporzionale alla velocità','Un corpo si ferma sempre senza forze','L’energia si conserva sempre']],['Quando si conserva l’energia meccanica?','Con sole forze conservative (o lavoro nullo delle altre)',['Sempre','Mai con la gravità','Solo a velocità costante']]],pr:['Disegna forze e assi','Scrivi F=ma o l’energia','Risolvi per l’incognita','Controlla unità e ordini di grandezza']},
+fisica2:{i:'Elettromagnetismo, onde, termodinamica e ottica: Fisica 2 in pillole.',p:['Legge di Ohm V=RI per conduttori ohmici; potenza P=VI.','Onde: v=λf; periodo T=1/f.','Gas ideali: pV=nRT.','Lenti sottili: 1/f=1/p+1/q (convenzioni di segno); campo elettrico E=F/q₀ con carica di prova q₀ piccola.'],f:['V = R·I','v = λ·f','pV = nRT','P = V·I = R I²'],m:'individua la legge giusta e converti in unità SI',t:'usare °C invece di kelvin nei gas',o:[['Definizione di campo elettrico?','Forza per unità di carica di prova',['Carica per unità di volume','Energia per unità di tempo','Massa per unità di volume']],['Che cosa dice la legge di Ohm?','V=RI per un conduttore ohmico',['V=R/I','I=VR sempre','La resistenza è nulla']]],pr:['Elenca dati e unità SI','Scegli la legge fisica','Sostituisci e calcola','Verifica plausibilità']},
+finale:{i:'Arena Finale: miscela universitaria. Strategia d’esame: prima i problemi sicuri, poi i difficili.',p:['Gestisci il tempo: non restare bloccato su un solo problema.','Scrivi sempre il metodo: anche i passaggi parziali contano.','Controlla segni, unità e casi limite.'],f:['(fg)′ = f′g + fg′; ∫ₐᵇ f = F(b)−F(a) se f continua e F′=f','det [[a,b],[c,d]] = ad−bc; A v = λ v','P(A|B)=P(A∩B)/P(B) se P(B)>0; Var(X)=E[X²]−(E[X])²','F = m·a; V = R·I; ΔU = Q − W'],m:'riconosci l’argomento dai dati e richiama il teorema giusto',t:'farsi prendere dal panico e saltare i controlli',o:[['Strategia migliore in uno scritto?','Risolvere prima i problemi sicuri e tornare sui difficili',['Partire dal più difficile','Non scrivere i passaggi','Lasciare tutto alla fine']],['Perché scrivere il metodo?','Mostra il ragionamento e consente credito parziale',['Fa perdere tempo','Non serve mai','Sostituisce il risultato']]],pr:['Leggi tutto il compito','Ordina i problemi per difficoltà','Risolvi con metodo scritto','Revisiona segni e unità']},
+astratta:{i:'Algebra astratta: gruppi, anelli, campi, omomorfismi. Il linguaggio della matematica moderna.',p:['Gruppo: operazione associativa, elemento neutro, inversi.','Teorema di Lagrange (gruppo finito): ordine di un sottogruppo divide ordine del gruppo.','Omomorfismo: conserva l’operazione; nucleo e immagine sono sottogruppi.','Campo: anello commutativo con 1≠0 dove ogni elemento non nullo è invertibile.'],f:['|G| = [G:H]·|H| (Lagrange, G finito)','ker φ = {g : φ(g)=e}','G/ker φ ≅ im φ (primo teorema di isomorfismo)'],m:'verifica assiomi e usa Lagrange/isomorfismi',t:'dimenticare che Sₙ per n≥3 non è abeliano',o:[['Definizione di gruppo?','Insieme con operazione associativa, neutro e inversi',['Insieme con due operazioni','Insieme finito','Insieme ordinato']],['Che cosa afferma il teorema di Lagrange?','In un gruppo finito, l’ordine di un sottogruppo divide l’ordine del gruppo',['Ogni gruppo è abeliano','Ogni elemento ha ordine 2','I sottogruppi sono normali']]],pr:['Verifica chiusura, associatività e neutro','Trova neutro e inversi','Applica Lagrange','Concludi su ordini e sottogruppi']},
+complessa:{i:'Analisi complessa: olomorfia, Cauchy, residui. Strumento potentissimo per integrali reali e fisica.',p:['Cauchy-Riemann: f=u+iv olomorfa ⇒ u_x=v_y, u_y=−v_x; viceversa, se u,v sono C¹ e valgono le CR, f è olomorfa.','Teorema di Cauchy: integrale di f olomorfa su cammino chiuso = 0 se il dominio è semplicemente connesso (o il cammino è omotopo a un punto nel dominio).','Residui: integrale su contorno chiuso antiorario = 2πi × somma dei residui interni (segno opposto se orario).','Liouville: intera e limitata ⟹ costante.'],f:['∮ f(z)dz = 2πi ∑ Res (contorno antiorario)','Res in polo semplice: lim (z−z₀)f(z)','u_x=v_y, u_y=−v_x'],m:'individua singolarità e residui dentro il contorno',t:'includere residui fuori dal cammino o sbagliare orientamento',o:[['Che cosa significa olomorfa?','Derivabile in senso complesso in ogni punto del dominio',['Continua','Limitata','Reale']],['Enunciato del teorema dei residui?','Integrale su contorno chiuso antiorario = 2πi per somma dei residui interni',['Integrale sempre zero','Residui sempre nulli','Vale solo su rette']]],pr:['Trova le singolarità','Classifica i poli','Calcola i residui interni','Moltiplica per 2πi']},
+topologia:{i:'Topologia generale: aperti, compattezza, connessione. La geometria senza distanze.',p:['Topologia: famiglia di aperti contenente ∅ e tutto lo spazio X, chiusa per unioni arbitrarie e intersezioni finite (∅ e X sono aperti e chiusi).','Compatto: ogni ricoprimento aperto ha un sottoricoprimento finito; Heine-Borel in ℝⁿ: chiuso e limitato.','Connesso: non è unione di due aperti disgiunti non vuoti.','Hausdorff (T2): punti distinti hanno intorni disgiunti; limiti unici.'],f:['Heine–Borel: K⊂ℝⁿ compatto ⟺ chiuso e limitato','Continua: controimmagine di aperti è aperta','Immagine continua di compatto è compatta'],m:'ragiona con aperti, ricoprimenti e controimmagini',t:'credere che compatto significhi sempre chiuso e limitato in ogni spazio',o:[['Definizione di compattezza?','Ogni ricoprimento aperto ammette un sottoricoprimento finito',['Essere limitato','Essere chiuso','Avere interno vuoto']],['Che cosa significa Hausdorff?','Punti distinti separabili con intorni disgiunti',['Ogni insieme è aperto','Lo spazio è finito','Ogni successione converge']]],pr:['Scrivi la definizione coinvolta','Prendi un ricoprimento/intorno','Usa la proprietà chiave','Concludi con la definizione']},
+omeomorfismi:{i:'Omeomorfismi e invarianti: quando due spazi sono topologicamente lo stesso.',p:['Omeomorfismo: biiezione continua con inversa continua.','Invarianti: connessione, compattezza, numero di componenti, genere.','Caratteristica di Eulero per superfici chiuse orientabili connesse: χ=2−2g.','Tazza e ciambella: stesso genere g=1, omeomorfe.'],f:['χ = V − E + F (decomposizione cellulare/poliedro)','χ = 2 − 2g (chiusa, orientabile, connessa)','Sfera: χ=2; toro: χ=0'],m:'cerca un invariante che distingua gli spazi',t:'confondere omeomorfismo con uguaglianza geometrica',o:[['Definizione di omeomorfismo?','Biiezione continua con inversa continua',['Funzione derivabile','Isometria','Funzione costante']],['Che cos’è un invariante topologico?','Proprietà conservata dagli omeomorfismi',['Una misura di lunghezza','Un angolo','Il colore della superficie']]],pr:['Confronta gli invarianti','Calcola χ o il genere','Se differiscono, non sono omeomorfi','Se coincidono, cerca la deformazione']},
+omotopie:{i:'Omotopie e cammini: deformazioni continue e gruppo fondamentale.',p:['Cammino: funzione continua da [0,1] nello spazio.','Omotopia: deformazione continua tra cammini con estremi fissi.','π₁(S¹)≅ℤ: numero di avvolgimento; π₁(S²) è banale (a meno di isomorfismo, per spazi connessi per archi la scelta del punto base non conta).','Rivestimento ℝ→S¹: t↦e^{2πit}; sollevamento dei cammini.'],f:['π₁(S¹) ≅ ℤ','π₁(T²) ≅ ℤ×ℤ','π₁(S²) = {e}'],m:'pensa a come il cappio si deforma e quante volte gira',t:'credere che ogni cappio si contragga sempre',o:[['Che cos’è un cammino?','Funzione continua da [0,1] nello spazio',['Una retta','Un insieme aperto','Una successione']],['Quanto vale π₁(S¹)?','ℤ, gli interi con il numero di avvolgimento',['Il gruppo banale','ℝ','ℤ/2ℤ']]],pr:['Disegna il cappio','Conta gli avvolgimenti','Prova a contrarlo','Leggi l’elemento di π₁']},
+differenziale:{i:'Geometria differenziale: curve, superfici, curvatura, varietà.',p:['Curvatura di una curva: quanto devia dalla retta; cerchio raggio R: κ=1/R.','Curvatura gaussiana della sfera raggio R: K=1/R².','Theorema Egregium: K è intrinseca, invariante per isometrie.','Gauss-Bonnet: ∫∫K dA = 2πχ per superfici chiuse orientate senza bordo.'],f:['κ cerchio = 1/R','K sfera = 1/R²','∫∫ K dA = 2πχ (chiusa, orientata, senza bordo)'],m:'distingui proprietà intrinseche ed estrinseche',t:'confondere curvatura media e gaussiana',o:[['Che cosa misura la curvatura di una curva?','La rapidità con cui cambia la direzione tangente',['La lunghezza','L’area racchiusa','La velocità']],['Che cosa afferma il Theorema Egregium?','La curvatura gaussiana è intrinseca',['Le sfere sono piatte','Ogni superficie è un piano','K è sempre zero']]],pr:['Parametrizza curva/superficie','Calcola derivate e curvatura','Usa Gauss-Bonnet se chiusa','Interpreta il segno di K']},
+funzionale:{i:'Analisi funzionale e misura: Banach, Hilbert, Lebesgue. La base rigorosa di probabilità e quantistica.',p:['Spazio di Banach: normato e completo; Hilbert: con prodotto scalare completo.','Misura di Lebesgue: m(ℚ)=0; l’insieme di Cantor classico ha misura nulla (altri insiemi di Cantor possono avere misura positiva).','Convergenza dominata: fₙ→f quasi ovunque e |fₙ|≤g con g integrabile ⟹ ∫fₙ→∫f.','Esponenti coniugati: 1/p+1/q=1, disuguaglianza di Hölder.'],f:['1/p + 1/q = 1','m(ℚ) = 0','|⟨x,y⟩| ≤ ‖x‖‖y‖ (Cauchy–Schwarz)'],m:'verifica completezza, dominazione e integrabilità',t:'scambiare limite e integrale senza dominazione',o:[['Definizione di spazio di Banach?','Spazio normato completo',['Spazio finito','Spazio normato non completo','Insieme misurabile']],['Perché m(ℚ)=0?','ℚ è numerabile: unione numerabile di punti di misura nulla',['ℚ è vuoto','ℚ è limitato','ℚ è chiuso']]],pr:['Verifica le ipotesi','Trova la dominante o la norma','Applica il teorema','Concludi sullo scambio']},
+edp:{i:'Equazioni alle derivate parziali: Laplace, calore, onde. Il linguaggio della fisica matematica.',p:['Classificazione: ellittica (Laplace), parabolica (calore), iperbolica (onde).','Separazione delle variabili: autovalori n² su [0,π] con Dirichlet omogenea.','Principio del massimo per funzioni armoniche e calore.','Dirichlet: valore sul bordo; Neumann: derivata normale.'],f:['Δu=0 (Laplace)','u_t = α²u_xx (calore)','u_tt = c²u_xx (onde)'],m:'classifica l’equazione e separa le variabili',t:'confondere condizioni di Dirichlet e Neumann',o:[['Come si classifica l’equazione del calore?','Parabolica',['Ellittica','Iperbolica','Algebrica']],['Condizione di Neumann?','Prescrive la derivata normale sul bordo',['Prescrive il valore','Prescrive l’integrale','Annulla la soluzione']]],pr:['Classifica l’EDP','Separa le variabili','Risolvi il problema agli autovalori','Sovrapponi le soluzioni']},
+numeri:{i:'Teoria dei numeri e grafi: congruenze, Fermat, Eulero, strutture discrete.',p:['φ(n) conta gli interi 1≤k≤n coprimi con n (φ(1)=1); φ(p)=p−1 per p primo.','Piccolo teorema di Fermat: a^{p−1}≡1 mod p se p∤a.','Albero con n vertici: n−1 spigoli; Kₙ ha n(n−1)/2 spigoli.','Circuito euleriano ⟺ tutti i gradi pari e archi in una sola componente connessa (a meno di vertici isolati); bipartito ⟺ niente cicli dispari.'],f:['φ(n)=n∏(1−1/p)','a^{p−1} ≡ 1 (mod p)','spigoli Kₙ = n(n−1)/2'],m:'usa congruenze e conteggi combinatori',t:'applicare Fermat con base multipla di p',o:[['Che cosa conta φ(n)?','Gli interi k con 1≤k≤n coprimi con n',['I divisori di n','I multipli di n','I primi minori di n']],['Quando un grafo è bipartito?','Quando non ha cicli dispari',['Quando è completo','Quando è il grafo completo K₃','Quando ha gradi pari']]],pr:['Fattorizza o disegna il grafo','Applica Fermat/Eulero o conta','Semplifica la congruenza','Verifica le ipotesi']},
+logica:{i:"Logica e insiemi: il linguaggio rigoroso di ogni dimostrazione.",p:["P⇒Q è falsa solo se P vera e Q falsa.","¬∀x P(x) ⟺ ∃x ¬P(x); ¬∃x P(x) ⟺ ∀x ¬P(x).","De Morgan: ¬(P∧Q)⟺¬P∨¬Q.","Per insiemi finiti: |A∪B|=|A|+|B|−|A∩B|; sottoinsiemi di n elementi: 2ⁿ."],f:["|A∪B| = |A|+|B|−|A∩B|","|𝒫(A)| = 2^|A|","¬(P∧Q) ⟺ ¬P∨¬Q"],m:"traduci in simboli e cerca il controesempio",t:"negare un’implicazione come se fosse una congiunzione",o:[["Negazione di «per ogni x, P(x)»?","Esiste x con non P(x)",["Per ogni x, non P(x)","Nessun x con P(x)","P è sempre falsa"]],["Quando P⇒Q è falsa?","P vera e Q falsa",["P falsa e Q vera","Entrambe vere","Entrambe false"]]],pr:["Scrivi l’enunciato in simboli","Nega quantificatori e connettivi","Cerca un controesempio","Concludi con precisione"]},
+proiettiva:{i:"Geometria proiettiva: niente parallele, punti all’infinito e dualità.",p:["Nel piano proiettivo, due rette distinte si incontrano in esattamente un punto.","ℝP¹ = retta affine + un punto all’infinito.","Dualità: punti ↔ rette.","Bézout: curve piane proiettive di gradi d,e senza componenti comuni si incontrano in d·e punti su ℂ, contati con molteplicità (conica e retta: 2)."],f:["ℝP² = (ℝ³∖{0})/∼","Gradi d,e senza componenti comuni ⇒ d·e intersezioni su ℂ con molteplicità","Piano di Fano (su 𝔽₂): 7 punti, 7 rette"],m:"pensa in coordinate omogenee e usa la dualità",t:"credere che le parallele restino parallele anche nel proiettivo",o:[["Due rette proiettive distinte?","Si incontrano in esattamente un punto",["Sono parallele","Si incontrano in due punti","Mai"]],["Che cosa scambia la dualità?","Punti e rette",["Aree e volumi","Cerchi e rette","Angoli e lati"]]],pr:["Passa in coordinate omogenee","Individua punti all’infinito","Applica dualità o Bézout","Interpreta il risultato"]},
+multivariabile:{i:"Analisi in più variabili: gradiente, hessiana, integrali multipli.",p:["∇f raccoglie le derivate parziali; se ∇f≠0 indica la direzione di massima crescita, D_u f=∇f·u per u versore.","Punto critico interno (f derivabile): ∇f=0; hessiana definita decide, semidefinita è inconclusiva.","Clairaut: f_xy=f_yx se continue.","Integrale doppio di costante = costante × area."],f:["∇f = (f_x, f_y)","D_u f = ∇f·u (u versore)","∬_R c = c·Area(R)"],m:"deriva tenendo costanti le altre variabili",t:"confondere minimo locale con globale",o:[["Hessiana definita positiva in un punto critico?","Minimo locale",["Massimo locale","Sella","Flesso"]],["Il gradiente indica?","Direzione di massima crescita",["Direzione di crescita nulla","Sempre il minimo","La curvatura"]]],pr:["Calcola le derivate parziali","Trova i punti critici","Studia l’hessiana","Concludi sulla natura"]},
+edo:{i:"Equazioni differenziali ordinarie: modelli di crescita, oscillazioni, stabilità.",p:["y′=ky ⇒ y=C·e^(kx).","Separabili: dy/g(y)=f(x)dx dove g(y)≠0; gli equilibri con g(y)=0 vanno controllati a parte.","Coefficienti costanti: equazione caratteristica.","f′(y*)<0 è sufficiente (non necessaria) per la stabilità asintotica; f′(y*)=0 è inconclusivo. Picard–Lindelöf: unicità locale."],f:["y′=ky ⇒ y=C e^(kx)","λ²+aλ+b=0 (caratteristica)","f′(y*)<0 ⇒ asintoticamente stabile (sufficiente, non necessaria)"],m:"riconosci il tipo: separabile, lineare, a coefficienti costanti",t:"dimenticare la condizione iniziale o la costante C",o:[["Soluzione di y′=ky?","y=C·e^(kx)",["y=Cx^k","y=kx+C","y=C·e^(−kx) sempre"]],["Condizione sufficiente per la stabilità asintotica di un equilibrio?","f′(y*)<0",["f′(y*)>0","f(y*)=1","Mai stabile"]]],pr:["Classifica l’equazione","Trova la soluzione generale","Imponi la condizione iniziale","Studia stabilità e andamento"]},
+lineare2:{i:"Algebra lineare avanzata: teorema spettrale e diagonalizzazione.",p:["Simmetrica reale: autovalori reali, base ortonormale.","Rango-nullità: dim ker + rango = dim dominio.","Traccia = somma degli autovalori complessi contati con molteplicità algebrica; determinante = loro prodotto.","A=PDP⁻¹ ⇒ Aⁿ=PDⁿP⁻¹."],f:["dim ker T + rango T = dim V","tr A = Σλᵢ, det A = Πλᵢ (λᵢ complessi, con molteplicità)","Aⁿ = P Dⁿ P⁻¹"],m:"usa autovalori, rango e struttura spettrale",t:"credere che ogni matrice sia diagonalizzabile",o:[["Matrice reale simmetrica?","Diagonalizzabile con autovalori reali",["Sempre invertibile","Autovalori complessi non reali","Nilpotente"]],["Teorema rango-nullità?","dim ker + rango = dim dominio",["rango = nullità sempre","dim ker = 0 sempre","rango = determinante"]]],pr:["Calcola autovalori e autovettori","Verifica diagonalizzabilità","Usa rango-nullità","Interpreta geometricamente"]},
+statistica:{i:"Statistica descrittiva: riassumere dati senza farsi ingannare.",p:["Media sensibile agli outlier; mediana robusta.","Varianza descrittiva σ² (media degli scarti quadratici; per un campione si usa spesso il denominatore n−1), deviazione standard σ.","z=(x−μ)/σ misura la distanza in σ.","Correlazione ≠ causalità."],f:["μ = Σxᵢ/n","σ² = media degli scarti quadratici","z = (x−μ)/σ"],m:"ordina i dati e scegli l’indice giusto",t:"confondere correlazione con causalità",o:[["La mediana è robusta perché?","Dipende dall’ordine, non dagli estremi",["È uguale alla media","Usa i quadrati","Solo per dati normali"]],["r=−0,9 significa?","Forte relazione lineare decrescente",["Causalità certa","Nessuna relazione","Dati uguali"]]],pr:["Ordina e descrivi i dati","Calcola centro e dispersione","Standardizza con z","Interpreta senza causalità indebite"]},
+termodinamica:{i:"Termodinamica: energia, calore, entropia e macchine termiche.",p:["Primo principio: ΔU=Q−W (convenzione fisica).","Carnot (ciclo reversibile tra due sorgenti): η=1−T_f/T_c, temperature assolute in kelvin.","Adiabatica: Q=0.","Secondo principio: niente conversione totale calore→lavoro in un ciclo."],f:["ΔU = Q − W","η_Carnot = 1 − T_f/T_c","Q = mcΔT"],m:"disegna il ciclo e segui segni di Q e W",t:"usare i Celsius nel rendimento di Carnot",o:[["Rendimento di Carnot?","1−T_f/T_c in kelvin",["T_f/T_c","1−T_c/T_f","Sempre 100%"]],["Trasformazione adiabatica?","Q=0",["ΔU=0 sempre","T costante sempre","W=0"]]],pr:["Definisci sistema e convenzione dei segni","Applica il primo principio","Usa kelvin per Carnot","Verifica il secondo principio"]},
+ottica:{i:"Ottica e onde: lenti, rifrazione, interferenza.",p:["Lenti sottili: 1/f=1/d_o+1/d_i.","Diottrie = 1/f in metri.","Snell: n₁sinθ₁=n₂sinθ₂.","Interferenza costruttiva: Δ=mλ. In un mezzo di indice n: λν=c/n (ν frequenza); nel vuoto λν=c."],f:["1/f = 1/d_o + 1/d_i","n₁ sinθ₁ = n₂ sinθ₂","λν = c/n nel mezzo, λν = c nel vuoto (ν = frequenza)"],m:"traccia il raggio e applica Snell o le lenti",t:"dimenticare di convertire cm in metri per le diottrie",o:[["Passando a n maggiore, il raggio?","Si avvicina alla normale",["Si allontana","Non devia","Si ferma"]],["Interferenza costruttiva se?","Differenza di cammino multiplo intero di λ",["Multiplo dispari di λ/2","Sempre","Mai"]]],pr:["Disegna raggi e normale","Applica Snell o equazione lenti","Converti le unità","Interpreta immagine o frange"]},
+galois:{i:"Teoria di Galois: simmetrie delle radici e risolubilità per radicali.",p:["Estensione finita di Galois = normale + separabile; allora |Gal(K/F)|=[K:F].","Corrispondenza: sottocampi ↔ sottogruppi.","Abel–Ruffini: niente formula generale dal grado 5.","Campo di spezzamento: dove il polinomio si spezza."],f:["|Gal(K/F)| = [K:F] (estensione finita di Galois)","Sottocampi ↔ sottogruppi","S₅ non risolubile ⇒ grado 5 non generale"],m:"studia estensione, grado e gruppo insieme",t:"credere che ogni equazione di grado 5 sia irrisolubile in assoluto",o:[["Estensione di Galois è?","Normale e separabile",["Solo finita","Di grado primo","Trascendente"]],["Abel–Ruffini dice?","Niente formula per radicali generale dal grado 5",["Il grado 5 non ha radici","Tutto è risolubile","Galois trovò la formula"]]],pr:["Determina il campo di spezzamento","Calcola il grado","Individua il gruppo di Galois","Usa la corrispondenza"]},
+numerica:{i:"Analisi numerica: approssimare bene, con errori sotto controllo.",p:["Bisezione: intervallo dimezzato a ogni passo.","Newton: x−f(x)/f′(x) con f′(x)≠0; convergenza locale quadratica vicino a una radice semplice se f è C².","Trapezi: h(f(a)+f(b))/2.","Condizionamento ≠ stabilità dell’algoritmo."],f:["Errore bisezione ≤ (b−a)/2ⁿ","xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ)","Trapezi: h(f(a)+f(b))/2"],m:"stima l’errore prima di fidarti del numero",t:"confondere errore di troncamento e arrotondamento",o:[["Iterazione di Newton?","x−f(x)/f′(x)",["x+f(x)","(x+f(x))/2","f′(x)"]],["Problema mal condizionato?","Piccoli errori dati, grandi errori soluzione",["Algoritmo lento","Soluzione intera","Computer vecchio"]]],pr:["Scegli il metodo","Stima errore e convergenza","Itera con criterio di arresto","Valida il risultato"]},
+dinamici:{i:"Sistemi dinamici: stabilità, biforcazioni e caos deterministico.",p:["Discreto xₙ₊₁=f(xₙ): |f′(x*)|<1 è sufficiente per l’attrattività. Continuo ẋ=Ax: asintoticamente stabile ⟺ Re λ<0 per ogni autovalore.","Sella: autovalori reali opposti.","Logistica: raddoppi di periodo verso il caos."],f:["Discreto: |f′(x*)|<1 ⇒ attrattivo (sufficiente)","Continuo: Re λ<0 ∀λ ⇒ asintoticamente stabile","xₙ₊₁=rxₙ(1−xₙ)"],m:"linearizza intorno agli equilibri",t:"confondere stabilità locale e globale",o:[["Condizione sufficiente perché un punto fisso discreto sia attrattivo?","|f′(x*)|<1",["|f′(x*)|>1","f(x*)=0","Sempre"]],["Sella ha autovalori?","Reali di segno opposto",["Entrambi negativi","Complessi","Nulli"]]],pr:["Trova gli equilibri","Linearizza","Classifica stabilità","Disegna il ritratto di fase"]},
+quantistica:{i:"Meccanica quantistica introduttiva: quanti, onde di materia, probabilità.",p:["Planck: E=hf.","De Broglie: λ=h/p.","Heisenberg: ΔxΔp≥ħ/2.","Born: |ψ|² densità di probabilità (ψ normalizzata: ∫|ψ|²=1); buca infinita: E_n∝n²."],f:["E = hf","λ = h/p","Δx·Δp ≥ ħ/2","E_n ∝ n²"],m:"pensa in termini di probabilità e quantizzazione",t:"trattare ψ come un’onda classica materiale",o:[["Regola di Born?","|ψ|² è densità di probabilità",["ψ è la velocità","|ψ| è energia","ψ è carica"]],["Lunghezza d’onda di de Broglie?","λ=h/p",["λ=p/h","λ=mc²","λ=hf"]]],pr:["Identifica grandezze quantizzate","Applica E=hf o λ=h/p","Usa |ψ|² per le probabilità","Controlla normalizzazione"]},
+relativita:{i:"Relatività ristretta introduttiva: c invariante e geometria dello spaziotempo.",p:["γ=1/√(1−v²/c²) ≥ 1.","Dilatazione: Δt=γΔτ.","Contrazione solo lungo il moto: L=L₀/γ.","E=mc² è l’energia di riposo; in generale E²=(pc)²+(mc²)²."],f:["γ = 1/√(1−v²/c²)","Δt = γΔτ","L = L₀/γ","E = mc²"],m:"distingui tempo proprio e coordinate del laboratorio",t:"applicare γ alle lunghezze trasverse",o:[["Secondo postulato?","c uguale in ogni sistema inerziale",["Tempo assoluto","Lunghezze assolute","Luce con massa"]],["Orologio in moto visto dal laboratorio?","Batte più lentamente",["Più in fretta","Si ferma","Uguale sempre"]]],pr:["Definisci i sistemi inerziali","Calcola γ","Applica dilatazione/contrazione","Verifica il limite v≪c"]},
+finaleAssoluta:{i:'Arena Finale Assoluta: tutta tutta la matematica, da laurea magistrale. Marilù è quasi alla laurea: dalle il meglio.',p:['Strategia: riconosci argomento, teorema, ipotesi da verificare.','Scrivi metodo e passaggi: all’orale e allo scritto contano.','Controlla casi limite, segni, unità, invarianti.'],f:['γ = 1/√(1−v²/c²); E = hf; λ = h/p','∮ f(z)dz = 2πi ∑ Res (antiorario); π₁(S¹) ≅ ℤ','χ = 2−2g (chiusa orientabile connessa); ∫∫K dA = 2πχ','|Gal(K/F)| = [K:F] (finita di Galois); φ(n)=n∏(1−1/p)'],m:'classifica il problema e richiama il teorema esatto',t:'usare un teorema senza verificarne le ipotesi',o:[['Prima cosa da fare davanti a un problema difficile?','Capire argomento, dati e teorema applicabile con le sue ipotesi',['Calcolare a caso','Saltarlo sempre','Memorizzare la risposta']],['Perché verificare le ipotesi?','Un teorema fuori dalle ipotesi può dare conclusioni false',['È solo formalità','Non serve mai','Rallenta e basta']]],pr:['Classifica il problema','Richiamo il teorema e le ipotesi','Applica con passaggi scritti','Controlla il risultato']}
 };
 
 /* ---------- storia laurea, studio, orale, piano, strumenti ---------- */
@@ -2311,9 +2524,9 @@ function renderFormulario(){
     html+='<div class="theoryCard"><h3>'+(i+1)+'. '+l.name+'</h3><div class="formulaBox">'+rows.join('<br>')+'</div></div>';});
   $('formulaResults').innerHTML=html||'<p>Nessuna formula trovata: prova con “Bayes”, “residuo”, “autovalori”, “Pitagora”…</p>';
 }
-let theoryNext=null,theoryFrom='study';
+let theoryNext=null,theoryFrom='study',theoryExamN=null;
 function showTheory(n,next,from){
-  const L=LEVELS[n-1],th=THEORY[L.gen];theoryNext=next;theoryFrom=from||'study';
+  const L=LEVELS[n-1],th=THEORY[L.gen];theoryNext=next;theoryFrom=from||'study';theoryExamN=n;
   $('theoryTitle').textContent='📚 Ripasso con Marilù · '+L.name;
   $('theoryIntro').textContent=th.i+' Prima dell’esame ripassiamo insieme: definizioni, teoremi e trappole da evitare.';
   $('theoryBody').className='theoryCard chalkTheory';$('theoryBody').innerHTML=diagramHTML(L.gen)+'<h3>Definizioni e teoremi chiave</h3><ul>'+th.p.map(x=>'<li>'+x+'</li>').join('')+'</ul>'+
@@ -2334,26 +2547,37 @@ function renderStats(){
   $('statsAdvice').textContent=weak.length?
     'Concentriamoci su '+weak.slice(0,3).map(x=>x.l.name).join(', ')+': sono gli argomenti dove sbagliamo più spesso. Ripassiamo la teoria e poi gli errori, senza fretta e senza punizioni.':
     'Stai andando bene! Continua con il percorso e usa l’allenamento sugli argomenti nuovi: io tengo d’occhio dove serve più ripasso.';
+  $('statsAdvice').textContent+=' (Il test iniziale non è conteggiato in queste statistiche.)';
   $('statsRows').innerHTML=LEVELS.map((l,i)=>{const s=save.stats[l.gen]||{a:0,c:0};
     const pct=s.a?Math.round(s.c/s.a*100):0;const isWeak=weak.some(w=>w.n===i+1);
     return '<div class="statRow'+(isWeak?' weak':'')+'"><div class="lab"><span><b>'+(i+1)+'. '+l.name+'</b>'+(isWeak?' · da rinforzare':'')+'</span><span>'+(s.a?pct+'% · '+s.c+'/'+s.a:'mai provato')+'</span></div>'+
     '<div class="masteryBar"><i style="width:'+pct+'%"></i></div></div>';}).join('');
 }
 function recordStats(q,ok){
+  if(G&&G.mode==='test')return; /* il test iniziale non conta nelle statistiche */
   if(!q||!q.gen)return;const s=save.stats[q.gen]=save.stats[q.gen]||{a:0,c:0};s.a++;if(ok)s.c++;
 }
 function bankMistake(q){
   if(!q||!q.gen)return;
-  if(save.bank.some(b=>b.q===q.q))return;
+  const existing=save.bank.find(b=>b.q===q.q);
+  if(existing){existing.rep=0;existing.due=Date.now()+86400000;return;} /* ri-sbagliato: intervallo azzerato */
   save.bank.push({gen:q.gen,level:q.level||0,q:q.q,type:q.type,options:q.options||null,answer:q.answer,expl:q.expl,hint:q.hint,tol:q.tol,rep:0,due:Date.now()+86400000});
   if(save.bank.length>200)save.bank.splice(0,save.bank.length-200);
 }
 function startReview(){
   if(!save.bank.length){alert('Nessun errore da ripassare per ora. Marilù dice: continua così, e se sbagli qualcosa lo trasformiamo in una lezione!');return;}
   const now=Date.now();
-  const items=save.bank.slice().sort((a,b)=>((a.due<=now?0:1)-(b.due<=now?0:1))||a.due-b.due).slice(0,10);
+  const dueItems=save.bank.filter(b=>(b.due||0)<=now).sort((a,b)=>a.due-b.due);
+  let early=false;
+  if(!dueItems.length){
+    const nextDue=Math.min.apply(null,save.bank.map(b=>b.due||now));
+    const when=new Date(nextDue).toLocaleDateString('it-IT',{day:'numeric',month:'long'});
+    if(!confirm('Nessun errore è ancora in scadenza: il prossimo ripasso è previsto per il '+when+'. Vuoi allenarti comunque in anticipo? (In anticipo non fa avanzare gli intervalli di ripetizione.)'))return;
+    early=true;
+  }
+  const items=(early?save.bank.slice().sort((a,b)=>a.due-b.due):dueItems).slice(0,10);
   const qs=items.map(b=>({type:b.type,q:b.q,options:b.options?shuffle(b.options):null,answer:b.answer,expl:b.expl,hint:b.hint,tol:b.tol,gen:b.gen,level:b.level,bankQ:b.q}));
-  G={mode:'ripasso',level:0,L:{name:'Ripassa gli errori',tier:'Ripetizione spaziata',time:0},qs:qs,i:0,lives:Infinity,score:0,streak:0,correct:0,answeredCount:0,mistakes:[],answered:false,hintUsed:false,timeLeft:0,mult:1};
+  G={mode:'ripasso',level:0,L:{name:'Ripassa gli errori',tier:'Ripetizione spaziata',time:0},qs:qs,i:0,total:qs.length,lives:Infinity,score:0,streak:0,correct:0,answeredCount:0,mistakes:[],answered:false,hintUsed:false,timeLeft:0,mult:1,earlyReview:early};
   show('game');renderQ();
 }
 function startSim(){
@@ -2365,7 +2589,14 @@ function startSim(){
   show('game');renderQ();
 }
 function finishExam(){
-  clearInterval(timerInt);persist();
+  clearInterval(timerInt);
+  /* correzione completa: anche i problemi non raggiunti/non risposti */
+  while(G.examLog.length<G.qs.length){
+    const q=G.qs[G.examLog.length];
+    G.examLog.push({q:q.q,ok:false,unanswered:true,answer:q.type==='mc'?q.answer:fmt(q.answer),expl:q.expl,gen:q.gen,level:q.level});
+    bankMistake(q);
+  }
+  persist();
   const gr=gradeFor(G.correct,G.total);
   $('resTitle').textContent='📝 Simulazione d’esame · '+G.L.name;
   showGradeStamp(gr);
@@ -2375,7 +2606,7 @@ function finishExam(){
   $('resText').innerHTML='Correzione completa qui sotto, problema per problema.<br>💬 Marilù: «'+(gr.passed?'Questa simulazione promette bene per lo scritto vero. Rivedi comunque ogni passaggio.':'Niente punizioni: una simulazione serve a scoprire dove lavorare. Ripassiamo teoria ed errori insieme.')+'»<br><small>La simulazione non registra il voto sul libretto: quello si guadagna nel percorso.</small>';
   $('resMap').textContent='Scegli la modalità';$('resRetry').textContent='Nuova simulazione';
   $('resNext').classList.add('hidden');$('resGrad').classList.add('hidden');$('resLibretto').classList.remove('hidden');
-  $('resReview').innerHTML='<h3>🖊️ Correzione completa</h3>'+G.examLog.map((m,i)=>'<div class="item"><b>'+(i+1)+'. '+m.q+'</b><br>'+(m.ok?'✅ Corretta':'❌ Da rivedere · Risposta corretta: <b>'+m.answer+'</b>')+'<br>'+professorExpl(m)+'</div>').join('');
+  $('resReview').innerHTML='<h3>🖊️ Correzione completa</h3>'+G.examLog.map((m,i)=>'<div class="item"><b>'+(i+1)+'. '+m.q+'</b><br>'+(m.ok?'✅ Corretta':m.unanswered?'⏱ Non risposto (tempo scaduto o simulazione interrotta) · Risposta corretta: <b>'+m.answer+'</b>':'❌ Da rivedere · Risposta corretta: <b>'+m.answer+'</b>')+'<br>'+professorExpl(m)+'</div>').join('');
   if(gr.passed){beep(1046,.35);setTimeout(()=>confettiBurst(0,0,110,true),300);}
   show('result');
 }
@@ -2399,7 +2630,7 @@ function diagramHTML(gen){
   funzioni:'<svg viewBox="0 0 340 180" role="img" aria-label="Grafico di funzione">'+ax+'<path class="dg-curve" d="M40 140 C110 140 130 40 175 42 C220 44 235 120 305 55"/><circle class="dg-dot" cx="175" cy="42" r="5"/><text class="dg-label" x="182" y="38">f(x)</text><text class="dg-label" x="292" y="168">x</text></svg>',
   limiti:'<svg viewBox="0 0 340 180" role="img" aria-label="Limite di funzione">'+ax+'<path class="dg-curve" d="M40 130 C120 128 150 95 168 78"/><path class="dg-curve2" d="M196 62 C240 48 280 44 308 43"/><line class="dg-grid" x1="182" y1="165" x2="182" y2="15" stroke-dasharray="5 5"/><circle cx="182" cy="70" r="6" fill="none" stroke="#ff9eb0" stroke-width="2.6"/><text class="dg-label" x="196" y="92">x → x₀, f(x) → L</text></svg>',
   derivate:'<svg viewBox="0 0 340 180" role="img" aria-label="Derivata e tangente">'+ax+'<path class="dg-curve" d="M45 145 Q170 10 300 140"/><g><line class="dg-tangent" x1="105" y1="118" x2="235" y2="58"><animate attributeName="x1" values="80;150;80" dur="5s" repeatCount="indefinite"/><animate attributeName="y1" values="132;92;132" dur="5s" repeatCount="indefinite"/><animate attributeName="x2" values="210;275;210" dur="5s" repeatCount="indefinite"/><animate attributeName="y2" values="72;98;72" dur="5s" repeatCount="indefinite"/></line><circle class="dg-dot" r="5"><animate attributeName="cx" values="145;212;145" dur="5s" repeatCount="indefinite"/><animate attributeName="cy" values="102;78;102" dur="5s" repeatCount="indefinite"/></circle></g><text class="dg-label" x="238" y="48">tangente: pendenza f′(x)</text></svg>',
-  integrali:'<svg viewBox="0 0 340 180" role="img" aria-label="Integrale come area">'+ax+'<path class="dg-area" d="M110 150 L110 96 Q170 28 235 82 L235 150 Z"/><path class="dg-curve" d="M45 138 Q110 92 170 52 Q235 78 305 48"/><text class="dg-label" x="128" y="132">∫ₐᵇ f(x) dx = area</text><text class="dg-label" x="104" y="168">a</text><text class="dg-label" x="232" y="168">b</text></svg>',
+  integrali:'<svg viewBox="0 0 340 180" role="img" aria-label="Integrale come area">'+ax+'<path class="dg-area" d="M110 150 L110 96 Q170 28 235 82 L235 150 Z"/><path class="dg-curve" d="M45 138 Q110 92 170 52 Q235 78 305 48"/><text class="dg-label" x="128" y="132">∫ₐᵇ f(x) dx = area con segno</text><text class="dg-label" x="104" y="168">a</text><text class="dg-label" x="232" y="168">b</text></svg>',
   trigonometria:'<svg viewBox="0 0 340 180" role="img" aria-label="Cerchio unitario"><line class="dg-axis" x1="60" y1="90" x2="290" y2="90"/><line class="dg-axis" x1="175" y1="170" x2="175" y2="10"/><circle class="dg-shape" cx="175" cy="90" r="68"/><g class="dg-spin"><line class="dg-tangent" x1="175" y1="90" x2="243" y2="90"/><circle class="dg-dot" cx="243" cy="90" r="5"/></g><text class="dg-label" x="248" y="42">cos θ, sin θ</text><text class="dg-label" x="150" y="176">cerchio unitario r = 1</text></svg>',
   geometria:'<svg viewBox="0 0 340 180" role="img" aria-label="Triangolo rettangolo"><path class="dg-shape" d="M70 150 L250 150 L250 45 Z"/><path class="dg-grid" d="M228 150v-22h22" fill="none" stroke="#ffd166" stroke-width="2"/><text class="dg-label" x="145" y="170">a</text><text class="dg-label" x="260" y="102">b</text><text class="dg-label" x="138" y="88">c: a² + b² = c²</text></svg>',
   analitica:'<svg viewBox="0 0 340 180" role="img" aria-label="Parabola">'+ax+'<path class="dg-curve" d="M80 25 Q170 185 262 25"/><circle class="dg-dot" cx="171" cy="105" r="5"/><text class="dg-label" x="182" y="102">vertice</text><text class="dg-label" x="238" y="40">y = ax²+bx+c</text></svg>',
@@ -2410,7 +2641,7 @@ function diagramHTML(gen){
   complessi:'<svg viewBox="0 0 340 180" role="img" aria-label="Piano di Gauss"><line class="dg-axis" x1="40" y1="130" x2="315" y2="130"/><line class="dg-axis" x1="110" y1="165" x2="110" y2="15"/><path class="dg-curve" d="M110 130 L238 52"/><circle class="dg-dot" cx="238" cy="52" r="5"/><path class="dg-grid" d="M238 52 V130" stroke-dasharray="5 5" fill="none"/><text class="dg-label" x="246" y="48">z = a + ib</text><text class="dg-label" x="150" y="122">θ</text><text class="dg-label" x="292" y="148">Re</text><text class="dg-label" x="118" y="28">Im</text></svg>'
   };
   const svg=D[gen];if(!svg)return '';
-  const cap={funzioni:'Il grafico di una funzione: a ogni x corrisponde un solo f(x).',limiti:'Avvicinandosi a x₀, f(x) si avvicina a L: il buco nel punto non conta.',derivate:'La derivata è la pendenza della tangente che scorre sulla curva.',integrali:'L’integrale definito è l’area sotto la curva tra a e b.',trigonometria:'Sul cerchio unitario il punto ha coordinate (cos θ, sin θ).',geometria:'Pitagora: il quadrato dell’ipotenusa è la somma dei quadrati dei cateti.',analitica:'La parabola e il suo vertice in coordinate.',lineare:'Somma di vettori con la regola del parallelogramma.',probabilita:'La curva normale: l’area totale sotto la curva vale 1.',omeomorfismi:'Ciambella e tazza: stesso genere, omeomorfe!',omotopie:'Un cappio sul cerchio: conta quante volte gira.',complessi:'Il piano di Gauss: modulo e argomento di z.'}[gen]||'';
+  const cap={funzioni:'Il grafico di una funzione: a ogni x corrisponde un solo f(x).',limiti:'Avvicinandosi a x₀, f(x) si avvicina a L: il buco nel punto non conta.',derivate:'La derivata è la pendenza della tangente che scorre sulla curva.',integrali:'L’integrale definito è l’area con segno tra curva e asse x: positiva sopra l’asse, negativa sotto.',trigonometria:'Sul cerchio unitario il punto ha coordinate (cos θ, sin θ).',geometria:'Pitagora: il quadrato dell’ipotenusa è la somma dei quadrati dei cateti.',analitica:'La parabola e il suo vertice in coordinate.',lineare:'Somma di vettori con la regola del parallelogramma.',probabilita:'La curva normale: l’area totale sotto la curva vale 1.',omeomorfismi:'Ciambella e tazza: stesso genere, omeomorfe!',omotopie:'Un cappio sul cerchio: conta quante volte gira.',complessi:'Il piano di Gauss: modulo e argomento di z.'}[gen]||'';
   return '<figure class="diagramBox">'+svg+'<figcaption>'+cap+'</figcaption></figure>';
 }
 function professorExpl(m){
@@ -2419,30 +2650,53 @@ function professorExpl(m){
   return '<b>Idea:</b> '+th.m+'.<br><b>Passaggi:</b> '+m.expl+'<br><b>Perché funziona:</b> è l’applicazione diretta di definizioni e teoremi di '+LEVELS[(m.level||1)-1].name+'.<br>⚠️ <b>Trappola da evitare:</b> '+th.t+'.';
 }
 function oralQuestions(idx){
+  /* Orale a riconoscimento: ogni domanda chiede che cosa c'è nella scheda/formulario
+     di QUESTO esame, così la risposta è unica anche se un'affermazione è vera altrove.
+     I distrattori non compaiono mai nella scheda dell'esame interrogato. */
   const L=LEVELS[idx],th=THEORY[L.gen],pool=[];
+  const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+  const others=LEVELS.filter(x=>x.gen!==L.gen&&x.gen!=='finale'&&x.gen!=='finaleAssoluta');
+  function recognition(stem,correct,candidates,expl){
+    const seen=new Set([correct]);const opts=[correct];
+    for(const c of shuffle(candidates.slice())){
+      if(opts.length>=4)break;
+      if(c&&!seen.has(c)){seen.add(c);opts.push(c);}}
+    if(opts.length<4)return;
+    pool.push({type:'mc',q:stem,options:shuffle(opts),answer:correct,expl:expl,hint:'',gen:L.gen,level:idx+1});
+  }
   th.o.forEach(o=>pool.push({type:'mc',q:'🎤 '+o[0],options:shuffle([o[1]].concat(o[2])),answer:o[1],
     expl:'Risposta da orale: <b>'+o[1]+'</b>. '+th.p.join(' '),hint:'',gen:L.gen,level:idx+1}));
   const steps=th.pr,correctSeq=steps.join(' → ');
+  /* varianti certamente sbagliate: inverso e rotazioni (mai scambi di passi indipendenti) */
   const variants=[steps.slice().reverse().join(' → '),
-    [steps[1],steps[0],steps[3],steps[2]].join(' → '),
-    [steps[0],steps[2],steps[1],steps[3]].join(' → ')];
-  pool.push({type:'mc',q:'🎤 Metti in ordine i passaggi della dimostrazione/procedura:',options:shuffle([correctSeq].concat(variants)),answer:correctSeq,
-    expl:'Ordine corretto: <b>'+correctSeq+'</b>. All’orale conta raccontare il filo logico, non solo il risultato.',hint:'',gen:L.gen,level:idx+1});
-  const otherFormulas=LEVELS.filter(x=>x.gen!==L.gen).map(x=>pick(THEORY[x.gen].f));
+    [steps[3],steps[0],steps[1],steps[2]].join(' → '),
+    [steps[1],steps[2],steps[3],steps[0]].join(' → ')];
+  pool.push({type:'mc',q:'🎤 Secondo il metodo di Marilù per '+L.name+', in che ordine vanno i passaggi?',
+    options:shuffle([correctSeq].concat(variants)),answer:correctSeq,
+    expl:'Ordine del metodo di Marilù: <b>'+correctSeq+'</b>. All’orale conta raccontare il filo logico, non solo il risultato.',hint:'',gen:L.gen,level:idx+1});
+  const ownFormulas=new Set(th.f);
+  const otherFormulas=[];
+  others.forEach(x=>THEORY[x.gen].f.forEach(f=>{if(!ownFormulas.has(f))otherFormulas.push(f);}));
   const f=pick(th.f);
-  pool.push({type:'mc',q:'🎤 Quale formula è corretta per '+L.name+'?',options:shuffle([f].concat(shuffle(otherFormulas).slice(0,3))),answer:f,
-    expl:'La formula giusta è <b>'+f+'</b>. Le altre appartengono ad altri argomenti: all’orale Marilù vuole sentirti dire anche quando si usa.',hint:'',gen:L.gen,level:idx+1});
-  const point=pick(th.p),otherPoints=LEVELS.filter(x=>x.gen!==L.gen).map(x=>pick(THEORY[x.gen].p));
-  pool.push({type:'mc',q:'🎤 Quale affermazione è vera?',options:shuffle([point].concat(shuffle(otherPoints).slice(0,3))),answer:point,
-    expl:'È vera: <b>'+point+'</b>',hint:'',gen:L.gen,level:idx+1});
-  const f2=pick(th.f.filter(x=>x!==f))||f;
-  pool.push({type:'mc',q:'🎤 Quale altra formula devi sapere per '+L.name+'?',options:shuffle([f2].concat(shuffle(otherFormulas).slice(0,3))),answer:f2,
-    expl:'Anche questa: <b>'+f2+'</b>.',hint:'',gen:L.gen,level:idx+1});
-  pool.push({type:'mc',q:'🎤 Qual è il metodo giusto per affrontare questi problemi?',options:shuffle([th.m.charAt(0).toUpperCase()+th.m.slice(1)].concat(shuffle(LEVELS.filter(x=>x.gen!==L.gen).map(x=>THEORY[x.gen].m)).slice(0,3).map(s=>s.charAt(0).toUpperCase()+s.slice(1)))),answer:th.m.charAt(0).toUpperCase()+th.m.slice(1),
-    expl:'Metodo: <b>'+th.m+'</b>. All’orale racconta prima la strategia, poi i calcoli.',hint:'',gen:L.gen,level:idx+1});
-  pool.push({type:'mc',q:'🎤 Quale trappola devi assolutamente evitare?',options:shuffle([th.t.charAt(0).toUpperCase()+th.t.slice(1)].concat(shuffle(LEVELS.filter(x=>x.gen!==L.gen).map(x=>THEORY[x.gen].t)).slice(0,3).map(s=>s.charAt(0).toUpperCase()+s.slice(1)))),answer:th.t.charAt(0).toUpperCase()+th.t.slice(1),
-    expl:'Trappola classica: <b>'+th.t+'</b>. Dirla all’orale mostra maturità.',hint:'',gen:L.gen,level:idx+1});
-  return shuffle(pool).slice(0,8);
+  recognition('🎤 Quale formula è nel formulario di '+L.name+'?',f,otherFormulas,
+    'Nel formulario di '+L.name+' c’è: <b>'+f+'</b>. Le altre sono di altri esami: all’orale Marilù vuole sentirti dire anche quando si usa.');
+  const ownPoints=new Set(th.p);
+  const otherPoints=[];
+  others.forEach(x=>THEORY[x.gen].p.forEach(p=>{if(!ownPoints.has(p))otherPoints.push(p);}));
+  const point=pick(th.p);
+  recognition('🎤 Quale affermazione è nella scheda di '+L.name+'?',point,otherPoints,
+    'Nella scheda di '+L.name+' c’è: <b>'+point+'</b>');
+  const f2=pick(th.f.filter(x=>x!==f));
+  if(f2)recognition('🎤 Quale altra formula è nel formulario di '+L.name+'?',f2,otherFormulas,
+    'Anche questa è nel formulario di '+L.name+': <b>'+f2+'</b>.');
+  recognition('🎤 Secondo la scheda di '+L.name+', qual è il metodo giusto per affrontare questi problemi?',
+    cap(th.m),others.map(x=>cap(THEORY[x.gen].m)).filter(m=>m!==cap(th.m)),
+    'Metodo della scheda di '+L.name+': <b>'+th.m+'</b>. All’orale racconta prima la strategia, poi i calcoli.');
+  recognition('🎤 Secondo la scheda di '+L.name+', quale trappola devi assolutamente evitare?',
+    cap(th.t),others.map(x=>cap(THEORY[x.gen].t)).filter(x=>x!==cap(th.t)),
+    'Trappola segnalata nella scheda di '+L.name+': <b>'+th.t+'</b>. Dirla all’orale mostra maturità.');
+  const seenQ=new Set();
+  return shuffle(pool.filter(q=>!seenQ.has(q.q)&&seenQ.add(q.q))).slice(0,8);
 }
 function startOral(){
   const idx=parseInt($('oralTopic').value,10)||0;const L=LEVELS[idx];
@@ -2475,7 +2729,7 @@ function placementEstimate(){
   const weights=[1,1,2,2,3,3,4,4,5,5];let got=0,total=0,hardest=0;
   G.qs.forEach((q,i)=>{total+=weights[i];const ok=G.log&&G.log[i]?G.log[i].ok:!G.mistakes.some(m=>m.q===q.q);
     if(ok){got+=weights[i];hardest=q.level;}});
-  let start=1+Math.round(got/total*31);
+  let start=1+Math.round(got/total*(LEVELS.length-1));
   /* se mancano le basi, si parte dalle basi anche con qualche colpo di fortuna in alto */
   const baseOk=G.log&&G.log.length>=2?(G.log[0].ok&&G.log[1].ok):G.qs.slice(0,2).every(q=>!G.mistakes.some(m=>m.q===q.q));
   if(!baseOk)start=Math.min(start,3);
@@ -2499,7 +2753,7 @@ function finishPlacement(){
   $('resText').innerHTML='💬 Marilù: «Ho capito il tuo livello! '+(est.hardest?'Hai risposto bene fino a <b>'+LEVELS[est.hardest-1].name+'</b>. ':'')+
     'Ti consiglio di partire dall’<b>esame '+start+': '+L.name+'</b> ('+L.desc+').»'+
     '<br>📖 Tutti gli esami sono <b>aperti</b>: il mio consiglio è partire da qui, ma la scelta è tua.'+
-    ', ma sul libretto restano «da sostenere»: <b>nessun voto finto</b>, i voti 18–30 e lode si guadagnano sostenendo gli esami con me.'+
+    '<br>Sul libretto gli esami restano «da sostenere»: <b>nessun voto finto</b>, i voti 18–30 e lode si guadagnano sostenendo gli esami con me.'+
     '<br>Se preferisci, puoi sempre ripassare dagli esami precedenti o rifare il test quando vuoi.';
   $('resMap').textContent='Scegli la modalità';$('resRetry').textContent='Rifai il test iniziale';
   $('resNext').textContent='Inizia dall’esame consigliato →';$('resNext').classList.remove('hidden');
@@ -2660,38 +2914,59 @@ function calcAnnouncement(){
 let calcExpr='';
 function calcRender(){$('calcDisp').textContent=calcExpr||'0';}
 function calcEval(expr){
-  const s=expr.replace(/π/g,'pi').replace(/,/g,'.').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');
+  /* Calcolatrice coerente: angoli in GRADI (DEG), % = percentuale (50% = 0,5),
+     moltiplicazione implicita (2π, 2(3+1), 3sin(30)), −2² = −4,
+     parentesi sbilanciate = errore, virgola decimale italiana. */
+  const s=expr.replace(/π/g,'pi').replace(/,/g,'.').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/\s/g,'');
+  if(!s)throw new Error('espressione vuota');
   let i=0;
-  function peek(){return s[i];}
+  const peek=()=>s[i];
+  const DEG=Math.PI/180;
   function parseExpr(){let v=parseTerm();while(peek()==='+'||peek()==='-'){const op=s[i++];const r=parseTerm();v=op==='+'?v+r:v-r;}return v;}
-  function parseTerm(){let v=parsePow();while(peek()==='*'||peek()==='/'||peek()==='%'){const op=s[i++];const r=parsePow();v=op==='*'?v*r:op==='/'?v/r:v%r;}return v;}
-  function parsePow(){let v=parseUnary();if(peek()==='^'){i++;v=Math.pow(v,parsePow());}return v;}
-  function parseUnary(){if(peek()==='-'){i++;return -parseUnary();}if(peek()==='+'){i++;return parseUnary();}return parseAtom();}
+  function parseTerm(){let v=parseFactor();
+    while(true){
+      if(peek()==='*'||peek()==='/'){const op=s[i++];const r=parseFactor();v=op==='*'?v*r:v/r;}
+      else if(peek()==='('||/[0-9a-z]/.test(peek()||'')){v=v*parseFactor();} /* implicita */
+      else break;}
+    return v;}
+  function parseFactor(){ /* meno unario fuori dalla potenza: −2² = −(2²) = −4 */
+    if(peek()==='-'){i++;return -parseFactor();}
+    if(peek()==='+'){i++;return parseFactor();}
+    return parsePow();}
+  function parsePow(){let v=parsePostfix();if(peek()==='^'){i++;v=Math.pow(v,parseFactor());}return v;}
+  function parsePostfix(){let v=parseAtom();while(peek()==='%'){i++;v=v/100;}return v;}
   function parseAtom(){
-    if(peek()==='('){i++;const v=parseExpr();if(peek()===')')i++;return v;}
+    if(peek()==='('){i++;const v=parseExpr();if(peek()!==')')throw new Error('parentesi non chiusa');i++;return v;}
     const fn=s.slice(i).match(/^(sin|cos|tan|asin|acos|atan|log|ln|sqrt|abs|exp)/);
-    if(fn){i+=fn[0].length;const v=parseAtom();const F={sin:Math.sin,cos:Math.cos,tan:Math.tan,asin:Math.asin,acos:Math.acos,atan:Math.atan,log:Math.log10,ln:Math.log,sqrt:Math.sqrt,abs:Math.abs,exp:Math.exp};return F[fn[0]](v);}
+    if(fn){i+=fn[0].length;const v=parseAtom();
+      const F={sin:x=>Math.sin(x*DEG),cos:x=>Math.cos(x*DEG),tan:x=>Math.tan(x*DEG),
+        asin:x=>Math.asin(x)/DEG,acos:x=>Math.acos(x)/DEG,atan:x=>Math.atan(x)/DEG,
+        log:Math.log10,ln:Math.log,sqrt:Math.sqrt,abs:Math.abs,exp:Math.exp};
+      return F[fn[0]](v);}
     if(s.startsWith('pi',i)){i+=2;return Math.PI;}
     if(peek()==='e'){i++;return Math.E;}
     const m=s.slice(i).match(/^\d*\.?\d+/);if(!m)throw new Error('espressione non valida');
     i+=m[0].length;return parseFloat(m[0]);
   }
-  const v=parseExpr();if(i<s.length)throw new Error('espressione non valida');return v;
+  const v=parseExpr();
+  if(i<s.length)throw new Error('espressione non valida');
+  if(!isFinite(v))throw new Error('risultato non finito');
+  return v;
 }
 function setupCalculator(){
-  const keys=['C','(',')','÷','⌫','7','8','9','×','√','4','5','6','−','^','1','2','3','+','π','0','.','e','%','=','sin','cos','tan','log','ln'];
+  const keys=['C','(',')','÷','⌫','7','8','9','×','√','4','5','6','−','^','1','2','3','+','π','0',',','e','%','=','sin','cos','tan','log','ln'];
   const grid=$('calcGrid');grid.innerHTML='';
   keys.forEach(k=>{const b=document.createElement('button');b.textContent=k;
     b.className=k==='='?'eq':(['C','÷','×','−','+','^','%','⌫'].includes(k)?'op':'');
     b.onclick=()=>{
       if(k==='C')calcExpr='';
       else if(k==='⌫')calcExpr=calcExpr.slice(0,-1);
-      else if(k==='='){try{const v=calcEval(calcExpr);calcExpr=String(Math.round(v*1e10)/1e10);}catch(e){calcExpr='';$('calcDisp').textContent='Errore: controlla l’espressione';return;}}
+      else if(k==='='){try{const v=calcEval(calcExpr);calcExpr=fmt(Math.round(v*1e10)/1e10).replace(/\./g,'');}catch(e){calcExpr='';$('calcDisp').textContent='Errore: controlla parentesi ed espressione';return;}}
       else if(['sin','cos','tan','log','ln','√'].includes(k))calcExpr+=(k==='√'?'sqrt':k)+'(';
       else calcExpr+=k;
       calcRender();beep(660,.06);};
     grid.appendChild(b);});
-  $('calcBtn').onclick=()=>{$('calcNote').textContent='Marilù: «'+calcAnnouncement()+'»';calcRender();$('calcOverlay').classList.remove('hidden');};
+  $('calcBtn').onclick=()=>{$('calcNote').textContent='Marilù: «'+calcAnnouncement()+'» · Angoli in gradi (DEG): sin(30)=0,5 · % è percentuale: 50%=0,5';calcRender();$('calcOverlay').classList.remove('hidden');};
   $('calcClose').onclick=()=>$('calcOverlay').classList.add('hidden');
 }
 /* lavagna per i calcoli col dito */
@@ -2736,6 +3011,7 @@ const THESIS_TOPICS=[
 function thesisUnlocked(){return passedExams()>=LEVELS.length;}
 function openThesis(){
   if(save.thesisGrade){showGraduation();return;}
+  if(!thesisUnlocked()){alert('La tesi si sblocca dopo aver superato tutti i 39 esami: mancano ancora '+(LEVELS.length-passedExams())+' esami. Un passo alla volta, ci arriviamo insieme!');return;}
   const box=$('thesisTopics');box.innerHTML='';
   THESIS_TOPICS.forEach(t=>{
     const b=document.createElement('button');b.className='modeCard';b.style.cssText='width:100%;text-align:left;margin:10px 0;cursor:pointer;font:inherit';
@@ -2755,6 +3031,7 @@ function thesisQuestions(t){
   return shuffle(qs);
 }
 function startThesis(id){
+  if(!thesisUnlocked()){openThesis();return;}
   const t=THESIS_TOPICS.find(x=>x.id===id)||THESIS_TOPICS[0];
   save.thesisTopic=t.id;save.thesisTitle=t.title;persist();
   G={mode:'tesi',thesisId:t.id,level:39,L:{name:t.name,tier:'Discussione della tesi di laurea',gen:t.gens[0],time:120},
@@ -2767,14 +3044,14 @@ function graduationGrade(correct,total){
   const media=mediaVoti(),base=media/30*110;
   const commission=Math.round((correct/total)*8)-4; /* da −4 a +4 */
   let grade=Math.max(66,Math.min(110,Math.round(base+commission)));
-  const lode=grade>=110&&correct>=7&&media>=28;
+  const lode=grade>=110&&correct>=8&&media>=28; /* lode solo con 110, media alta e discussione eccellente */
   return {media:media,base:Math.round(base*10)/10,commission:commission,grade:grade,lode:lode,
           label:lode?'110 e lode':grade+'/110'};
 }
 function finishThesis(){
   clearInterval(timerInt);
   const t=THESIS_TOPICS.find(x=>x.id===G.thesisId)||THESIS_TOPICS[0];
-  const passed=G.correct>=5;
+  const passed=G.correct>=6; /* 60%: 6/10, come per gli esami */
   $('resStars').innerHTML='';
   $('resScore').textContent=G.correct+'/'+G.total+' risposte alla commissione';
   $('resNext').classList.add('hidden');$('resLibretto').classList.remove('hidden');
@@ -2838,7 +3115,10 @@ function startResearch(){
 }
 
 function showGraduation(){
-  save.graduated=true;save.professor=true;save.accessory='grad';save.outfit=5;persist();applyWardrobe();updateClassroom();
+  if(!save.thesisGrade){openThesis();return;} /* niente laurea senza discussione della tesi */
+  save.graduated=true;save.professor=true;
+  if(!save.gradCelebrated){save.accessory='grad';save.outfit=5;save.gradCelebrated=true;} /* non sovrascrivere il guardaroba scelto */
+  persist();applyWardrobe();updateClassroom();
   const media=mediaVoti();
   $('diplomaGrade').innerHTML='Media degli esami: <b>'+(media?fmt(Math.round(media*100)/100):'—')+'</b> · '+totalCFU()+' CFU'+(save.thesisGrade?'<br>📜 Tesi: <b>'+escHtml(save.thesisTitle||'')+'</b><br>Voto di laurea: <b style="font-size:22px">'+save.thesisGrade+(save.thesisLode?' e lode':'')+'/110</b>':'<br>Voto di laurea simbolico: <b>'+(media>=29?'110 e lode':media>=27?'110':media>=24?'105':'100')+'</b>');
   $('gradText').textContent=(save.thesisGrade?'Tesi discussa e difesa davanti alla commissione: '+save.thesisGrade+(save.thesisLode?' e lode':'')+'! ':'')+'Ce l’abbiamo fatta! Dal primo esame di Fondamenta alla topologia, dalle omotopie all’Arena Finale: mi hai aiutata esame dopo esame e il sogno è diventato realtà. Ora torno in quest’aula da professoressa, e l’Arena resta aperta per allenarci ancora insieme. Grazie, davvero.';
@@ -2871,15 +3151,43 @@ function showGraduation(){
   $('modesErrors').onclick=startReview;$('modesStats').onclick=()=>openStats('modes');
   $('modesPlan').onclick=()=>openPlan('modes');
   $('libExport').onclick=downloadLibretto;$('libCopy').onclick=copyLibretto;
+  $('saveExport').onclick=()=>{
+    try{const blob=new Blob([JSON.stringify(save,null,2)],{type:'application/json'});
+      const url=URL.createObjectURL(blob),a=document.createElement('a');
+      a.href=url;a.download='mathlab-arena-progressi.json';document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),4000);
+      $('libExportMsg').textContent='💾 Progressi esportati: conserva il file, potrai reimportarlo qui.';
+    }catch(e){$('libExportMsg').textContent='Esportazione non riuscita su questo telefono.';}};
+  $('saveImport').onclick=()=>$('saveImportFile').click();
+  $('saveImportFile').onchange=e=>{
+    const file=e.target.files&&e.target.files[0];if(!file)return;
+    const reader=new FileReader();
+    reader.onload=()=>{try{
+        const imported=sanitizeSave(JSON.parse(String(reader.result)));
+        if(!confirm('Importare questi progressi? Sostituiranno quelli attuali su questo telefono.'))return;
+        save=imported;migrateExamSave();persist();refreshAllUI();renderLibretto();
+        $('libExportMsg').textContent='📂 Progressi importati: libretto e aula aggiornati. Bentornata/o!';
+        beep(880,.15);
+      }catch(err){$('libExportMsg').textContent='File non valido: importazione annullata, progressi attuali intatti.';}
+      e.target.value='';};
+    reader.readAsText(file);};
   $('librettoBack').onclick=()=>{renderMap();show(navFrom==='result'?'modes':navFrom);};
   $('studyBack').onclick=()=>{renderMap();show(navFrom);};
   $('statsBack').onclick=()=>show(navFrom);$('statsErrors').onclick=startReview;
   $('formulaSearch').addEventListener('input',renderFormulario);
   $('formulaTopic').addEventListener('change',renderFormulario);
-  $('theoryGo').onclick=()=>{const n=theoryNext;theoryNext=null;if(n)n();else show(theoryFrom);};
-  $('theoryBack').onclick=()=>{theoryNext=null;show(theoryFrom);};
+  $('theoryGo').onclick=()=>{const n=theoryNext;theoryNext=null;if(theoryExamN){save.theorySeen[theoryExamN]=1;theoryExamN=null;persist();}if(n)n();else show(theoryFrom);};
+  $('theoryBack').onclick=()=>{theoryNext=null;theoryExamN=null;show(theoryFrom);}; /* tornare indietro non segna la scheda come letta */
   $('planBack').onclick=()=>show(navFrom);
-  $('planSave').onclick=()=>{save.plan={date:$('planDate').value,subject:parseInt($('planSubject').value,10)||0,goal:Math.max(1,parseInt($('planGoal').value,10)||10)};persist();renderPlan();beep(880,.15);};
+  $('planSave').onclick=()=>{
+    const date=$('planDate').value;
+    const subject=Math.max(0,Math.min(LEVELS.length-1,parseInt($('planSubject').value,10)||0));
+    const goal=Math.max(1,Math.min(100,parseInt($('planGoal').value,10)||10));
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||isNaN(new Date(date+'T12:00:00').getTime())){
+      alert('Scegli una data valida per l’esame, così Marilù può distribuire lo studio giorno per giorno.');return;}
+    const exam=new Date(date+'T12:00:00'),today=new Date();today.setHours(12,0,0,0);
+    if(exam<today){alert('La data è nel passato: scegli la data del prossimo esame e ripartiamo insieme.');return;}
+    save.plan={date:date,subject:subject,goal:goal};persist();renderPlan();beep(880,.15);};
   $('planClear').onclick=()=>{save.plan=null;persist();renderPlan();};
   $('theoryMia').appendChild(mariluArtImg());
   $('gradMia').appendChild(mariluArtImg());

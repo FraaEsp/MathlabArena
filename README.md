@@ -34,8 +34,8 @@ Ogni livello è un vero esame universitario, da sostenere a scelta **breve (10 d
 - Fisica divisa come all'università: **meccanica, elettromagnetismo, termodinamica, ottica e onde**, fino a **meccanica quantistica e relatività** introduttive
 - E poi la matematica superiore: **algebra astratta, teoria di Galois, analisi complessa, topologia generale, omeomorfismi e invarianti, omotopie e cammini**, geometria differenziale, analisi funzionale e misura, EDP, teoria dei numeri e grafi, analisi numerica e sistemi dinamici
 - Ogni esame vale **4 CFU** (39 esami = 156 CFU) più **24 CFU di tesi**: totale **180 CFU** come una laurea vera; i vecchi salvataggi vengono migrati automaticamente per nome esame
-- Problemi **generati sempre nuovi** a ogni partita: le risposte si calcolano, non si imparano a memoria
-- Formato misto: **risposta multipla e risposta numerica**, con **tastiera matematica nel gioco** (meno, virgola, frazioni, √, π, potenze con ^, parentesi) e anteprima del valore: niente più limiti della tastiera del telefono
+- Problemi **generati sempre nuovi** a ogni partita (**255 modelli di generatori** su 37 argomenti, più le due Arene finali che li mescolano): le risposte si calcolano, non si imparano a memoria; le opzioni multiple non contengono mai duplicati né una seconda risposta corretta
+- Formato misto: **risposta multipla e risposta numerica**, con **tastiera matematica nel gioco** (meno, virgola decimale e punto delle migliaia in formato italiano — 1.234,56 — frazioni, √ con chiusura automatica, π, potenze con ^, parentesi, notazione scientifica 1e3, ± che nega tutta l’espressione) e anteprima del valore: niente più limiti della tastiera del telefono
 
 ### 🎯 Studio vero, non solo gioco
 - **Test iniziale**: Marilù capisce il tuo livello e ti fa partire dall'esame giusto, senza voti finti sul libretto
@@ -46,16 +46,16 @@ Ogni livello è un vero esame universitario, da sostenere a scelta **breve (10 d
 - **Spiegazioni da professore paziente**: idea, passaggi, perché funziona, trappola comune, nomi dei teoremi — scritte col gesso alla lavagna da Marilù
 - **Aiuti progressivi «Aiutami, Marilù»**: prima un piccolo suggerimento, poi il primo passo, poi la guida completa — sempre gratuiti, senza costi né punteggi, e senza mai rivelare la risposta
 - **Solo voto e libretto**: niente punti, niente stelle, niente serie a schermo; contano voto 18–30 e lode, media e crediti CFU
-- **Ripassa gli errori** con ripetizione spaziata (1, 3, 7, 21 giorni): gli sbagli riemergono finché non li padroneggi
+- **Ripassa gli errori** con ripetizione spaziata (1, 3, 7, 21 giorni): tornano solo gli errori **in scadenza** (in anticipo puoi allenarti, ma gli intervalli non avanzano) e un errore esce dalla lista solo dopo aver superato tutti gli intervalli
 - **Piano di studio fino all'esame**: imposti data e materia, e Marilù distribuisce gli argomenti giorno per giorno con conto alla rovescia e obiettivo quotidiano
-- **Statistiche** di accuratezza e padronanza per argomento, con i punti deboli evidenziati
+- **Statistiche** di accuratezza e padronanza per argomento, con i punti deboli evidenziati (il test iniziale non è conteggiato)
 
 ### 📝 Come all'università vera
-- **Simulazione di scritto identica all'esame**: 12 problemi, 20 minuti, niente aiuti, voto finale 18–30 e lode con correzione completa
-- **Interrogazione orale senza timer**: Marilù interroga su definizioni, enunciati, dimostrazioni e trappole, con voto finale
+- **Simulazione di scritto identica all'esame**: 12 problemi, 20 minuti (timer in minuti:secondi), niente aiuti, voto finale 18–30 e lode con correzione completa, **inclusi i problemi non risposti**
+- **Interrogazione orale senza timer**: Marilù interroga su definizioni, enunciati, dimostrazioni e trappole, con voto finale; le domande generate chiedono che cosa c’è **nella scheda/formulario di quell’esame**, così la risposta è sempre unica
 - **Timer solo dove serve davvero**: nella **simulazione scritto** (20 minuti, come l'esame vero) e nella **Sfida Rapida** (60 secondi); esami normali, allenamento, orale, tesi e post-laurea sono senza countdown
 - **Libretto universitario** elegante ed **esportabile**, con media, CFU e timbri dei voti
-- **Tesi di laurea** a scelta tra gli argomenti più difficili, discussa davanti alla commissione, con voto finale fino a **110 e lode**
+- **Tesi di laurea** a scelta tra gli argomenti più difficili (si sblocca dopo i 39 esami), discussa davanti alla commissione: si supera con almeno **6/10**, voto finale fino a **110 e lode**
 - **Post-laurea**: Marilù professoressa che interroga da vera docente e **esami impossibili da ricercatrice**
 
 ### 💚 Marilù e l'aula
@@ -66,12 +66,12 @@ Ogni livello è un vero esame universitario, da sostenere a scelta **breve (10 d
 - **Trofei, titoli e guardaroba**: outfit per ogni anno universitario e accessori da sbloccare per Marilù
 - **Diario di Marilù** e frase motivazionale del giorno
 - **Pause guidate e respirazione** contro l'ansia da esame
-- **Calcolatrice scientifica a discrezione di Marilù** (vietata dove serve la testa, permessa dove serve davvero) e **lavagna per fare i calcoli col dito**
+- **Calcolatrice scientifica a discrezione di Marilù** (vietata dove serve la testa, permessa dove serve davvero; angoli in **gradi**, % come percentuale, moltiplicazione implicita, virgola decimale) e **lavagna per fare i calcoli col dito**
 
 ### 📱 Pensato per il telefono
 - Layout verticale mobile-first, pulsanti grandi da toccare col dito, nessuna sovrapposizione; dopo ogni risposta la spiegazione alla lavagna viene portata in vista e il pulsante **Avanti** resta sempre raggiungibile in una barra fissa in basso (con spazio per la barra gesti del telefono); menu delle modalità come **lista elegante crema e verde** con Marilù e il consiglio del giorno in evidenza
 - **Completamente offline**: un singolo file, nessuna connessione, nessuno store, nessun account
-- Progressi salvati automaticamente sul dispositivo
+- Progressi salvati automaticamente sul dispositivo, con **esportazione/importazione** dal libretto per non perderli cambiando telefono; le foglioline di serenità sono solo decorative: gli errori non tolgono mai nulla
 - Icona con il viso di Marilù quando aggiungi il gioco alla schermata home
 
 ---
@@ -83,7 +83,7 @@ Ogni livello è un vero esame universitario, da sostenere a scelta **breve (10 d
 | 🎓 **Percorso** | I 39 esami del libretto di Marilù, tutti aperti e a scelta libera; ogni esame breve (10 domande) o lungo (20), senza timer, con voto 18–30 e lode in proporzione alle risposte giuste |
 | 🧭 **Test iniziale** | Marilù misura il tuo livello e ti fa partire dal punto giusto |
 | 📖 **Allenamento** | Argomento e ritmo a scelta, senza vite, senza timer e senza pressione, con spiegazioni complete |
-| ⚡ **Sfida Rapida** | 60 secondi di problemi misti da tutti gli argomenti del libretto |
+| ⚡ **Sfida Rapida** | 60 secondi di problemi misti da tutti gli argomenti del libretto (il timer si ferma mentre leggi le spiegazioni; il problema in corso allo scadere conta come non risposto) |
 | 📝 **Simulazione scritto** | Esame vero: tempo, niente aiuti, voto e correzione finale |
 | 🎤 **Interrogazione orale** | Definizioni, teoremi e dimostrazioni, senza timer, con Marilù che interroga |
 | 🔁 **Ripassa gli errori** | I tuoi sbagli tornano finché non li hai davvero capiti |
