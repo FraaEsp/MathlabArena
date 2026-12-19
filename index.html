@@ -1186,7 +1186,7 @@ input,select,textarea{font-size:16px!important}
 </div></section>
 <section id="studied" class="hidden"><div class="panel">
 <h2>🗺️ Cosa ho studiato / cosa no</h2>
-<div class="storyBubble" style="margin-bottom:14px"><b>Marilù</b><span>Qui ricordo i <b>tipi di domanda</b> che hai segnato con «Questo ancora non l’ho studiato», esame per esame. Possono ricomparire negli esami: se non li hai ancora studiati, li segni di nuovo. Nessuna fretta e nessuna proposta forzata: quando vuoi tu, tocca <b>Teoria</b> e li studiamo insieme.</span></div>
+<div class="storyBubble" style="margin-bottom:14px"><b>Marilù</b><span>Qui scegli tu cosa hai studiato: tocca <b>«Segna come studiato»</b> per ogni argomento e apri i <b>sottoargomenti</b> per selezionare i singoli tipi di domanda. Così so già su cosa basarmi per ripasso misto e consigli. Ricordo anche i tipi segnati con «Questo ancora non l’ho studiato». Gli esami restano <b>tutti aperti</b>: la selezione non blocca mai niente. Possono ricomparire negli esami: se non li hai ancora studiati, li segni di nuovo. Nessuna fretta e nessuna proposta forzata: quando vuoi tu, tocca <b>Teoria</b> e li studiamo insieme.</span></div>
 <div id="studyMapSummary"></div><div id="studyMapRows"></div>
 <div class="row"><button class="btn ghost" id="studiedBack">← Torna alle modalità</button></div>
 </div></section>
@@ -1762,7 +1762,7 @@ const TIERS=[
 const LEVELS=[];TIERS.forEach(t=>t.levels.forEach(l=>LEVELS.push(Object.assign({tier:t.tier},l))));
 /* ---------- salvataggio ---------- */
 const SAVE_KEY='mathlab-arena-v1';
-function defaultSave(){return {unlocked:1,stars:{},best:{},solved:0,outfit:0,accessory:'none',music:false,seenStory:{},grades:{},stats:{},bank:[],theorySeen:{},history:{},plan:null,session:null,graduated:false,professor:false,symbols:{},mood:null,moodDate:null,placementDone:false,placementSkipped:false,placementLevel:null,placementDate:null,thesisTopic:null,thesisTitle:null,thesisGrade:null,thesisLode:false,thesisDate:null,gradCelebrated:false,postgrad:{profBest:0,profRuns:0,researchBest:0,researchRuns:0},notStudied:{},studyDiary:{},dailyGoal:20,examVersion:0};}
+function defaultSave(){return {unlocked:1,stars:{},best:{},solved:0,outfit:0,accessory:'none',music:false,seenStory:{},grades:{},stats:{},bank:[],theorySeen:{},history:{},plan:null,session:null,graduated:false,professor:false,symbols:{},mood:null,moodDate:null,placementDone:false,placementSkipped:false,placementLevel:null,placementDate:null,thesisTopic:null,thesisTitle:null,thesisGrade:null,thesisLode:false,thesisDate:null,gradCelebrated:false,postgrad:{profBest:0,profRuns:0,researchBest:0,researchRuns:0},notStudied:{},studyDiary:{},dailyGoal:20,manualStudied:{},manualStudiedTypes:{},examVersion:0};}
 /* Salvataggio robusto: ogni campo è controllato per tipo; una parte corrotta
    non fa perdere il resto dei progressi. */
 function sanitizeSave(raw){
@@ -1816,6 +1816,9 @@ function sanitizeSave(raw){
       cleared:typeof e.cleared==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e.cleared)?e.cleared:null,
       sample:String(e.sample||'').slice(0,140)};});
   d.dailyGoal=[10,20,30].includes(raw.dailyGoal)?raw.dailyGoal:20;
+  const boolMap=(v,pat)=>{const o={};Object.keys(obj(v)).forEach(k=>{if(pat.test(k)&&typeof v[k]==='boolean')o[k]=v[k];});return o;};
+  d.manualStudied=boolMap(raw.manualStudied,/^[a-zA-Z0-9]+$/);
+  d.manualStudiedTypes=boolMap(raw.manualStudiedTypes,/^[a-zA-Z0-9]+#[a-zA-Z0-9-]+$/);
   d.studyDiary={};Object.keys(obj(raw.studyDiary)).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)).sort().slice(-400).forEach(k=>{
     const e=obj(raw.studyDiary[k]);
     const genMap=v=>{const o={};Object.keys(obj(v)).forEach(g=>{if(/^[a-zA-Z0-9]+$/.test(g)&&typeof v[g]==='number')o[g]=Math.max(0,Math.round(v[g]));});return o;};
@@ -2055,8 +2058,24 @@ function startLevel(n,len){
   if(!save.theorySeen[n]){showTheory(n,proceed,'home');return;}
   proceed();
 }
-function genQuestion(gen,level){
-  const gens=GEN[gen];const mi=Math.floor(Math.random()*gens.length);
+function allowedModels(gen){
+  /* Solo sottoargomenti selezionati come studiati, se l'utente ne ha scelti per questo esame.
+     Nessuna selezione per l'esame: tutti i tipi (fallback, mai esame vuoto).
+     Simulazione/Sfida/test/tesi passano allModels=true: prova completa come allo scritto vero. */
+  const gens=GEN[gen]||[];const manual=save.manualStudiedTypes||{};
+  const entries=Object.keys(manual).filter(k=>k.startsWith(gen+'#'));
+  if(!entries.length)return gens.map((_,i)=>i);
+  const selected=entries.filter(k=>manual[k]===true).map(k=>parseInt(k.split('#')[1],10))
+    .filter(i=>i>=0&&i<gens.length);
+  if(selected.length)return selected;
+  const excluded=new Set(entries.filter(k=>manual[k]===false).map(k=>parseInt(k.split('#')[1],10)));
+  const rest=gens.map((_,i)=>i).filter(i=>!excluded.has(i));
+  return rest.length?rest:gens.map((_,i)=>i); /* tutti esclusi: fallback completo, mai vuoto */
+}
+function genQuestion(gen,level,allModels){
+  const gens=GEN[gen];
+  const pool=allModels?gens.map((_,i)=>i):allowedModels(gen);
+  const mi=pool[Math.floor(Math.random()*pool.length)];
   const q=gens[mi]();q.gen=gen;q.level=level;q.model=mi;return q;
 }
 function beginLevel(n,len){
@@ -2068,6 +2087,10 @@ function beginLevel(n,len){
   moodAdjustQuestions(questions);
   G={mode:'percorso',level:n,L:L,qs:questions,i:0,total:total,examLength:total,lives:3,score:0,streak:0,correct:0,answeredCount:0,mistakes:[],answered:false,hintUsed:false,timeLeft:0};
   show('game');renderQ();
+  const manual=save.manualStudiedTypes||{};
+  const hasSelection=Object.keys(manual).some(k=>k.startsWith(L.gen+'#'));
+  if(hasSelection)$('coachText').textContent='Domande solo dai sottoargomenti che hai selezionato come studiati in «Cosa ho studiato» ('+allowedModels(L.gen).length+' tipi). Gli altri tipi non compaiono in questo esame. 📚';
+  else if(Object.keys(manual).length)$('coachText').textContent='Per questo esame non hai ancora selezionato sottoargomenti in «Cosa ho studiato»: uso tutti i tipi di domanda. Quando vuoi, seleziona quelli che hai studiato e l’esame si baserà solo su quelli. 🌿';
 }
 function renderQ(){
   if(G.i>=G.qs.length)G.qs.push(nextQuestion());
@@ -2407,9 +2430,35 @@ $('resLibretto').onclick=()=>openLibretto('result');
 $('resNext').onclick=()=>chooseExamLength(G.mode==='test'?(G.recommended||1):G.level+1);
 
 /* ---------- modalità: allenamento e sfida rapida ---------- */
+function isTopicStudied(l,i){
+  const manual=(save.manualStudied||{})[l.gen];
+  if(manual===true)return true;
+  if(manual===false)return false; /* scelta manuale: esclude anche se automatico */
+  return !!(save.theorySeen[i+1]||(save.stats[l.gen]&&save.stats[l.gen].a>0)||save.grades[i+1]);
+}
 function studiedGens(){
-  const gens=LEVELS.filter((l,i)=>save.theorySeen[i+1]||(save.stats[l.gen]&&save.stats[l.gen].a>0)||save.grades[i+1]).map(l=>l.gen);
+  const gens=LEVELS.filter((l,i)=>isTopicStudied(l,i)).map(l=>l.gen);
   return gens.length?gens:LEVELS.map(l=>l.gen); /* nessuno studiato: tutti, per iniziare */
+}
+let modelLabelCache={};
+function modelLabel(gen,mi){
+  const key=gen+'#'+mi;
+  if(modelLabelCache[key])return modelLabelCache[key];
+  let label='Tipo di domanda '+(mi+1);
+  try{
+    const q=GEN[gen][mi]();
+    label=String(q.q||'').replace(/<[^>]*>/g,'').replace(/\d+([.,]\d+)?/g,'…').replace(/\s+/g,' ').trim().slice(0,90);
+    if(label.length<8)label='Tipo di domanda '+(mi+1);
+  }catch(e){}
+  modelLabelCache[key]=label;return label;
+}
+function isTypeStudied(gen,mi){
+  const manual=(save.manualStudiedTypes||{})[gen+'#'+mi];
+  if(typeof manual==='boolean')return manual;
+  const e=(save.notStudied||{})[gen+'#'+mi];
+  if(e&&e.active)return false;
+  const idx=LEVELS.findIndex(l=>l.gen===gen);
+  return idx>=0&&isTopicStudied(LEVELS[idx],idx);
 }
 function startMixedReview(){
   const gens=studiedGens();
@@ -2422,8 +2471,8 @@ function nextQuestion(){
   if(G.mode==='allenamento')return genQuestion(G.L.gen,G.level);
   if(G.mode==='misto'){const gen=pick(G.mixedGens&&G.mixedGens.length?G.mixedGens:studiedGens());
     return genQuestion(gen,LEVELS.findIndex(l=>l.gen===gen)+1);}
-  const gens=LEVELS.map(l=>l.gen);
-  const gen=pick(gens);return genQuestion(gen,LEVELS.findIndex(l=>l.gen===gen)+1);
+  const gens=LEVELS.map(l=>l.gen); /* Sfida Rapida: completa, come la simulazione */
+  const gen=pick(gens);return genQuestion(gen,LEVELS.findIndex(l=>l.gen===gen)+1,true);
 }
 function startPractice(idxOpt){
   const idx=(typeof idxOpt==='number')?idxOpt:(parseInt($('practiceTopic').value,10)||0);const L=LEVELS[idx];
@@ -2684,7 +2733,8 @@ function showTheory(n,next,from){
 function openStats(from){navFrom=from||'modes';renderStats();show('stats');}
 function topicAccuracy(gen){const s=save.stats[gen];return s&&s.a?s.c/s.a:null;}
 function weakTopics(){
-  return LEVELS.map((l,i)=>({l:l,n:i+1,acc:topicAccuracy(l.gen),att:(save.stats[l.gen]||{}).a||0}))
+  return LEVELS.map((l,i)=>({l:l,n:i+1,acc:topicAccuracy(l.gen),att:(save.stats[l.gen]||{}).a||0,studied:isTopicStudied(l,i)}))
+    .filter(x=>x.studied)
     .filter(x=>x.att>=4&&x.acc<0.75).sort((a,b)=>a.acc-b.acc);
 }
 function renderStats(){
@@ -2776,7 +2826,7 @@ function topicStudyState(l,i){
   const marked=activeNotStudied(l.gen);
   if(marked.length)return{key:'todo',badge:'📚 Ancora da studiare ('+marked.length+(marked.length===1?' tipo di domanda)':' tipi di domanda)'),detail:'',marked:marked};
   if(s.a>=4&&acc<0.6)return{key:'fragile',badge:'🌿 Fragile, da rinforzare',detail:Math.round(acc*100)+'% di risposte giuste ('+s.c+'/'+s.a+')'};
-  if(save.theorySeen[n]||s.a>0||save.grades[n])return{key:'done',badge:'✅ Studiato',detail:(save.theorySeen[n]?'Teoria letta':'')+(s.a?((save.theorySeen[n]?' · ':'')+s.c+'/'+s.a+' risposte giuste'):'')};
+  if(isTopicStudied(l,i))return{key:'done',badge:'✅ Studiato'+((save.manualStudied||{})[l.gen]===true?' (scelto da te)':''),detail:(save.theorySeen[n]?'Teoria letta':'')+(s.a?((save.theorySeen[n]?' · ':'')+s.c+'/'+s.a+' risposte giuste'):'')};
   return{key:'none',badge:'○ Non ancora iniziato',detail:'Quando vuoi, parti dalla teoria'};
 }
 function renderStudyMap(){
@@ -2792,12 +2842,38 @@ function renderStudyMap(){
         '<li><small>«'+String(e.sample||'tipo di domanda').replace(/</g,'&lt;')+'» · segnato '+(e.count===1?'1 volta':e.count+' volte')+(e.last?' · ultima il '+e.last.split('-').reverse().join('/'):'')+'</small></li>').join('')+'</ul>';
     }
     row.innerHTML='<div class="smMain"><b>'+(i+1)+'. '+l.name+'</b><br><span class="studyBadge '+st.key+'">'+st.badge+'</span>'+(st.detail?'<br><small>'+st.detail+'</small>':'')+typesHtml+'</div>';
+    const manual=(save.manualStudied||{})[l.gen];
+    const studiedNow=isTopicStudied(l,i);
+    const tog=document.createElement('button');tog.className='btn ghost small';
+    tog.textContent=studiedNow?'✅ Studiato':'⬜ Segna come studiato';
+    tog.setAttribute('aria-pressed',String(studiedNow));
+    tog.setAttribute('aria-label','Segna '+l.name+' come '+(studiedNow?'non studiato':'studiato'));
+    tog.onclick=()=>{save.manualStudied=save.manualStudied||{};
+      save.manualStudied[l.gen]=!studiedNow;persist();renderStudyMap();beep(660,.1);};
+    row.appendChild(tog);
     if(st.key==='todo'||st.key==='fragile'||st.key==='none'){
       const b=document.createElement('button');b.className='btn ghost small';b.textContent='📚 Teoria';
       b.setAttribute('aria-label','Studia la teoria di '+l.name+' quando vuoi');
       b.onclick=()=>showTheory(i+1,null,'studied');
       row.appendChild(b);
     }
+    /* sottoargomenti = tipi di domanda dell'esame, selezionabili uno a uno */
+    const det=document.createElement('details');det.style.cssText='flex:1 1 100%;margin-top:6px';
+    const models=(GEN[l.gen]||[]).length;
+    let doneTypes=0;for(let mi=0;mi<models;mi++)if(isTypeStudied(l.gen,mi))doneTypes++;
+    det.innerHTML='<summary style="cursor:pointer;min-height:44px;line-height:44px">Sottoargomenti / tipi di domanda: '+doneTypes+'/'+models+' studiati</summary>';
+    for(let mi=0;mi<models;mi++){
+      const line=document.createElement('div');
+      line.style.cssText='display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-top:1px dashed #d8c9a3;line-height:1.4';
+      const on=isTypeStudied(l.gen,mi);
+      line.innerHTML='<small style="flex:1 1 auto">'+modelLabel(l.gen,mi).replace(/</g,'&lt;')+'</small>';
+      const tb=document.createElement('button');tb.className='btn ghost small';tb.style.minHeight='44px';
+      tb.textContent=on?'✅ Studiato':'⬜ Non ancora';tb.setAttribute('aria-pressed',String(on));
+      tb.onclick=()=>{save.manualStudiedTypes=save.manualStudiedTypes||{};
+        save.manualStudiedTypes[l.gen+'#'+mi]=!on;persist();renderStudyMap();beep(660,.1);};
+      line.appendChild(tb);det.appendChild(line);
+    }
+    row.appendChild(det);
     box.appendChild(row);
   });
   sum.innerHTML='<p><b>✅ Studiati: '+counts.done+'</b> · <b>📚 Ancora da studiare: '+counts.todo+'</b> · <b>🌿 Fragili: '+counts.fragile+'</b> · ○ Non iniziati: '+counts.none+' su '+LEVELS.length+' esami.</p>';
@@ -2828,8 +2904,8 @@ function startReview(){
 function startSim(){
   const idx=parseInt($('simTopic').value,10)||0;const L=LEVELS[idx];
   const qs=[];let guard=0;
-  while(qs.length<12&&guard<400){guard++;const q=genQuestion(L.gen,idx+1);if(!qs.some(x=>x.q===q.q))qs.push(q);}
-  while(qs.length<12){qs.push(genQuestion(L.gen,idx+1));}
+  while(qs.length<12&&guard<400){guard++;const q=genQuestion(L.gen,idx+1,true);if(!qs.some(x=>x.q===q.q))qs.push(q);}
+  while(qs.length<12){qs.push(genQuestion(L.gen,idx+1,true));}
   G={mode:'simulazione',level:idx+1,L:L,qs:qs,i:0,total:12,lives:Infinity,score:0,streak:0,correct:0,answeredCount:0,mistakes:[],examLog:[],answered:false,hintUsed:false,timeLeft:1200,totalTime:1200,mult:1};
   show('game');renderQ();
 }
@@ -2964,7 +3040,7 @@ const PLACEMENT_DIALOGUE=[
  'Matematica superiore: algebra astratta, gruppi e teorema di Lagrange.',
  'Ultima domanda, la più difficile: topologia. Comunque vada, sono fiera di te!'];
 function startPlacement(){
-  const qs=PLACEMENT_LEVELS.map(n=>genQuestion(LEVELS[n-1].gen,n));
+  const qs=PLACEMENT_LEVELS.map(n=>genQuestion(LEVELS[n-1].gen,n,true));
   G={mode:'test',level:0,L:{name:'Test iniziale',tier:'Dieci domande miste',time:0},qs:qs,i:0,total:qs.length,lives:Infinity,
      score:0,streak:0,correct:0,answeredCount:0,mistakes:[],answered:false,hintUsed:false,timeLeft:0,mult:1,log:[]};
   show('game');renderQ();
@@ -3332,7 +3408,7 @@ function thesisQuestions(t){
   const qs=pool.slice(0,8);
   let guard=0;
   while(qs.length<10&&guard<200){guard++;const gen=pick(t.gens);const idx=LEVELS.findIndex(l=>l.gen===gen);
-    const q=genQuestion(gen,idx+1);q.q='📜 Commissione: '+q.q;
+    const q=genQuestion(gen,idx+1,true);q.q='📜 Commissione: '+q.q;
     if(!qs.some(x=>x.q===q.q))qs.push(q);}
   return shuffle(qs);
 }
@@ -3412,7 +3488,7 @@ function startResearch(){
   if(!postgradUnlocked()){if($('researchDesc'))$('researchDesc').innerHTML='🔒 Prima la laurea: supera i 39 esami e discuti la tesi, poi arrivano gli esami impossibili da ricercatrice.';return;}
   const qs=[];let guard=0;
   while(qs.length<10&&guard<400){guard++;const gen=pick(HARD_GENS);const idx=LEVELS.findIndex(l=>l.gen===gen);
-    const q=genQuestion(gen,idx+1);if(!qs.some(x=>x.q===q.q))qs.push(q);}
+    const q=genQuestion(gen,idx+1,true);if(!qs.some(x=>x.q===q.q))qs.push(q);}
   G={mode:'ricerca',level:39,L:{name:'Esame impossibile da ricercatrice',tier:'Post-laurea · Ricerca extra-difficile',gen:'finaleAssoluta',time:60},
      qs:qs,i:0,total:10,lives:Infinity,score:0,streak:0,correct:0,answeredCount:0,
      mistakes:[],answered:false,hintUsed:false,timeLeft:0,mult:1};
