@@ -394,6 +394,9 @@ body.grow-1 .decor1,body.grow-2 .decor1,body.grow-2 .decor2,body.grow-3 .decor1,
 .theoryCard{background:#fff;border:2px solid #d8b878;border-radius:18px;padding:16px 18px;line-height:1.6;margin:12px 0}
 .theoryCard h3{color:#0f5c46;margin:14px 0 6px}
 .theoryCard ul{margin:6px 0;padding-left:22px}
+.exampleBox{background:rgba(0,0,0,.22);border:2px solid rgba(255,233,168,.65);border-radius:14px;padding:12px 16px;line-height:1.75;color:#fff8e8;overflow-x:auto}
+.exampleBox ol{margin:8px 0;padding-left:24px}.exampleBox .exResult{font-weight:700;color:#ffe9a8}
+.whyWrong{background:#fff3d6;border:2px solid #c98a3d;border-radius:14px;padding:10px 14px;margin:10px 0;line-height:1.55;color:#3a2a12}
 .formulaBox{background:#17573f;color:#fff8ec;border-radius:14px;padding:12px 16px;font-style:italic;line-height:1.9;box-shadow:inset 0 0 24px rgba(0,0,0,.35)}
 .trapBox{background:#ffe3e8;border:2px solid #d6455b;border-radius:14px;padding:12px 16px;margin-top:12px}
 .studyGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:14px 0}
@@ -1058,6 +1061,7 @@ input,select,textarea{font-size:16px!important}
 <div class="modeSpeech"><b>Ciao, sono Marilù!</b> 👋<br>Il mio sogno è <b>laurearmi in Matematica e Fisica</b>: mi aiuti tu, esame dopo esame? Segui il percorso, ripassa la teoria, simula un vero esame scritto o allenati con me.</div>
 </div>
 <div class="dailyCard" id="dailyCard"><b>🌿 Oggi ti consiglio…</b><br><span id="dailyText">Marilù sta guardando i tuoi progressi…</span>
+<div id="dailyGoalBox" style="margin-top:12px"></div>
 <div class="row"><button class="btn" id="dailyGo">Inizia con Marilù →</button></div></div>
 <div class="placementCard hidden" id="placementCard"><b>🧭 Prima volta qui? Facciamo il test iniziale</b><br>Dieci domande, dalle fondamenta alla matematica superiore: capisco il tuo livello e ti faccio partire dall’esame giusto. È facoltativo, senza voto e senza punizioni.
 <div class="row"><button class="btn" id="placementGo">Fai il test con Marilù →</button><button class="btn ghost" id="placementSkip">Parto dall’inizio</button></div></div>
@@ -1095,7 +1099,7 @@ input,select,textarea{font-size:16px!important}
 <p>Dieci domande miste, dalle più semplici alle più difficili: Marilù stima il tuo livello e ti consiglia da dove partire: tutti gli esami sono già aperti. Nessun voto sul libretto.</p>
 <button class="btn" id="modePlacement">Fai il test iniziale →</button></div>
 </div>
-<div class="row"><button class="btn small" id="modesPlan">🗓️ Piano di studio fino all'esame</button><button class="btn small" id="modesLibretto">📖 Libretto di Marilù</button><button class="btn small" id="modesStudy">📚 Ripasso e formulario</button><button class="btn small" id="modesErrors">🔁 Ripassa gli errori</button><button class="btn small" id="modesStats">📊 Statistiche di studio</button></div>
+<div class="row"><button class="btn small" id="modesPlan">🗓️ Piano di studio fino all'esame</button><button class="btn small" id="modesLibretto">📖 Libretto di Marilù</button><button class="btn small" id="modesStudy">📚 Ripasso e formulario</button><button class="btn small" id="modesErrors">🔁 Ripassa gli errori</button><button class="btn small" id="modesStats">📊 Statistiche di studio</button><button class="btn small" id="modesStudied">🗺️ Cosa ho studiato</button></div>
 <div class="row"><button class="btn small" id="modesRewards">🏆 Trofei e guardaroba</button><button class="btn ghost small" id="replayIntro">🎬 Rivedi l'introduzione</button><button class="btn small" id="modesDiary">📓 Diario di Marilù</button><button class="btn small" id="modesClassroom">🧭 Esplora l'aula</button><button class="btn small" id="modesBreak">🌿 Pausa e respiro</button><button class="btn ghost small" id="modesHow">Come funziona</button></div>
 </section>
 <section id="home" class="hidden">
@@ -1177,12 +1181,14 @@ input,select,textarea{font-size:16px!important}
 <section id="stats" class="hidden"><div class="panel">
 <h2>📊 Statistiche di studio</h2>
 <div class="storyBubble" style="margin-bottom:14px"><b>Marilù consiglia</b><span id="statsAdvice"></span></div>
-<h3>🗺️ Cosa ho studiato / cosa no</h3>
-<p style="line-height:1.55">Qui Marilù ricorda gli argomenti che hai segnato con <b>«Questo ancora non l’ho studiato»</b>. Nessuna fretta e nessuna proposta forzata: quando vuoi tu, tocca <b>Teoria</b> e li studiamo insieme.</p>
-<div id="studyMapSummary"></div><div id="studyMapRows"></div>
-<h3>📈 Padronanza per argomento</h3>
 <div id="statsRows"></div>
 <div class="row"><button class="btn" id="statsErrors">🔁 Ripassa gli errori</button><button class="btn ghost" id="statsBack">← Torna indietro</button></div>
+</div></section>
+<section id="studied" class="hidden"><div class="panel">
+<h2>🗺️ Cosa ho studiato / cosa no</h2>
+<div class="storyBubble" style="margin-bottom:14px"><b>Marilù</b><span>Qui ricordo i <b>tipi di domanda</b> che hai segnato con «Questo ancora non l’ho studiato», esame per esame. Possono ricomparire negli esami: se non li hai ancora studiati, li segni di nuovo. Nessuna fretta e nessuna proposta forzata: quando vuoi tu, tocca <b>Teoria</b> e li studiamo insieme.</span></div>
+<div id="studyMapSummary"></div><div id="studyMapRows"></div>
+<div class="row"><button class="btn ghost" id="studiedBack">← Torna alle modalità</button></div>
 </div></section>
 <section id="thesis" class="hidden"><div class="panel">
 <h2 style="text-align:center">📜 La tesi di laurea di Marilù</h2>
@@ -1202,8 +1208,11 @@ input,select,textarea{font-size:16px!important}
 </div></section>
 
 <section id="diary" class="hidden"><div class="panel">
-<h2>📓 Diario di Marilù</h2>
+<h2>📓 Diario di studio</h2>
 <div class="quoteBox"><b>Pensiero del giorno</b><br><span id="diaryQuote"></span></div>
+<h3>🌿 Il tuo diario, giorno per giorno</h3>
+<div id="studyDiarySummary"></div><div id="studyDiaryRows"></div>
+<h3>📓 Diario di Marilù</h3>
 <div id="diaryRows"></div>
 <div class="row"><button class="btn" id="diaryBack">← Torna indietro</button></div>
 </div></section>
@@ -1237,7 +1246,7 @@ input,select,textarea{font-size:16px!important}
 <li>Per superare l’esame serve almeno il <b>60% di risposte giuste</b> (voto 18); con il 100% arriva il <b>30 e lode</b>. Niente punti e niente stelle: contano solo <b>voto e libretto</b>.</li>
 <li>Se sei bloccato, tocca <b>«Aiutami, Marilù»</b>: prima un piccolo suggerimento con l’idea o il teorema giusto, poi un aiuto più grande col primo passo, infine ti guida passo passo. Gli aiutini sono <b>sempre gratuiti</b>, senza costi né punizioni. Nella simulazione d’esame, come allo scritto vero, niente aiuti.</li>
 <li>Dopo ogni risposta trovi la <b>soluzione spiegata passo passo</b>: è così che si prepara un esame.</li>
-<li>Se in un esame, in allenamento o all’orale trovi qualcosa che <b>non hai ancora studiato</b>, tocca <b>«Questo ancora non l’ho studiato»</b>: arriva un’altra domanda, senza penalità e senza contarla sbagliata. Marilù lo ricorda nella mappa <b>«Cosa ho studiato / cosa no»</b> delle statistiche, e sei tu a decidere quando studiarlo. Nella simulazione e nella Sfida Rapida, come allo scritto vero, non c’è.</li>
+<li>Se in un esame, in allenamento o all’orale trovi qualcosa che <b>non hai ancora studiato</b>, tocca <b>«Questo ancora non l’ho studiato»</b>: arriva un’altra domanda, senza penalità e senza contarla sbagliata. Marilù ricorda quel <b>tipo di domanda</b> nella pagina <b>«Cosa ho studiato»</b> del menu, e sei tu a decidere quando studiarlo; può ricomparire e puoi segnarla di nuovo. Nella simulazione e nella Sfida Rapida, come allo scritto vero, non c’è.</li>
 <li>Nei problemi numerici usa la <b>tastiera matematica</b> nel gioco: meno, virgola, frazioni, √, π, potenze con ^ (per esempio 3^2) e parentesi. Sotto vedi subito il valore della tua espressione.</li>
 <li>Ogni esame è un vero <b>esame universitario</b>: il voto va da <b>18 a 30 e lode</b> e finisce sul <b>libretto di Marilù</b>, con media e crediti CFU verso la laurea.</li>
 <li>Prima di ogni esame trovi la <b>scheda di teoria</b> di Marilù; il <b>formulario</b> è cercabile e gli <b>errori</b> tornano con la ripetizione spaziata.</li>
@@ -1752,7 +1761,7 @@ const TIERS=[
 const LEVELS=[];TIERS.forEach(t=>t.levels.forEach(l=>LEVELS.push(Object.assign({tier:t.tier},l))));
 /* ---------- salvataggio ---------- */
 const SAVE_KEY='mathlab-arena-v1';
-function defaultSave(){return {unlocked:1,stars:{},best:{},solved:0,outfit:0,accessory:'none',music:false,seenStory:{},grades:{},stats:{},bank:[],theorySeen:{},history:{},plan:null,session:null,graduated:false,professor:false,symbols:{},mood:null,moodDate:null,placementDone:false,placementSkipped:false,placementLevel:null,placementDate:null,thesisTopic:null,thesisTitle:null,thesisGrade:null,thesisLode:false,thesisDate:null,gradCelebrated:false,postgrad:{profBest:0,profRuns:0,researchBest:0,researchRuns:0},notStudied:{},examVersion:0};}
+function defaultSave(){return {unlocked:1,stars:{},best:{},solved:0,outfit:0,accessory:'none',music:false,seenStory:{},grades:{},stats:{},bank:[],theorySeen:{},history:{},plan:null,session:null,graduated:false,professor:false,symbols:{},mood:null,moodDate:null,placementDone:false,placementSkipped:false,placementLevel:null,placementDate:null,thesisTopic:null,thesisTitle:null,thesisGrade:null,thesisLode:false,thesisDate:null,gradCelebrated:false,postgrad:{profBest:0,profRuns:0,researchBest:0,researchRuns:0},notStudied:{},studyDiary:{},dailyGoal:20,examVersion:0};}
 /* Salvataggio robusto: ogni campo è controllato per tipo; una parte corrotta
    non fa perdere il resto dei progressi. */
 function sanitizeSave(raw){
@@ -1797,12 +1806,23 @@ function sanitizeSave(raw){
   d.postgrad={profBest:Math.round(num(pg.profBest,0,10,0)),profRuns:Math.round(num(pg.profRuns,0,1e6,0)),
               researchBest:Math.round(num(pg.researchBest,0,10,0)),researchRuns:Math.round(num(pg.researchRuns,0,1e6,0))};
   d.notStudied={};Object.keys(obj(raw.notStudied)).forEach(k=>{const e=obj(raw.notStudied[k]);
-    if(!/^[a-zA-Z0-9]+$/.test(k))return;
-    d.notStudied[k]={count:Math.round(num(e.count,0,1e6,0)),active:e.active===true,
+    if(!/^[a-zA-Z0-9]+(#[a-zA-Z0-9-]+)?$/.test(k))return;
+    const key=k.includes('#')?k:k+'#generale'; /* vecchi segni per argomento */
+    d.notStudied[key]={gen:String(e.gen||k.split('#')[0]),model:String(e.model||k.split('#')[1]||'generale'),
+      count:Math.round(num(e.count,0,1e6,0)),active:e.active===true,
       level:Math.round(num(e.level,0,LEVELS.length,0)),
       last:typeof e.last==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e.last)?e.last:null,
       cleared:typeof e.cleared==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e.cleared)?e.cleared:null,
       sample:String(e.sample||'').slice(0,140)};});
+  d.dailyGoal=[10,20,30].includes(raw.dailyGoal)?raw.dailyGoal:20;
+  d.studyDiary={};Object.keys(obj(raw.studyDiary)).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)).sort().slice(-400).forEach(k=>{
+    const e=obj(raw.studyDiary[k]);
+    const genMap=v=>{const o={};Object.keys(obj(v)).forEach(g=>{if(/^[a-zA-Z0-9]+$/.test(g)&&typeof v[g]==='number')o[g]=Math.max(0,Math.round(v[g]));});return o;};
+    d.studyDiary[k]={answered:Math.round(num(e.answered,0,1e6,0)),correct:Math.round(num(e.correct,0,1e6,0)),
+      theory:genMap(e.theory),topics:genMap(e.topics),notStudied:genMap(e.notStudied),
+      exams:(Array.isArray(e.exams)?e.exams:[]).slice(-20).map(x=>({name:String((x||{}).name||'').slice(0,80),
+        kind:String((x||{}).kind||'Esame').slice(0,30),grade:String((x||{}).grade||'').slice(0,20),
+        correct:Math.round(num((x||{}).correct,0,1e4,0)),total:Math.round(num((x||{}).total,0,1e4,0))}))};});
   d.examVersion=typeof raw.examVersion==='number'&&isFinite(raw.examVersion)?raw.examVersion:0;
   return d;
 }
@@ -1940,7 +1960,7 @@ function renderMap(){
       b.onclick=()=>chooseExamLength(n);
       map.appendChild(b);});});
 }
-function show(id){['modes','home','how','game','result','rewards','story','libretto','thesis','study','theory','stats','graduation','plan','diary','break','classroom'].forEach(s=>$(s).classList.toggle('hidden',s!==id));
+function show(id){['modes','home','how','game','result','rewards','story','libretto','thesis','study','theory','stats','studied','graduation','plan','diary','break','classroom'].forEach(s=>$(s).classList.toggle('hidden',s!==id));
   if(id==='modes'&&typeof renderDaily==='function'){renderDaily();renderPlacementCard();}
   const el=$(id);el.classList.remove('screen-in');void el.offsetWidth;el.classList.add('screen-in');window.scrollTo(0,0);}
 $('howBtn').onclick=()=>show('how');
@@ -2034,12 +2054,16 @@ function startLevel(n,len){
   if(!save.theorySeen[n]){showTheory(n,proceed,'home');return;}
   proceed();
 }
+function genQuestion(gen,level){
+  const gens=GEN[gen];const mi=Math.floor(Math.random()*gens.length);
+  const q=gens[mi]();q.gen=gen;q.level=level;q.model=mi;return q;
+}
 function beginLevel(n,len){
   const total=len===20?20:10;
   const L=LEVELS[n-1];const gens=GEN[L.gen];
   const questions=[];let guard=0;
-  while(questions.length<total&&guard<900){guard++;const q=pick(gens)();q.gen=L.gen;q.level=n;if(!questions.some(x=>x.q===q.q))questions.push(q);}
-  while(questions.length<total){const q=pick(gens)();q.gen=L.gen;q.level=n;questions.push(q);}
+  while(questions.length<total&&guard<900){guard++;const q=genQuestion(L.gen,n);if(!questions.some(x=>x.q===q.q))questions.push(q);}
+  while(questions.length<total){questions.push(genQuestion(L.gen,n));}
   moodAdjustQuestions(questions);
   G={mode:'percorso',level:n,L:L,qs:questions,i:0,total:total,examLength:total,lives:3,score:0,streak:0,correct:0,answeredCount:0,mistakes:[],answered:false,hintUsed:false,timeLeft:0};
   show('game');renderQ();
@@ -2102,6 +2126,42 @@ function setMariluMood(mood){
   $('coachText').textContent=msgs[Math.floor(Math.random()*msgs.length)];
   const coach=$('miaCoach');coach.classList.remove('react');void coach.offsetWidth;coach.classList.add('react');
 }
+
+/* «Perché ho sbagliato?»: diagnosi sulla risposta specifica scelta. */
+function parseOptionNumber(txt){
+  if(txt===null||txt===undefined)return NaN;
+  const m=String(txt).replace(/<[^>]*>/g,'').replace(/−/g,'-').match(/-?\d+(?:[.,]\d+)?(?:\s*\/\s*-?\d+(?:[.,]\d+)?)?/);
+  if(!m)return NaN;
+  return evalMathExpr(m[0]);
+}
+function whyWrongHTML(q,given,timeout){
+  const th=q.gen&&THEORY[q.gen];
+  const trap=th?(' La trappola classica qui è: <b>'+th.t+'</b>.'):'';
+  if(timeout)return '<div class="whyWrong"><b>🤔 Perché ho sbagliato?</b><br>Non hai fatto in tempo a rispondere: non è un errore di concetto. Rileggi con calma la soluzione: la prossima volta il metodo ti verrà più veloce.'+trap+'</div>';
+  let diag='';
+  const correctNum=q.type==='num'?q.answer:parseOptionNumber(q.answer);
+  const givenNum=q.type==='num'?evalMathExpr(given):parseOptionNumber(given);
+  if(isFinite(correctNum)&&isFinite(givenNum)&&correctNum!==0){
+    const ratio=givenNum/correctNum;
+    if(Math.abs(givenNum+correctNum)<1e-9)diag='Hai ottenuto il <b>segno opposto</b>: il valore è giusto in modulo, ma il segno è girato. Ricontrolla i segni passaggio per passaggio.';
+    else if(Math.abs(ratio-2)<0.02)diag='Il tuo risultato è <b>il doppio</b> di quello giusto: probabilmente hai contato due volte qualcosa, o hai dimenticato un fattore 1/2.';
+    else if(Math.abs(ratio-0.5)<0.02)diag='Il tuo risultato è <b>la metà</b> di quello giusto: probabilmente hai diviso una volta di troppo, o hai perso un fattore 2.';
+    else if(Math.abs(Math.abs(ratio)-10)<0.2||Math.abs(Math.abs(ratio)-0.1)<0.02)diag='Sei fuori di un <b>fattore 10</b>: occhio a virgola decimale e unità di misura.';
+    else if(Math.abs(givenNum*correctNum-1)<0.02)diag='Hai dato il <b>reciproco</b> del valore giusto: probabilmente hai invertito numeratore e denominatore, o la formula è al contrario.';
+    else if(Math.abs(givenNum-correctNum*correctNum)<Math.max(0.02,Math.abs(correctNum)*0.02))diag='Sembra che tu abbia <b>elevato al quadrato</b> una volta di troppo (o dimenticato la radice alla fine).';
+    else if(correctNum>0&&Math.abs(givenNum-Math.sqrt(correctNum))<0.02)diag='Sembra che tu abbia fatto una <b>radice quadrata di troppo</b>: il passaggio finale chiedeva il valore, non la sua radice.';
+    else if(Math.abs(Math.abs(ratio)-Math.PI)<0.05||Math.abs(Math.abs(ratio)-1/Math.PI)<0.02)diag='Sei fuori di un <b>fattore π</b>: controlla se la formula lo include o no (cerchio, radianti…).';
+    else if(Math.abs(ratio-100)<2||Math.abs(ratio-0.01)<0.002)diag='Sei fuori di un <b>fattore 100</b>: probabilmente è una percentuale trattata come numero puro, o viceversa.';
+    else if(Math.abs(givenNum-correctNum)<=Math.max(0.05,Math.abs(correctNum)*0.05))diag='Ci sei <b>quasi</b>: il metodo sembra giusto, è un errore di calcolo o di arrotondamento. Rifai i conti con calma.';
+  }
+  if(!diag){
+    diag=q.type==='mc'
+      ?'Hai scelto «<b>'+given+'</b>», ma la risposta giusta è «<b>'+q.answer+'</b>». Non posso sapere con certezza dove si è inceppato il ragionamento, ma di solito qui ci si confonde sul concetto chiave della scheda: confronta le due opzioni con la spiegazione qui sotto.'
+      :'La tua risposta era <b>'+given+'</b>, quella giusta è <b>'+fmt(q.answer)+'</b>. Non posso sapere con certezza dove si è inceppato il calcolo: ripercorri i passaggi qui sotto e individua il primo punto in cui i nostri conti divergono.';
+  }
+  return '<div class="whyWrong"><b>🤔 Perché ho sbagliato?</b><br>'+diag+trap+'</div>';
+}
+
 function answer(given,btn,timeout){
   if(G.answered)return;G.answered=true;G.answeredCount++;
   const q=G.qs[G.i];let ok=false;
@@ -2144,7 +2204,7 @@ function answer(given,btn,timeout){
     const lv=$('hudLives');lv.classList.remove('lost');void lv.offsetWidth;lv.classList.add('lost');
     G.mistakes.push({q:q.q,expl:q.expl,answer:q.type==='mc'?q.answer:fmt(q.answer),timeout:!!timeout});
     fb.className='feedback bad';setMariluMood('encourage');
-    fb.innerHTML=boardHTML((timeout?'⏱ Tempo scaduto, nessun problema.':'🌿 Non è corretto, e va bene così: impariamo insieme.'),'La risposta giusta è: <b>'+(q.type==='mc'?q.answer:fmt(q.answer))+'</b><br>Marilù spiega l’errore passo passo alla lavagna:<br>'+professorExpl(q)+diagramHTML(q.gen)+'<br>Questo concetto tornerà nel ripasso degli errori, finché non diventa tuo.');mountBoardMia();
+    fb.innerHTML=whyWrongHTML(q,given,timeout)+boardHTML((timeout?'⏱ Tempo scaduto, nessun problema.':'🌿 Non è corretto, e va bene così: impariamo insieme.'),'La risposta giusta è: <b>'+(q.type==='mc'?q.answer:fmt(q.answer))+'</b><br>Marilù spiega l’errore passo passo alla lavagna:<br>'+professorExpl(q)+diagramHTML(q.gen)+'<br>Questo concetto tornerà nel ripasso degli errori, finché non diventa tuo.');mountBoardMia();
   }
   if(G.mode==='percorso')$('hudLives').textContent='🌿🌿🌿 serenità (senza punizioni)';
   $('nextBtn').classList.remove('hidden');
@@ -2319,6 +2379,7 @@ function finish(){
     if(G.level>=save.unlocked&&G.level<LEVELS.length){save.unlocked=G.level+1;justUnlocked=save.unlocked;}
   }
   if(G.score>(save.best[G.level]||0))save.best[G.level]=G.score;
+  diaryExam('Esame',G.L.name,passed?gr.label:'non superato',G.correct,G.total);
   persist();
   $('resTitle').textContent=passed?'🎉 Esame superato!':'🌿 Esame non superato, riproviamo insieme';showGradeStamp(gr);$('resMap').textContent='Libretto degli esami';$('resRetry').textContent='Riprova esame';$('resNext').textContent='Esame successivo →';
   $('resStars').innerHTML='';
@@ -2346,9 +2407,9 @@ $('resNext').onclick=()=>chooseExamLength(G.mode==='test'?(G.recommended||1):G.l
 
 /* ---------- modalità: allenamento e sfida rapida ---------- */
 function nextQuestion(){
-  if(G.mode==='allenamento'){const q=pick(GEN[G.L.gen])();q.gen=G.L.gen;q.level=G.level;return q;}
+  if(G.mode==='allenamento')return genQuestion(G.L.gen,G.level);
   const gens=LEVELS.map(l=>l.gen);
-  const gen=pick(gens);const q=pick(GEN[gen])();q.gen=gen;q.level=LEVELS.findIndex(l=>l.gen===gen)+1;return q;
+  const gen=pick(gens);return genQuestion(gen,LEVELS.findIndex(l=>l.gen===gen)+1);
 }
 function startPractice(idxOpt){
   const idx=(typeof idxOpt==='number')?idxOpt:(parseInt($('practiceTopic').value,10)||0);const L=LEVELS[idx];
@@ -2380,6 +2441,7 @@ function finishSession(){
   if(G.mode==='professoressa'){save.postgrad.profRuns++;save.postgrad.profBest=Math.max(save.postgrad.profBest,G.correct);persist();}
   if(isResearch){save.postgrad.researchRuns++;save.postgrad.researchBest=Math.max(save.postgrad.researchBest,G.correct);persist();updatePostgrad();}
   $('resTitle').textContent=isBlitz?'⚡ Sfida Rapida terminata!':G.mode==='professoressa'?'👩‍🏫 Interrogazione con la professoressa Marilù':isResearch?'🔬 Esame impossibile da ricercatrice':isOral?'🎤 Interrogazione orale terminata':isReview?'🔁 Ripasso errori completato':'∫ Allenamento completato!';
+  if(isOral){diaryExam('Orale',G.L.name,gradeFor(G.correct,G.total).label,G.correct,G.total);persist();}
   if(isOral||isResearch)showGradeStamp(gradeFor(G.correct,G.total));else $('resGradeWrap').classList.add('hidden');
   $('resStars').innerHTML='';
   $('resScore').textContent=G.correct+'/'+G.total+' risposte giuste';
@@ -2544,13 +2606,62 @@ function renderFormulario(){
     html+='<div class="theoryCard"><h3>'+(i+1)+'. '+l.name+'</h3><div class="formulaBox">'+rows.join('<br>')+'</div></div>';});
   $('formulaResults').innerHTML=html||'<p>Nessuna formula trovata: prova con “Bayes”, “residuo”, “autovalori”, “Pitagora”…</p>';
 }
+
+/* Esempi svolti passo passo: uno per argomento, calcoli verificati. */
+const WORKED_EXAMPLES={
+aritmetica:{t:'MCD di 48 e 36 con Euclide',steps:['Divido il più grande per il più piccolo: 48 = 36 + 12.','Ora divido 36 per il resto 12: 36 = 3 × 12, resto 0.','L’ultimo resto non nullo è il MCD.'],r:'MCD(48, 36) = 12'},
+frazioni:{t:'Somma di frazioni 3/4 + 5/6',steps:['Denominatore comune: mcm(4, 6) = 12.','Riscrivo: 3/4 = 9/12 e 5/6 = 10/12.','Sommo i numeratori: 9/12 + 10/12 = 19/12.'],r:'3/4 + 5/6 = 19/12'},
+potenze:{t:'Potenze e logaritmo',steps:['Stessa base: 2³ × 2² = 2³⁺² = 2⁵.','2⁵ = 32.','Il logaritmo è l’esponente: log₂ 32 = 5 perché 2⁵ = 32.'],r:'2³ × 2² = 32 e log₂ 32 = 5'},
+logica:{t:'Controinversa di un’implicazione',steps:['Frase: «se piove, la strada è bagnata» (P ⇒ Q).','La controinversa nega e scambia: «se la strada non è bagnata, non piove» (¬Q ⇒ ¬P).','È sempre equivalente all’originale; l’inversa «se è bagnata, piove» invece no.'],r:'P ⇒ Q equivale a ¬Q ⇒ ¬P'},
+equazioni:{t:'x² − 5x + 6 = 0',steps:['Discriminante: Δ = 25 − 24 = 1.','Formula: x = (5 ± √1)/2 = (5 ± 1)/2.','Quindi x = 6/2 = 3 oppure x = 4/2 = 2. Controllo: 9 − 15 + 6 = 0 ✓'],r:'x = 2 oppure x = 3'},
+geometria:{t:'Triangolo rettangolo con cateti 6 e 8',steps:['Pitagora: ipotenusa² = 6² + 8² = 36 + 64 = 100.','Ipotenusa = √100 = 10.','Area = (6 × 8)/2 = 24.'],r:'Ipotenusa 10, area 24'},
+trigonometria:{t:'Cateto opposto a 30° con ipotenusa 10',steps:['sin(30°) = cateto opposto / ipotenusa = 1/2.','Quindi cateto opposto = 10 × 1/2 = 5.'],r:'Il cateto opposto misura 5'},
+analitica:{t:'Retta per (1, 2) e (3, 6)',steps:['Coefficiente angolare: m = (6 − 2)/(3 − 1) = 4/2 = 2.','Equazione: y − 2 = 2(x − 1).','Sviluppo: y = 2x. Controllo: per x = 3, y = 6 ✓'],r:'La retta è y = 2x'},
+proiettiva:{t:'Coordinate omogenee',steps:['Il punto [1 : 2 : 1] si deomogeneizza dividendo per la terza coordinata: (1/1, 2/1) = (1, 2).','Il punto [1 : 0 : 0] ha terza coordinata 0: è il punto all’infinito della direzione orizzontale.','[2 : 4 : 2] rappresenta lo stesso punto di [1 : 2 : 1]: conta il rapporto.'],r:'[1 : 2 : 1] = (1, 2); [1 : 0 : 0] è all’infinito'},
+funzioni:{t:'Limite di (x² − 1)/(x − 1) per x → 1',steps:['Sostituendo x = 1 ottengo 0/0: forma indeterminata.','Scompongo: x² − 1 = (x − 1)(x + 1), e per x ≠ 1 semplifico: resta x + 1.','Ora il limite è 1 + 1 = 2.'],r:'Il limite vale 2'},
+derivate:{t:'Derivata di f(x) = x³ − 3x in x = 2',steps:['Derivo termine a termine: f′(x) = 3x² − 3.','Sostituisco x = 2: f′(2) = 3 × 4 − 3 = 9.','È la pendenza della tangente al grafico in x = 2.'],r:'f′(2) = 9'},
+integrali:{t:'Integrale di 3x² da 0 a 2',steps:['Una primitiva di 3x² è x³ (infatti la derivata di x³ è 3x²).','Teorema fondamentale: ∫₀² 3x² dx = 2³ − 0³ = 8.'],r:'L’integrale vale 8'},
+multivariabile:{t:'Gradiente di f(x, y) = x²y in (1, 2)',steps:['Derivata parziale in x: ∂f/∂x = 2xy.','Derivata parziale in y: ∂f/∂y = x².','In (1, 2): ∇f = (2 × 1 × 2, 1²) = (4, 1).'],r:'∇f(1, 2) = (4, 1)'},
+edo:{t:'y′ = 2y con y(0) = 3',steps:['È a variabili separabili: dy/y = 2 dx (per y ≠ 0).','Integro: ln|y| = 2x + c, cioè y = A·e²ˣ.','Condizione iniziale: y(0) = A = 3.'],r:'y(x) = 3e²ˣ'},
+lineare:{t:'Autovalori di [[2, 1], [1, 2]]',steps:['Polinomio caratteristico: det[[2 − λ, 1], [1, 2 − λ]] = (2 − λ)² − 1.','Pongo = 0: (2 − λ)² = 1, quindi 2 − λ = ±1.','λ = 1 oppure λ = 3.'],r:'Autovalori: 1 e 3'},
+lineare2:{t:'Diagonalizzazione ortogonale di [[2, 1], [1, 2]]',steps:['La matrice è simmetrica: il teorema spettrale garantisce autovettori ortogonali.','Per λ = 3: autovettore (1, 1), normalizzato (1/√2, 1/√2).','Per λ = 1: autovettore (1, −1), normalizzato (1/√2, −1/√2). Sono ortogonali: prodotto scalare 1/2 − 1/2 = 0 ✓'],r:'Base ortonormale di autovettori: (1,1)/√2 e (1,−1)/√2'},
+probabilita:{t:'Probabilità che esca un numero pari con un dado',steps:['Casi possibili: 6 facce equiprobabili.','Casi favorevoli: 2, 4, 6, cioè 3.','Probabilità = 3/6 = 1/2.'],r:'P(pari) = 1/2'},
+statistica:{t:'Media e varianza di 2, 4, 4, 6',steps:['Media: (2 + 4 + 4 + 6)/4 = 16/4 = 4.','Scarti dalla media: −2, 0, 0, 2; quadrati: 4, 0, 0, 4.','Varianza (popolazione): (4 + 0 + 0 + 4)/4 = 2.'],r:'Media 4, varianza 2'},
+complessi:{t:'(1 + i)² e modulo di 1 + i',steps:['(1 + i)² = 1 + 2i + i² = 1 + 2i − 1 = 2i.','Modulo: |1 + i| = √(1² + 1²) = √2.'],r:'(1 + i)² = 2i, |1 + i| = √2'},
+meccanica:{t:'Moto con a = 2 m/s² da fermo per 3 s',steps:['Velocità: v = v₀ + a·t = 0 + 2 × 3 = 6 m/s.','Spazio: s = ½·a·t² = ½ × 2 × 9 = 9 m.'],r:'v = 6 m/s, s = 9 m'},
+fisica2:{t:'Circuito con V = 12 V e R = 4 Ω',steps:['Legge di Ohm: I = V/R = 12/4 = 3 A.','Potenza: P = V × I = 12 × 3 = 36 W.'],r:'I = 3 A, P = 36 W'},
+termodinamica:{t:'Rendimento di Carnot tra 400 K e 300 K',steps:['η = 1 − T_fredda/T_calda, con temperature in kelvin.','η = 1 − 300/400 = 1 − 0,75 = 0,25.'],r:'Rendimento massimo 25%'},
+ottica:{t:'Lente sottile con f = 10 cm, oggetto a 30 cm',steps:['Formula: 1/f = 1/p + 1/q, quindi 1/q = 1/10 − 1/30.','1/q = (3 − 1)/30 = 2/30 = 1/15.','Quindi q = 15 cm: immagine reale oltre la lente.'],r:'Immagine a 15 cm dalla lente'},
+finale:{t:'Tangente a y = x² in x = 1 (strategia mista)',steps:['Punto di tangenza: (1, 1).','Derivata: y′ = 2x, in x = 1 vale 2: è la pendenza.','Retta: y − 1 = 2(x − 1), cioè y = 2x − 1.'],r:'Tangente: y = 2x − 1'},
+astratta:{t:'Sottogruppo di ℤ₆',steps:['Considero H = {0, 2, 4} in ℤ₆: è chiuso (2 + 4 = 6 = 0, 4 + 4 = 8 = 2).','|H| = 3 e |ℤ₆| = 6: 3 divide 6, come vuole il teorema di Lagrange.'],r:'H è un sottogruppo di ordine 3'},
+galois:{t:'Estensione ℚ(√2) su ℚ',steps:['x² − 2 è irriducibile su ℚ (√2 è irrazionale), quindi [ℚ(√2) : ℚ] = 2.','Gli automorfismi mandano √2 in ±√2: il gruppo di Galois ha 2 elementi, è ℤ₂.'],r:'Grado 2, gruppo di Galois ℤ₂'},
+complessa:{t:'Integrale di 1/(z − 1) sul cerchio unitario traslato',steps:['La funzione ha un polo semplice in z = 1 con residuo 1.','Su un cammino chiuso che gira una volta in senso antiorario attorno a 1, il teorema dei residui dà 2πi × 1.'],r:'∮ dz/(z − 1) = 2πi'},
+topologia:{t:'Aperto e compatto in ℝ',steps:['(0, 1) è aperto: ogni suo punto ha un intorno contenuto nell’intervallo.','[0, 1] è chiuso e limitato: per Heine–Borel è compatto.','(0, 1) non è compatto: non è chiuso.'],r:'(0, 1) aperto non compatto; [0, 1] compatto'},
+omeomorfismi:{t:'Genere e caratteristica di Eulero',steps:['Sfera: genere g = 0, χ = 2 − 2g = 2.','Toro (e tazza con manico): g = 1, χ = 2 − 2 = 0.','χ diversa ⇒ non omeomorfi: la tazza è come la ciambella, non come la sfera.'],r:'χ(sfera) = 2, χ(toro) = 0'},
+omotopie:{t:'Cappi sul cerchio S¹',steps:['π₁(S¹) ≅ ℤ: ogni cappio è classificato dal numero di giri.','Un cappio che gira 2 volte in senso antiorario rappresenta la classe 2.','Concatenare due cappi somma le classi: 2 + 3 = 5 giri.'],r:'La classe è il numero di avvolgimento'},
+differenziale:{t:'Curvatura gaussiana della sfera di raggio 2',steps:['Per una sfera di raggio R: K = 1/R².','Con R = 2: K = 1/4.','Gauss–Bonnet: ∫∫K dA = K × area = (1/4) × 4πR² = (1/4) × 16π = 4π = 2πχ, con χ = 2 ✓'],r:'K = 1/4 e ∫∫K dA = 4π'},
+funzionale:{t:'Norma L² della funzione costante 1 su [0, 1]',steps:['‖f‖₂ = √(∫₀¹ |f|² dx) = √(∫₀¹ 1 dx).','∫₀¹ 1 dx = 1, quindi ‖f‖₂ = √1 = 1.'],r:'‖1‖₂ = 1'},
+edp:{t:'u(x, y) = x² − y² è armonica',steps:['u_xx = 2 (derivando due volte in x).','u_yy = −2 (derivando due volte in y).','Laplaciano: Δu = u_xx + u_yy = 2 − 2 = 0: soddisfa l’equazione di Laplace.'],r:'Δu = 0: u è armonica'},
+numeri:{t:'Piccolo teorema di Fermat con p = 7',steps:['2⁶ = 64.','64 = 9 × 7 + 1, quindi 64 ≡ 1 (mod 7).','È Fermat: a^(p−1) ≡ 1 (mod p) se p non divide a.'],r:'2⁶ ≡ 1 (mod 7)'},
+numerica:{t:'Un passo di bisezione per x² − 2 = 0 su [1, 2]',steps:['f(1) = −1 < 0 e f(2) = 2 > 0: c’è una radice in [1, 2].','Punto medio: 1,5; f(1,5) = 2,25 − 2 = 0,25 > 0.','La radice sta in [1, 1,5]: l’intervallo si è dimezzato.'],r:'Nuovo intervallo [1, 1,5]'},
+dinamici:{t:'Equilibri di x′ = x(1 − x)',steps:['Equilibri: x(1 − x) = 0 ⇒ x = 0 oppure x = 1.','Linearizzo: f′(x) = 1 − 2x. In 0: f′ = 1 > 0, instabile.','In 1: f′ = −1 < 0, asintoticamente stabile.'],r:'0 instabile, 1 stabile'},
+quantistica:{t:'Energia di un fotone con λ = 620 nm',steps:['E = hc/λ; con hc ≈ 1240 eV·nm: E ≈ 1240/620 eV.','E ≈ 2 eV: luce rossa, come ci si aspetta per 620 nm.'],r:'E ≈ 2 eV'},
+relativita:{t:'Dilatazione dei tempi a v = 0,6c',steps:['γ = 1/√(1 − v²/c²) = 1/√(1 − 0,36) = 1/√0,64 = 1/0,8 = 1,25.','Un orologio in moto segna Δτ = 4 s; nel laboratorio passano Δt = γ·Δτ = 1,25 × 4 = 5 s.'],r:'γ = 1,25; 4 s propri diventano 5 s'},
+finaleAssoluta:{t:'Integrale di sin x da 0 a π (tutta la matematica insieme)',steps:['Primitiva di sin x: −cos x.','∫₀^π sin x dx = −cos π − (−cos 0) = −(−1) + 1 = 2.','È l’area (positiva) sotto la gobba del seno: geometria, analisi e trigonometria in un colpo solo.'],r:'∫₀^π sin x dx = 2'}
+};
+function workedExampleHTML(gen){
+  const ex=WORKED_EXAMPLES[gen];if(!ex)return '';
+  return '<h3>✏️ Esempio svolto passo passo</h3><div class="exampleBox"><b>'+ex.t+'</b><ol>'+
+    ex.steps.map(x=>'<li>'+x+'</li>').join('')+'</ol><span class="exResult">Risultato: '+ex.r+'</span></div>';
+}
+
 let theoryNext=null,theoryFrom='study',theoryExamN=null;
 function showTheory(n,next,from){
   const L=LEVELS[n-1],th=THEORY[L.gen];theoryNext=next;theoryFrom=from||'study';theoryExamN=n;
   $('theoryTitle').textContent='📚 Ripasso con Marilù · '+L.name;
   $('theoryIntro').textContent=th.i+' Prima dell’esame ripassiamo insieme: definizioni, teoremi e trappole da evitare.';
   $('theoryBody').className='theoryCard chalkTheory';$('theoryBody').innerHTML=diagramHTML(L.gen)+'<h3>Definizioni e teoremi chiave</h3><ul>'+th.p.map(x=>'<li>'+x+'</li>').join('')+'</ul>'+
-    '<h3>Formulario essenziale</h3><div class="formulaBox">'+th.f.join('<br>')+'</div>'+
+    '<h3>Formulario essenziale</h3><div class="formulaBox">'+th.f.join('<br>')+'</div>'+workedExampleHTML(L.gen)+
     '<h3>Metodo da professore</h3><p>'+th.m.charAt(0).toUpperCase()+th.m.slice(1)+'.</p>'+
     '<div class="trapBox">⚠️ <b>Trappola comune:</b> '+th.t+'.</div>';
   $('theoryGo').textContent=next?'Ho ripassato: inizia l’esame →':'Ho capito, grazie Marilù!';
@@ -2563,7 +2674,6 @@ function weakTopics(){
     .filter(x=>x.att>=4&&x.acc<0.75).sort((a,b)=>a.acc-b.acc);
 }
 function renderStats(){
-  renderStudyMap();
   const weak=weakTopics();
   $('statsAdvice').textContent=weak.length?
     'Concentriamoci su '+weak.slice(0,3).map(x=>x.l.name).join(', ')+': sono gli argomenti dove sbagliamo più spesso. Ripassiamo la teoria e poi gli errori, senza fretta e senza punizioni.':
@@ -2576,23 +2686,33 @@ function renderStats(){
 }
 function recordStats(q,ok){
   if(G&&G.mode==='test')return; /* il test iniziale non conta nelle statistiche */
-  if(!q||!q.gen)return;const s=save.stats[q.gen]=save.stats[q.gen]||{a:0,c:0};s.a++;if(ok)s.c++;
-  if(ok)clearNotStudied(q.gen); /* risposta giusta: l'argomento risulta studiato */
+  if(!q||!q.gen)return;const s=save.stats[q.gen]=save.stats[q.gen]||{a:0,c:0};s.a++;if(ok)s.c++;diaryAnswer(q,ok);
+  if(ok)clearNotStudied(q.gen,q.model); /* risposta giusta: quel tipo di domanda risulta studiato */
 }
 /* ---------- «Questo ancora non l'ho studiato» ----------
    Solo memoria e mappa: nessuna proposta forzata, decide l'utente quando studiare. */
 function notStudiedAllowed(){return !!G&&['percorso','allenamento','orale'].includes(G.mode)&&!G.answered;}
-function clearNotStudied(gen){
-  const e=save.notStudied&&save.notStudied[gen];
+function notStudiedKey(gen,model){return gen+'#'+(model===undefined||model===null?'generale':model);}
+function clearNotStudied(gen,model){
+  if(!save.notStudied)return;
+  if(model===undefined){ /* teoria completata: si cancella ogni tipo di quell'esame */
+    Object.values(save.notStudied).forEach(e=>{if(e.gen===gen&&e.active){e.active=false;e.cleared=todayKey();}});
+    return;
+  }
+  const e=save.notStudied[notStudiedKey(gen,model)];
   if(e&&e.active){e.active=false;e.cleared=todayKey();}
 }
 function markNotStudied(q){
   if(!q||!q.gen)return null;
   save.notStudied=save.notStudied||{};
-  const e=save.notStudied[q.gen]=save.notStudied[q.gen]||{count:0,active:false,level:0,last:null,cleared:null,sample:''};
+  const key=notStudiedKey(q.gen,q.model);
+  const e=save.notStudied[key]=save.notStudied[key]||{gen:q.gen,model:String(q.model===undefined?'generale':q.model),count:0,active:false,level:0,last:null,cleared:null,sample:''};
   e.count=(e.count||0)+1;e.active=true;e.level=q.level||e.level||0;e.last=todayKey();e.cleared=null;
-  e.sample=String(q.q||'').replace(/<[^>]*>/g,'').slice(0,140);
-  persist();return e;
+  e.sample=String(q.q||'').replace(/<[^>]*>/g,'').replace(/\d+([.,]\d+)?/g,'…').slice(0,140);
+  diaryNotStudied(q.gen);persist();return e;
+}
+function activeNotStudied(gen){
+  return Object.values(save.notStudied||{}).filter(e=>e.gen===gen&&e.active);
 }
 function replacementQuestion(oldQ){
   const used=new Set((G.qs||[]).map(x=>x.q));(G.skippedQs||[]).forEach(t=>used.add(t));
@@ -2604,14 +2724,23 @@ function replacementQuestion(oldQ){
       const cand=pool.find(x=>!used.has(x.q)||!usedKey.has(x.q+'|'+x.answer));
       if(cand&&(cand.q!==oldQ.q||cand.answer!==oldQ.answer))return cand;
     }
+    /* pool esaurito: almeno una domanda diversa da quella attuale */
+    for(let t=0;t<20;t++){
+      const pool=oralQuestions((oldQ.level||G.level)-1);
+      const cand=pool.find(x=>x.q!==oldQ.q||x.answer!==oldQ.answer);
+      if(cand)return cand;
+    }
     return null;
   }
   const gens=GEN[oldQ.gen];if(!gens||!gens.length)return null;
+  let fallback=null;
   for(let t=0;t<80;t++){
-    const q=pick(gens)();q.gen=oldQ.gen;q.level=oldQ.level;
-    if(!used.has(q.q))return q;
+    const q=genQuestion(oldQ.gen,oldQ.level);
+    if(used.has(q.q))continue;
+    if(q.model!==oldQ.model)return q; /* preferisci un altro tipo di domanda */
+    if(!fallback)fallback=q;
   }
-  return null;
+  return fallback;
 }
 function notStudiedSkip(){
   if(!notStudiedAllowed())return;
@@ -2625,12 +2754,13 @@ function notStudiedSkip(){
   beep(660,.12);
   renderQ();
   const L=LEVELS[(q.level||1)-1];
-  $('coachText').textContent='Va bene, nessun problema! 📚 Ho segnato «'+(L?L.name:q.gen)+'» tra le cose ancora da studiare: lo ritrovi nella mappa «Cosa ho studiato / cosa no». Quando vuoi tu lo studiamo insieme. Intanto ecco un’altra domanda.';
+  $('coachText').textContent='Va bene, nessun problema! 📚 Ho segnato questo tipo di domanda di «'+(L?L.name:q.gen)+'» tra le cose ancora da studiare: lo ritrovi in «Cosa ho studiato». Può ricomparire: se non l’hai ancora studiato, lo segni di nuovo. Quando vuoi tu lo studiamo insieme. Intanto ecco un’altra domanda.';
 }
 function topicStudyState(l,i){
-  const n=i+1,s=save.stats[l.gen]||{a:0,c:0},e=(save.notStudied||{})[l.gen];
+  const n=i+1,s=save.stats[l.gen]||{a:0,c:0};
   const acc=s.a?s.c/s.a:null;
-  if(e&&e.active)return{key:'todo',badge:'📚 Ancora da studiare',detail:'Segnato '+(e.count===1?'1 volta':e.count+' volte')+(e.last?' · ultima il '+e.last.split('-').reverse().join('/'):'')};
+  const marked=activeNotStudied(l.gen);
+  if(marked.length)return{key:'todo',badge:'📚 Ancora da studiare ('+marked.length+(marked.length===1?' tipo di domanda)':' tipi di domanda)'),detail:'',marked:marked};
   if(s.a>=4&&acc<0.6)return{key:'fragile',badge:'🌿 Fragile, da rinforzare',detail:Math.round(acc*100)+'% di risposte giuste ('+s.c+'/'+s.a+')'};
   if(save.theorySeen[n]||s.a>0||save.grades[n])return{key:'done',badge:'✅ Studiato',detail:(save.theorySeen[n]?'Teoria letta':'')+(s.a?((save.theorySeen[n]?' · ':'')+s.c+'/'+s.a+' risposte giuste'):'')};
   return{key:'none',badge:'○ Non ancora iniziato',detail:'Quando vuoi, parti dalla teoria'};
@@ -2642,11 +2772,16 @@ function renderStudyMap(){
   LEVELS.forEach((l,i)=>{
     const st=topicStudyState(l,i);counts[st.key]++;
     const row=document.createElement('div');row.className='studyMapRow';
-    row.innerHTML='<div class="smMain"><b>'+(i+1)+'. '+l.name+'</b><br><span class="studyBadge '+st.key+'">'+st.badge+'</span><br><small>'+st.detail+'</small></div>';
+    let typesHtml='';
+    if(st.marked&&st.marked.length){
+      typesHtml='<ul style="margin:6px 0 0;padding-left:18px">'+st.marked.map(e=>
+        '<li><small>«'+String(e.sample||'tipo di domanda').replace(/</g,'&lt;')+'» · segnato '+(e.count===1?'1 volta':e.count+' volte')+(e.last?' · ultima il '+e.last.split('-').reverse().join('/'):'')+'</small></li>').join('')+'</ul>';
+    }
+    row.innerHTML='<div class="smMain"><b>'+(i+1)+'. '+l.name+'</b><br><span class="studyBadge '+st.key+'">'+st.badge+'</span>'+(st.detail?'<br><small>'+st.detail+'</small>':'')+typesHtml+'</div>';
     if(st.key==='todo'||st.key==='fragile'||st.key==='none'){
       const b=document.createElement('button');b.className='btn ghost small';b.textContent='📚 Teoria';
       b.setAttribute('aria-label','Studia la teoria di '+l.name+' quando vuoi');
-      b.onclick=()=>showTheory(i+1,null,'stats');
+      b.onclick=()=>showTheory(i+1,null,'studied');
       row.appendChild(b);
     }
     box.appendChild(row);
@@ -2679,8 +2814,8 @@ function startReview(){
 function startSim(){
   const idx=parseInt($('simTopic').value,10)||0;const L=LEVELS[idx];
   const qs=[];let guard=0;
-  while(qs.length<12&&guard<400){guard++;const q=pick(GEN[L.gen])();q.gen=L.gen;q.level=idx+1;if(!qs.some(x=>x.q===q.q))qs.push(q);}
-  while(qs.length<12){const q=pick(GEN[L.gen])();q.gen=L.gen;q.level=idx+1;qs.push(q);}
+  while(qs.length<12&&guard<400){guard++;const q=genQuestion(L.gen,idx+1);if(!qs.some(x=>x.q===q.q))qs.push(q);}
+  while(qs.length<12){qs.push(genQuestion(L.gen,idx+1));}
   G={mode:'simulazione',level:idx+1,L:L,qs:qs,i:0,total:12,lives:Infinity,score:0,streak:0,correct:0,answeredCount:0,mistakes:[],examLog:[],answered:false,hintUsed:false,timeLeft:1200,totalTime:1200,mult:1};
   show('game');renderQ();
 }
@@ -2694,6 +2829,7 @@ function finishExam(){
   }
   persist();
   const gr=gradeFor(G.correct,G.total);
+  diaryExam('Simulazione',G.L.name,gr.label,G.correct,G.total);persist();
   $('resTitle').textContent='📝 Simulazione d’esame · '+G.L.name;
   showGradeStamp(gr);
   $('resStars').innerHTML='';
@@ -2752,16 +2888,16 @@ function oralQuestions(idx){
   const L=LEVELS[idx],th=THEORY[L.gen],pool=[];
   const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
   const others=LEVELS.filter(x=>x.gen!==L.gen&&x.gen!=='finale'&&x.gen!=='finaleAssoluta');
-  function recognition(stem,correct,candidates,expl){
+  function recognition(stem,correct,candidates,expl,model){
     const seen=new Set([correct]);const opts=[correct];
     for(const c of shuffle(candidates.slice())){
       if(opts.length>=4)break;
       if(c&&!seen.has(c)){seen.add(c);opts.push(c);}}
     if(opts.length<4)return;
-    pool.push({type:'mc',q:stem,options:shuffle(opts),answer:correct,expl:expl,hint:'',gen:L.gen,level:idx+1});
+    pool.push({type:'mc',q:stem,options:shuffle(opts),answer:correct,expl:expl,hint:'',gen:L.gen,level:idx+1,model:model||'orale'});
   }
-  th.o.forEach(o=>pool.push({type:'mc',q:'🎤 '+o[0],options:shuffle([o[1]].concat(o[2])),answer:o[1],
-    expl:'Risposta da orale: <b>'+o[1]+'</b>. '+th.p.join(' '),hint:'',gen:L.gen,level:idx+1}));
+  th.o.forEach((o,oi)=>pool.push({type:'mc',q:'🎤 '+o[0],options:shuffle([o[1]].concat(o[2])),answer:o[1],
+    expl:'Risposta da orale: <b>'+o[1]+'</b>. '+th.p.join(' '),hint:'',gen:L.gen,level:idx+1,model:'orale-def'+oi}));
   const steps=th.pr,correctSeq=steps.join(' → ');
   /* varianti certamente sbagliate: inverso e rotazioni (mai scambi di passi indipendenti) */
   const variants=[steps.slice().reverse().join(' → '),
@@ -2769,28 +2905,28 @@ function oralQuestions(idx){
     [steps[1],steps[2],steps[3],steps[0]].join(' → ')];
   pool.push({type:'mc',q:'🎤 Secondo il metodo di Marilù per '+L.name+', in che ordine vanno i passaggi?',
     options:shuffle([correctSeq].concat(variants)),answer:correctSeq,
-    expl:'Ordine del metodo di Marilù: <b>'+correctSeq+'</b>. All’orale conta raccontare il filo logico, non solo il risultato.',hint:'',gen:L.gen,level:idx+1});
+    expl:'Ordine del metodo di Marilù: <b>'+correctSeq+'</b>. All’orale conta raccontare il filo logico, non solo il risultato.',hint:'',gen:L.gen,level:idx+1,model:'orale-passaggi'});
   const ownFormulas=new Set(th.f);
   const otherFormulas=[];
   others.forEach(x=>THEORY[x.gen].f.forEach(f=>{if(!ownFormulas.has(f))otherFormulas.push(f);}));
   const f=pick(th.f);
   recognition('🎤 Quale formula è nel formulario di '+L.name+'?',f,otherFormulas,
-    'Nel formulario di '+L.name+' c’è: <b>'+f+'</b>. Le altre sono di altri esami: all’orale Marilù vuole sentirti dire anche quando si usa.');
+    'Nel formulario di '+L.name+' c’è: <b>'+f+'</b>. Le altre sono di altri esami: all’orale Marilù vuole sentirti dire anche quando si usa.','orale-formula');
   const ownPoints=new Set(th.p);
   const otherPoints=[];
   others.forEach(x=>THEORY[x.gen].p.forEach(p=>{if(!ownPoints.has(p))otherPoints.push(p);}));
   const point=pick(th.p);
   recognition('🎤 Quale affermazione è nella scheda di '+L.name+'?',point,otherPoints,
-    'Nella scheda di '+L.name+' c’è: <b>'+point+'</b>');
+    'Nella scheda di '+L.name+' c’è: <b>'+point+'</b>','orale-scheda');
   const f2=pick(th.f.filter(x=>x!==f));
   if(f2)recognition('🎤 Quale altra formula è nel formulario di '+L.name+'?',f2,otherFormulas,
-    'Anche questa è nel formulario di '+L.name+': <b>'+f2+'</b>.');
+    'Anche questa è nel formulario di '+L.name+': <b>'+f2+'</b>.','orale-formula');
   recognition('🎤 Secondo la scheda di '+L.name+', qual è il metodo giusto per affrontare questi problemi?',
     cap(th.m),others.map(x=>cap(THEORY[x.gen].m)).filter(m=>m!==cap(th.m)),
-    'Metodo della scheda di '+L.name+': <b>'+th.m+'</b>. All’orale racconta prima la strategia, poi i calcoli.');
+    'Metodo della scheda di '+L.name+': <b>'+th.m+'</b>. All’orale racconta prima la strategia, poi i calcoli.','orale-metodo');
   recognition('🎤 Secondo la scheda di '+L.name+', quale trappola devi assolutamente evitare?',
     cap(th.t),others.map(x=>cap(THEORY[x.gen].t)).filter(x=>x!==cap(th.t)),
-    'Trappola segnalata nella scheda di '+L.name+': <b>'+th.t+'</b>. Dirla all’orale mostra maturità.');
+    'Trappola segnalata nella scheda di '+L.name+': <b>'+th.t+'</b>. Dirla all’orale mostra maturità.','orale-trappola');
   const seenQ=new Set();
   return shuffle(pool.filter(q=>!seenQ.has(q.q)&&seenQ.add(q.q))).slice(0,8);
 }
@@ -2814,7 +2950,7 @@ const PLACEMENT_DIALOGUE=[
  'Matematica superiore: algebra astratta, gruppi e teorema di Lagrange.',
  'Ultima domanda, la più difficile: topologia. Comunque vada, sono fiera di te!'];
 function startPlacement(){
-  const qs=PLACEMENT_LEVELS.map(n=>{const L=LEVELS[n-1];const q=pick(GEN[L.gen])();q.gen=L.gen;q.level=n;return q;});
+  const qs=PLACEMENT_LEVELS.map(n=>genQuestion(LEVELS[n-1].gen,n));
   G={mode:'test',level:0,L:{name:'Test iniziale',tier:'Dieci domande miste',time:0},qs:qs,i:0,total:qs.length,lives:Infinity,
      score:0,streak:0,correct:0,answeredCount:0,mistakes:[],answered:false,hintUsed:false,timeLeft:0,mult:1,log:[]};
   show('game');renderQ();
@@ -2877,7 +3013,7 @@ function renderDaily(){
   const weak=weakTopics();
   const plan=save.plan;
   const todayDone=save.history[todayKey()]||0;
-  const goal=(plan&&plan.goal)||suggestedGoal();
+  const goal=save.dailyGoal||20;
   let msg='',label='Inizia con Marilù →';
   dailyAction=null;
   if(!save.placementDone&&!save.placementSkipped&&passedExams()===0&&save.solved===0){
@@ -2920,7 +3056,7 @@ function renderDaily(){
       label='⚡ Sfida Rapida →';dailyAction=startBlitz;
     }
   }
-  txt.innerHTML=msg;btn.textContent=label;
+  txt.innerHTML=msg;btn.textContent=label;renderDailyGoal();
 }
 
 /* piano di studio e costanza */
@@ -2994,7 +3130,67 @@ const DIARY=[
 {need:32,t:'Matematica Superiore',x:'Topologia, omeomorfismi, omotopie e cammini: la matematica più bella. Una tazza è una ciambella e io quasi una laureata.'},
 {need:38,t:'Vigilia dell’ultimo esame',x:'Domani l’Arena Finale Assoluta. Ricordo la prima frazione, il primo voto sul libretto. Qualunque cosa accada, ce l’abbiamo fatta insieme.'},
 {need:39,t:'Esami finiti: manca la tesi',x:'Libretto completo, 39 esami superati. Ora scelgo la tesi e la discuto davanti alla commissione: poi tocco in testa, corona d’alloro e torno in quest’aula da professoressa.'}];
+
+/* ---------- diario di studio personale + obiettivo giornaliero ---------- */
+function diaryToday(){
+  save.studyDiary=save.studyDiary||{};
+  const k=todayKey();
+  return save.studyDiary[k]=save.studyDiary[k]||{answered:0,correct:0,theory:{},topics:{},notStudied:{},exams:[]};
+}
+function diaryAnswer(q,ok){
+  const d=diaryToday();d.answered++;if(ok)d.correct++;
+  if(q&&q.gen)d.topics[q.gen]=(d.topics[q.gen]||0)+1;
+}
+function diaryTheory(gen){const d=diaryToday();d.theory[gen]=(d.theory[gen]||0)+1;}
+function diaryNotStudied(gen){const d=diaryToday();d.notStudied[gen]=(d.notStudied[gen]||0)+1;}
+function diaryExam(kind,name,gradeLabel,correct,total){
+  const d=diaryToday();
+  d.exams.push({kind:kind,name:name,grade:gradeLabel,correct:correct,total:total});
+  if(d.exams.length>20)d.exams=d.exams.slice(-20);
+}
+function genName(gen){const l=LEVELS.find(x=>x.gen===gen);return l?l.name:gen;}
+function italianDate(key){
+  const d=new Date(key+'T12:00:00');
+  return d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+}
+function renderStudyDiary(){
+  const sum=$('studyDiarySummary'),box=$('studyDiaryRows');if(!sum||!box)return;
+  const days=Object.keys(save.studyDiary||{}).sort().reverse();
+  let totA=0,totC=0,last7=0;const weekAgo=new Date();weekAgo.setDate(weekAgo.getDate()-6);
+  days.forEach(k=>{const e=save.studyDiary[k];totA+=e.answered||0;totC+=e.correct||0;
+    if(new Date(k+'T12:00:00')>=new Date(todayKey(weekAgo)+'T12:00:00'))last7+=e.answered||0;});
+  sum.innerHTML='<p style="line-height:1.55">Finora: <b>'+totA+' domande</b> ('+totC+' giuste) in <b>'+days.length+(days.length===1?' giorno':' giorni')+'</b> di studio · ultimi 7 giorni: <b>'+last7+' domande</b> · serie attuale: <b>'+studyStreak()+(studyStreak()===1?' giorno':' giorni')+'</b>. Obiettivo di oggi: <b>'+(save.history[todayKey()]||0)+'/'+save.dailyGoal+'</b>'+((save.history[todayKey()]||0)>=save.dailyGoal?' ✅ raggiunto, bravissima/o!':' — senza fretta e senza punizioni, conta la costanza. 🌿')+'</p>';
+  if(!days.length){box.innerHTML='<p>Ancora nessuna giornata registrata: rispondi alla prima domanda e Marilù inizierà a scrivere qui il tuo diario. 📓</p>';return;}
+  box.innerHTML=days.map(k=>{
+    const e=save.studyDiary[k];
+    const theory=Object.keys(e.theory||{}).map(g=>genName(g)).join(', ');
+    const topics=Object.keys(e.topics||{}).map(g=>genName(g)+' ('+e.topics[g]+')').join(', ');
+    const ns=Object.keys(e.notStudied||{}).map(g=>genName(g)+' ×'+e.notStudied[g]).join(', ');
+    const exams=(e.exams||[]).map(x=>x.kind+' '+x.name+': <b>'+x.grade+'</b> ('+x.correct+'/'+x.total+')').join('<br>');
+    const goalNote=(e.answered||0)>=save.dailyGoal?' · 🎯 obiettivo raggiunto':'';
+    return '<div class="theoryCard"><h3 style="text-transform:capitalize">📅 '+italianDate(k)+'</h3>'+
+      '<p style="line-height:1.6">Domande: <b>'+(e.answered||0)+'</b> · giuste: <b>'+(e.correct||0)+'</b>'+goalNote+
+      (topics?'<br>Argomenti: '+topics:'')+
+      (theory?'<br>📚 Teoria studiata: '+theory:'')+
+      (exams?'<br>🎓 '+exams:'')+
+      (ns?'<br>📚 Segnati «ancora non studiato»: '+ns:'')+'</p></div>';
+  }).join('');
+}
+function renderDailyGoal(){
+  const box=$('dailyGoalBox');if(!box)return;
+  const done=save.history[todayKey()]||0,goal=save.dailyGoal||20;
+  const reached=done>=goal;
+  box.innerHTML='<b>🎯 Obiettivo di oggi: '+done+'/'+goal+' domande</b> '+
+    (reached?'✅ <b>Raggiunto!</b> Marilù è fiera di te. 🎉':'🌿 Marilù lo tiene d’occhio con te, senza punizioni se non ci arrivi.')+
+    '<div class="masteryBar" style="margin:8px 0"><i style="width:'+Math.min(100,goal?done/goal*100:0)+'%"></i></div>'+
+    '<span>Obiettivo giornaliero: </span>'+[10,20,30].map(n=>
+      '<button class="btn ghost small" data-goal="'+n+'" style="min-height:44px;margin:2px;'+(n===goal?'outline:3px solid #0f7a5c;font-weight:700':'')+'" aria-pressed="'+(n===goal)+'">'+n+'</button>').join('');
+  box.querySelectorAll('[data-goal]').forEach(b=>{b.onclick=()=>{
+    save.dailyGoal=parseInt(b.getAttribute('data-goal'),10)||20;persist();renderDailyGoal();beep(660,.1);};});
+}
+
 function renderDiary(){
+  renderStudyDiary();
   $('diaryQuote').textContent=dailyQuote();
   $('diaryRows').innerHTML=DIARY.map(d=>{const un=passedCount()>=d.need;
     return '<div class="theoryCard" style="'+(un?'':'opacity:.55')+'"><h3>'+(un?'📓 ':'🔒 ')+d.t+'</h3><p>'+(un?d.x:'Si sblocca superando '+d.need+' esami. Marilù lo sta ancora vivendo…')+'</p></div>';}).join('');
@@ -3122,7 +3318,7 @@ function thesisQuestions(t){
   const qs=pool.slice(0,8);
   let guard=0;
   while(qs.length<10&&guard<200){guard++;const gen=pick(t.gens);const idx=LEVELS.findIndex(l=>l.gen===gen);
-    const q=pick(GEN[gen])();q.gen=gen;q.level=idx+1;q.q='📜 Commissione: '+q.q;
+    const q=genQuestion(gen,idx+1);q.q='📜 Commissione: '+q.q;
     if(!qs.some(x=>x.q===q.q))qs.push(q);}
   return shuffle(qs);
 }
@@ -3202,7 +3398,7 @@ function startResearch(){
   if(!postgradUnlocked()){if($('researchDesc'))$('researchDesc').innerHTML='🔒 Prima la laurea: supera i 39 esami e discuti la tesi, poi arrivano gli esami impossibili da ricercatrice.';return;}
   const qs=[];let guard=0;
   while(qs.length<10&&guard<400){guard++;const gen=pick(HARD_GENS);const idx=LEVELS.findIndex(l=>l.gen===gen);
-    const q=pick(GEN[gen])();q.gen=gen;q.level=idx+1;if(!qs.some(x=>x.q===q.q))qs.push(q);}
+    const q=genQuestion(gen,idx+1);if(!qs.some(x=>x.q===q.q))qs.push(q);}
   G={mode:'ricerca',level:39,L:{name:'Esame impossibile da ricercatrice',tier:'Post-laurea · Ricerca extra-difficile',gen:'finaleAssoluta',time:60},
      qs:qs,i:0,total:10,lives:Infinity,score:0,streak:0,correct:0,answeredCount:0,
      mistakes:[],answered:false,hintUsed:false,timeLeft:0,mult:1};
@@ -3245,6 +3441,7 @@ function showGraduation(){
   $('modesLibretto').onclick=()=>openLibretto('modes');$('homeLibretto').onclick=()=>openLibretto('home');
   $('modesStudy').onclick=()=>openStudy('modes');$('homeStudy').onclick=()=>openStudy('home');
   $('modesErrors').onclick=startReview;$('modesStats').onclick=()=>openStats('modes');
+  $('modesStudied').onclick=()=>{renderStudyMap();show('studied');};$('studiedBack').onclick=()=>show('modes');
   $('modesPlan').onclick=()=>openPlan('modes');
   $('libExport').onclick=downloadLibretto;$('libCopy').onclick=copyLibretto;
   $('saveExport').onclick=()=>{
@@ -3272,7 +3469,7 @@ function showGraduation(){
   $('statsBack').onclick=()=>show(navFrom);$('statsErrors').onclick=startReview;
   $('formulaSearch').addEventListener('input',renderFormulario);
   $('formulaTopic').addEventListener('change',renderFormulario);
-  $('theoryGo').onclick=()=>{const n=theoryNext;theoryNext=null;if(theoryExamN){save.theorySeen[theoryExamN]=1;clearNotStudied(LEVELS[theoryExamN-1].gen);theoryExamN=null;persist();}if(n)n();else{show(theoryFrom);if(theoryFrom==='stats')renderStats();}};
+  $('theoryGo').onclick=()=>{const n=theoryNext;theoryNext=null;if(theoryExamN){save.theorySeen[theoryExamN]=1;diaryTheory(LEVELS[theoryExamN-1].gen);clearNotStudied(LEVELS[theoryExamN-1].gen);theoryExamN=null;persist();}if(n)n();else{show(theoryFrom);if(theoryFrom==='studied')renderStudyMap();}};
   $('theoryBack').onclick=()=>{theoryNext=null;theoryExamN=null;show(theoryFrom);}; /* tornare indietro non segna la scheda come letta */
   $('planBack').onclick=()=>show(navFrom);
   $('planSave').onclick=()=>{
