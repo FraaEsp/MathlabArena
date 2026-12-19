@@ -35,7 +35,7 @@ Ogni livello è un vero esame universitario, da sostenere a scelta **breve (10 d
 - E poi la matematica superiore: **algebra astratta, teoria di Galois, analisi complessa, topologia generale, omeomorfismi e invarianti, omotopie e cammini**, geometria differenziale, analisi funzionale e misura, EDP, teoria dei numeri e grafi, analisi numerica e sistemi dinamici
 - Ogni esame vale **4 CFU** (39 esami = 156 CFU) più **24 CFU di tesi**: totale **180 CFU** come una laurea vera; i vecchi salvataggi vengono migrati automaticamente per nome esame
 - Problemi **generati sempre nuovi** a ogni partita: le risposte si calcolano, non si imparano a memoria
-- Formato misto: **risposta multipla e risposta numerica**
+- Formato misto: **risposta multipla e risposta numerica**, con **tastiera matematica nel gioco** (meno, virgola, frazioni, √, π, potenze con ^, parentesi) e anteprima del valore: niente più limiti della tastiera del telefono
 
 ### 🎯 Studio vero, non solo gioco
 - **Test iniziale**: Marilù capisce il tuo livello e ti fa partire dall'esame giusto, senza voti finti sul libretto

@@ -818,6 +818,21 @@ input,select,textarea{font-size:16px!important}
  #game .gameActions .btn.small{flex:1 1 29%;font-size:14px;padding:8px 4px}
 }
 @media(prefers-reduced-motion:reduce){#game .feedback,#game .chalkLine{animation:none}}
+/* ===== TASTIERA MATEMATICA IN-GAME (telefono) ===== */
+#game .numrow{flex-direction:column;align-items:stretch;gap:10px}
+.numDisplayWrap{display:flex;flex-direction:column;gap:4px}
+#numInput{width:100%;box-sizing:border-box;text-align:center;font-size:26px;min-height:60px}
+#numPreview{min-height:24px;text-align:center;font-size:17px;font-weight:700;color:#0f5c46}
+.mathPad{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.mathPad button{min-height:52px;border-radius:14px;border:2px solid #c98a3d;background:#fff;font-family:inherit;font-size:20px;font-weight:700;color:#3a2a12;cursor:pointer;box-shadow:0 4px 0 rgba(90,58,20,.45);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.mathPad button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(90,58,20,.45)}
+.mathPad button.op{background:linear-gradient(180deg,#ffe29a,#f2a93b)}
+.mathPad button.fn{background:linear-gradient(180deg,#dff3ec,#a8dcc8);border-color:#2a9d8f}
+.mathPad button.del{background:linear-gradient(180deg,#ffd9d2,#f4a261);border-color:#c96f4a}
+.mathPad button:disabled{opacity:.45}
+#numSubmit{width:100%;min-height:58px;font-size:19px}
+@media(max-width:640px){.mathPad{gap:6px}.mathPad button{min-height:50px;font-size:19px;padding:2px}}
+
 </style>
 </head>
 <body>
@@ -1194,7 +1209,7 @@ input,select,textarea{font-size:16px!important}
 <li>Per superare l’esame serve almeno il <b>60% di risposte giuste</b> (voto 18); con il 100% arriva il <b>30 e lode</b>. Niente punti e niente stelle: contano solo <b>voto e libretto</b>.</li>
 <li>Se sei bloccato, tocca <b>«Aiutami, Marilù»</b>: prima un piccolo suggerimento con l’idea o il teorema giusto, poi un aiuto più grande col primo passo, infine ti guida passo passo. Gli aiutini sono <b>sempre gratuiti</b>, senza costi né punizioni. Nella simulazione d’esame, come allo scritto vero, niente aiuti.</li>
 <li>Dopo ogni risposta trovi la <b>soluzione spiegata passo passo</b>: è così che si prepara un esame.</li>
-<li>Nei problemi numerici puoi usare la virgola decimale, per esempio 3,14.</li>
+<li>Nei problemi numerici usa la <b>tastiera matematica</b> nel gioco: meno, virgola, frazioni, √, π, potenze con ^ (per esempio 3^2) e parentesi. Sotto vedi subito il valore della tua espressione.</li>
 <li>Ogni esame è un vero <b>esame universitario</b>: il voto va da <b>18 a 30 e lode</b> e finisce sul <b>libretto di Marilù</b>, con media e crediti CFU verso la laurea.</li>
 <li>Prima di ogni esame trovi la <b>scheda di teoria</b> di Marilù; il <b>formulario</b> è cercabile e gli <b>errori</b> tornano con la ripetizione spaziata.</li>
 <li>La <b>simulazione d'esame</b> è come un vero scritto: 12 problemi, 20 minuti, niente aiuti, correzione completa alla fine. Il timer resta solo lì e nella <b>Sfida Rapida</b> da 60 secondi: esami normali, allenamento e orale sono senza timer.</li>
@@ -1222,8 +1237,12 @@ input,select,textarea{font-size:16px!important}
 <p class="question" id="qText"></p>
 <div class="options" id="qOptions"></div>
 <div class="numrow hidden" id="qNumeric">
-<input id="numInput" inputmode="decimal" autocomplete="off" placeholder="Scrivi la risposta">
-<button class="btn" id="numSubmit">Rispondi</button>
+<div class="numDisplayWrap">
+<input id="numInput" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Tocca i tasti: es. −1, 3^2, √16, 1/2" aria-label="Risposta numerica">
+<div id="numPreview" aria-live="polite"></div>
+</div>
+<div class="mathPad" id="mathPad" role="group" aria-label="Tastiera matematica"></div>
+<button class="btn" id="numSubmit">✓ Conferma risposta</button>
 </div>
 <div class="hintbox hidden" id="hintBox" aria-live="polite"></div>
 <div class="feedback hidden" id="feedback"></div>
@@ -1850,8 +1869,7 @@ function renderQ(){
     q.options.forEach((o,oi)=>{const b=document.createElement('button');b.className='opt';b.style.setProperty('--d',oi);b.innerHTML=o;b.onclick=()=>answer(o,b);box.appendChild(b);});
   }else{
     box.classList.add('hidden');$('qNumeric').classList.remove('hidden');
-    $('numInput').value='';$('numInput').disabled=false;$('numSubmit').disabled=false;
-    setTimeout(()=>{try{$('numInput').focus();}catch(e){}},60);
+    $('numInput').value='';$('numInput').disabled=false;$('numSubmit').disabled=false;updateNumPreview();setMathPadEnabled(true);
   }
   if(G.mode==='simulazione'||G.mode==='rapida')startTimer();else{clearInterval(timerInt);$('hudTimer').textContent='∞';}
   try{requestAnimationFrame(()=>{const gp=document.querySelector('#game .panel');if(gp&&!$('game').classList.contains('hidden'))window.scrollTo({top:Math.max(0,gp.getBoundingClientRect().top+window.scrollY-8),behavior:'auto'});});}catch(e){}
@@ -1886,7 +1904,7 @@ function answer(given,btn,timeout){
   if(G.mode==='simulazione'){
     let okSim=false;
     if(!timeout&&given!==null){if(q.type==='mc')okSim=(given===q.answer);
-      else{const v=parseFloat(String(given).replace(',','.').replace('−','-'));okSim=isFinite(v)&&Math.abs(v-q.answer)<=q.tol;}}
+      else{const v=evalMathExpr(given);okSim=isFinite(v)&&Math.abs(v-q.answer)<=q.tol;}}
     if(okSim)G.correct++;else bankMistake(q);
     recordStats(q,okSim);dailyCount();
     G.examLog.push({q:q.q,ok:okSim,answer:q.type==='mc'?q.answer:fmt(q.answer),expl:q.expl,gen:q.gen,level:q.level});
@@ -1896,12 +1914,12 @@ function answer(given,btn,timeout){
   }
   if(!timeout&&given!==null){
     if(q.type==='mc')ok=(given===q.answer);
-    else{const v=parseFloat(String(given).replace(',','.').replace('−','-'));ok=isFinite(v)&&Math.abs(v-q.answer)<=q.tol;}
+    else{const v=evalMathExpr(given);ok=isFinite(v)&&Math.abs(v-q.answer)<=q.tol;}
   }
   recordStats(q,ok);dailyCount();if(G.mode==='test'&&G.log)G.log.push({level:q.level,ok:ok});
   document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.innerHTML===q.answer){b.classList.add('correct');b.innerHTML+='<span class="check">✓</span>';}});
   if(btn&&!ok)btn.classList.add('wrong');
-  $('numInput').disabled=true;$('numSubmit').disabled=true;try{$('numInput').blur();}catch(e){}$('hintBtn').classList.add('hidden');$('game').classList.add('answered');
+  $('numInput').disabled=true;$('numSubmit').disabled=true;setMathPadEnabled(false);try{$('numInput').blur();}catch(e){}$('hintBtn').classList.add('hidden');$('game').classList.add('answered');
   const fb=$('feedback');fb.classList.remove('hidden');
   if(ok){
     G.correct++;G.streak++;save.solved++;
@@ -1929,6 +1947,89 @@ function answer(given,btn,timeout){
   persist();
   try{requestAnimationFrame(()=>{setTimeout(()=>{const fb2=$('feedback');if(fb2)window.scrollTo({top:Math.max(0,fb2.getBoundingClientRect().top+window.scrollY-10),behavior:'smooth'});const nb=$('nextBtn');if(nb)nb.focus({preventScroll:true});},60);});}catch(e){}
 }
+
+/* ===== Tastiera matematica + parser sicuro (niente eval) =====
+   Accetta: −1, -2,5, 3^2, 2^-1, √16, sqrt(16), 1/2, π, e, (2+3)^2, 50%, ∞, moltiplicazione implicita 2π. */
+function evalMathExpr(src){
+  if(src===null||src===undefined)return NaN;
+  let str=String(src).trim().toLowerCase();
+  if(!str)return NaN;
+  str=str.replace(/−/g,'-').replace(/×/g,'*').replace(/÷/g,'/').replace(/²/g,'^2').replace(/³/g,'^3')
+         .replace(/√\s*\(/g,'sqrt(').replace(/√/g,'sqrt').replace(/π/g,'pi').replace(/∞/g,'inf');
+  const toks=[];let i=0;
+  while(i<str.length){
+    const c=str[i];
+    if(c===' '||c==='\t'){i++;continue;}
+    if(/[0-9]/.test(c)||((c===','||c==='.')&&/[0-9]/.test(str[i+1]||''))){
+      let j=i,seenSep=false;
+      while(j<str.length&&(/[0-9]/.test(str[j])||((str[j]===','||str[j]==='.')&&!seenSep))){if(str[j]===','||str[j]==='.')seenSep=true;j++;}
+      toks.push({t:'num',v:parseFloat(str.slice(i,j).replace(',','.'))});i=j;continue;
+    }
+    if(str.startsWith('sqrt',i)){toks.push({t:'sqrt'});i+=4;continue;}
+    if(str.startsWith('pi',i)){toks.push({t:'num',v:Math.PI});i+=2;continue;}
+    if(str.startsWith('inf',i)){toks.push({t:'num',v:Infinity});i+=3;continue;}
+    if(c==='e'){toks.push({t:'num',v:Math.E});i++;continue;}
+    if('+-*/^()%'.includes(c)){toks.push({t:c});i++;continue;}
+    return NaN;
+  }
+  let pos=0;const peek=()=>toks[pos],next=()=>toks[pos++];
+  function parseExpr(){let v=parseTerm();while(peek()&&(peek().t==='+'||peek().t==='-')){const op=next().t,r=parseTerm();v=op==='+'?v+r:v-r;}return v;}
+  function parseTerm(){let v=parseFactor();
+    while(peek()){const t=peek().t;
+      if(t==='*'||t==='/'){next();const r=parseFactor();v=t==='*'?v*r:v/r;}
+      else if(t==='num'||t==='('||t==='sqrt'){v=v*parseFactor();} /* implicita: 2π, 2(3), 3√4 */
+      else break;}
+    return v;}
+  function parseFactor(){ /* potenza, associativa a destra; meno unario */
+    if(peek()&&peek().t==='-'){next();return -parseFactor();}
+    if(peek()&&peek().t==='+'){next();return parseFactor();}
+    let v=parsePostfix();
+    if(peek()&&peek().t==='^'){next();v=Math.pow(v,parseFactor());}
+    return v;}
+  function parsePostfix(){let v=parsePrimary();while(peek()&&peek().t==='%'){next();v=v/100;}return v;}
+  function parsePrimary(){
+    const tk=next();if(!tk)throw 0;
+    if(tk.t==='num')return tk.v;
+    if(tk.t==='sqrt'){return Math.sqrt(parseFactor());}
+    if(tk.t==='('){const v=parseExpr();const close=next();if(!close||close.t!==')')throw 0;return v;}
+    throw 0;}
+  try{const v=parseExpr();if(pos!==toks.length)return NaN;return v;}catch(e){return NaN;}
+}
+function updateNumPreview(){
+  const el=$('numPreview');if(!el)return;
+  const raw=$('numInput').value.trim();
+  if(!raw){el.textContent='';return;}
+  const v=evalMathExpr(raw);
+  el.textContent=isFinite(v)?('= '+fmt(v)):(v===Infinity?'= ∞':v===-Infinity?'= −∞':'…');
+}
+function setMathPadEnabled(on){document.querySelectorAll('#mathPad button').forEach(b=>b.disabled=!on);}
+(function buildMathPad(){
+  const pad=$('mathPad');if(!pad)return;
+  const keys=[
+    ['7',''],['8',''],['9',''],['⌫','del'],['C','del'],
+    ['4',''],['5',''],['6',''],['−','op'],['÷','op'],
+    ['1',''],['2',''],['3',''],['+','op'],['×','op'],
+    ['0',''],[',',''],['^','fn'],['√','fn'],['x²','fn'],
+    ['π','fn'],['e','fn'],['(','fn'],[')','fn'],['%','fn'],
+    ['±','fn'],['∞','fn'],['/','op'],['.',''],['=','fn']];
+  const ins={ '−':'−','÷':'/','×':'*','√':'√(','x²':'^2','/':'/' };
+  keys.forEach(([label,cls])=>{
+    const b=document.createElement('button');b.type='button';b.textContent=label;if(cls)b.className=cls;
+    b.setAttribute('aria-label',label==='⌫'?'Cancella ultimo carattere':label==='C'?'Cancella tutto':label==='±'?'Cambia segno':'Tasto '+label);
+    b.onclick=()=>{
+      if($('numInput').disabled)return;
+      const inp=$('numInput');let v=inp.value;
+      if(label==='⌫')v=v.slice(0,-1);
+      else if(label==='C')v='';
+      else if(label==='±')v=v.startsWith('−')||v.startsWith('-')?v.slice(1):'−'+v;
+      else if(label==='='){updateNumPreview();return;}
+      else v+=(ins[label]!==undefined?ins[label]:label);
+      inp.value=v;updateNumPreview();beep(520,.04);
+    };
+    pad.appendChild(b);
+  });
+  $('numInput').addEventListener('input',updateNumPreview);
+})();
 $('numSubmit').onclick=()=>{const v=$('numInput').value.trim();if(v!=='')answer(v,null,false);};
 $('numInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('numSubmit').click();});
 /* Aiuti progressivi di Marilù: 1 idea/teorema, 2 primo passo, 3 guida passo passo.
