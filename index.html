@@ -403,6 +403,12 @@ body.grow-1 .decor1,body.grow-2 .decor1,body.grow-2 .decor2,body.grow-3 .decor1,
 .searchRow{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
 .searchRow input,.searchRow select{flex:1;min-width:170px;background:#fff;color:#3a2a12;border:3px solid #2a9d8f;border-radius:14px;padding:12px;font-family:inherit;font-size:16px;min-height:50px}
 .statRow{margin:12px 0}
+.studyMapRow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border:2px solid #d8c9a3;border-radius:14px;padding:10px 12px;margin:10px 0;background:#fffdf4;line-height:1.4}
+.studyMapRow .smMain{flex:1 1 220px;min-width:0}
+.studyBadge{display:inline-block;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;margin-top:4px}
+.studyBadge.done{background:#dff5e6;color:#0f5c46}.studyBadge.todo{background:#ffe9d6;color:#8a4b12}.studyBadge.fragile{background:#fff3c4;color:#7a5b00}.studyBadge.none{background:#eee;color:#666}
+.studyMapRow .btn.small{min-height:48px;flex:0 1 auto}
+#notStudiedBtn{flex:1 1 100%;min-height:48px}
 .statRow .lab{display:flex;justify-content:space-between;gap:8px;line-height:1.35}
 .masteryBar{height:14px;background:#e8d9b0;border:1px solid #c98a3d;border-radius:99px;overflow:hidden;margin-top:5px}
 .masteryBar i{display:block;height:100%;background:linear-gradient(90deg,#e4572e,#f2c14e,#35c48d);transition:width .7s ease}
@@ -1171,6 +1177,10 @@ input,select,textarea{font-size:16px!important}
 <section id="stats" class="hidden"><div class="panel">
 <h2>📊 Statistiche di studio</h2>
 <div class="storyBubble" style="margin-bottom:14px"><b>Marilù consiglia</b><span id="statsAdvice"></span></div>
+<h3>🗺️ Cosa ho studiato / cosa no</h3>
+<p style="line-height:1.55">Qui Marilù ricorda gli argomenti che hai segnato con <b>«Questo ancora non l’ho studiato»</b>. Nessuna fretta e nessuna proposta forzata: quando vuoi tu, tocca <b>Teoria</b> e li studiamo insieme.</p>
+<div id="studyMapSummary"></div><div id="studyMapRows"></div>
+<h3>📈 Padronanza per argomento</h3>
 <div id="statsRows"></div>
 <div class="row"><button class="btn" id="statsErrors">🔁 Ripassa gli errori</button><button class="btn ghost" id="statsBack">← Torna indietro</button></div>
 </div></section>
@@ -1227,6 +1237,7 @@ input,select,textarea{font-size:16px!important}
 <li>Per superare l’esame serve almeno il <b>60% di risposte giuste</b> (voto 18); con il 100% arriva il <b>30 e lode</b>. Niente punti e niente stelle: contano solo <b>voto e libretto</b>.</li>
 <li>Se sei bloccato, tocca <b>«Aiutami, Marilù»</b>: prima un piccolo suggerimento con l’idea o il teorema giusto, poi un aiuto più grande col primo passo, infine ti guida passo passo. Gli aiutini sono <b>sempre gratuiti</b>, senza costi né punizioni. Nella simulazione d’esame, come allo scritto vero, niente aiuti.</li>
 <li>Dopo ogni risposta trovi la <b>soluzione spiegata passo passo</b>: è così che si prepara un esame.</li>
+<li>Se in un esame, in allenamento o all’orale trovi qualcosa che <b>non hai ancora studiato</b>, tocca <b>«Questo ancora non l’ho studiato»</b>: arriva un’altra domanda, senza penalità e senza contarla sbagliata. Marilù lo ricorda nella mappa <b>«Cosa ho studiato / cosa no»</b> delle statistiche, e sei tu a decidere quando studiarlo. Nella simulazione e nella Sfida Rapida, come allo scritto vero, non c’è.</li>
 <li>Nei problemi numerici usa la <b>tastiera matematica</b> nel gioco: meno, virgola, frazioni, √, π, potenze con ^ (per esempio 3^2) e parentesi. Sotto vedi subito il valore della tua espressione.</li>
 <li>Ogni esame è un vero <b>esame universitario</b>: il voto va da <b>18 a 30 e lode</b> e finisce sul <b>libretto di Marilù</b>, con media e crediti CFU verso la laurea.</li>
 <li>Prima di ogni esame trovi la <b>scheda di teoria</b> di Marilù; il <b>formulario</b> è cercabile e gli <b>errori</b> tornano con la ripetizione spaziata.</li>
@@ -1265,7 +1276,7 @@ input,select,textarea{font-size:16px!important}
 <div class="hintbox hidden" id="hintBox" aria-live="polite"></div>
 <div class="feedback hidden" id="feedback"></div>
 <div class="row gameActions" id="gameActions">
-<button class="btn ghost small" id="hintBtn">💡 Aiutami, Marilù</button><button class="btn ghost small hidden" id="calcBtn">🧮 Calcolatrice</button><button class="btn ghost small" id="scratchBtn">✏️ Lavagna</button>
+<button class="btn ghost small" id="hintBtn">💡 Aiutami, Marilù</button><button class="btn ghost small hidden" id="calcBtn">🧮 Calcolatrice</button><button class="btn ghost small" id="scratchBtn">✏️ Lavagna</button><button class="btn ghost small hidden" id="notStudiedBtn">📚 Questo ancora non l’ho studiato</button>
 <button class="btn hidden" id="nextBtn">Avanti →</button>
 <button class="btn ghost small" id="quitBtn">Abbandona</button>
 </div>
@@ -1741,7 +1752,7 @@ const TIERS=[
 const LEVELS=[];TIERS.forEach(t=>t.levels.forEach(l=>LEVELS.push(Object.assign({tier:t.tier},l))));
 /* ---------- salvataggio ---------- */
 const SAVE_KEY='mathlab-arena-v1';
-function defaultSave(){return {unlocked:1,stars:{},best:{},solved:0,outfit:0,accessory:'none',music:false,seenStory:{},grades:{},stats:{},bank:[],theorySeen:{},history:{},plan:null,session:null,graduated:false,professor:false,symbols:{},mood:null,moodDate:null,placementDone:false,placementSkipped:false,placementLevel:null,placementDate:null,thesisTopic:null,thesisTitle:null,thesisGrade:null,thesisLode:false,thesisDate:null,gradCelebrated:false,postgrad:{profBest:0,profRuns:0,researchBest:0,researchRuns:0},examVersion:0};}
+function defaultSave(){return {unlocked:1,stars:{},best:{},solved:0,outfit:0,accessory:'none',music:false,seenStory:{},grades:{},stats:{},bank:[],theorySeen:{},history:{},plan:null,session:null,graduated:false,professor:false,symbols:{},mood:null,moodDate:null,placementDone:false,placementSkipped:false,placementLevel:null,placementDate:null,thesisTopic:null,thesisTitle:null,thesisGrade:null,thesisLode:false,thesisDate:null,gradCelebrated:false,postgrad:{profBest:0,profRuns:0,researchBest:0,researchRuns:0},notStudied:{},examVersion:0};}
 /* Salvataggio robusto: ogni campo è controllato per tipo; una parte corrotta
    non fa perdere il resto dei progressi. */
 function sanitizeSave(raw){
@@ -1785,6 +1796,13 @@ function sanitizeSave(raw){
   const pg=obj(raw.postgrad);
   d.postgrad={profBest:Math.round(num(pg.profBest,0,10,0)),profRuns:Math.round(num(pg.profRuns,0,1e6,0)),
               researchBest:Math.round(num(pg.researchBest,0,10,0)),researchRuns:Math.round(num(pg.researchRuns,0,1e6,0))};
+  d.notStudied={};Object.keys(obj(raw.notStudied)).forEach(k=>{const e=obj(raw.notStudied[k]);
+    if(!/^[a-zA-Z0-9]+$/.test(k))return;
+    d.notStudied[k]={count:Math.round(num(e.count,0,1e6,0)),active:e.active===true,
+      level:Math.round(num(e.level,0,LEVELS.length,0)),
+      last:typeof e.last==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e.last)?e.last:null,
+      cleared:typeof e.cleared==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e.cleared)?e.cleared:null,
+      sample:String(e.sample||'').slice(0,140)};});
   d.examVersion=typeof raw.examVersion==='number'&&isFinite(raw.examVersion)?raw.examVersion:0;
   return d;
 }
@@ -2048,6 +2066,7 @@ function renderQ(){
   if(G.mode==='test')$('coachText').textContent=PLACEMENT_DIALOGUE[Math.min(G.i,PLACEMENT_DIALOGUE.length-1)];
   $('game').classList.remove('answered');$('feedback').className='feedback hidden';$('hintBox').className='hintbox hidden';
   $('nextBtn').classList.add('hidden');$('hintBtn').disabled=false;$('hintBtn').textContent='💡 Aiutami, Marilù';$('hintBtn').classList.toggle('hidden',G.mode==='simulazione'||G.mode==='orale'||G.mode==='test'||G.mode==='tesi'||G.mode==='professoressa');
+  $('notStudiedBtn').classList.toggle('hidden',!notStudiedAllowed());$('notStudiedBtn').disabled=false;
   const box=$('qOptions');box.innerHTML='';
   if(q.type==='mc'){
     $('qNumeric').classList.add('hidden');box.classList.remove('hidden');
@@ -2104,7 +2123,7 @@ function answer(given,btn,timeout){
   recordStats(q,ok);dailyCount();if(G.mode==='test'&&G.log)G.log.push({level:q.level,ok:ok});
   document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.innerHTML===q.answer){b.classList.add('correct');b.innerHTML+='<span class="check">✓</span>';}});
   if(btn&&!ok)btn.classList.add('wrong');
-  $('numInput').disabled=true;$('numSubmit').disabled=true;setMathPadEnabled(false);try{$('numInput').blur();}catch(e){}$('hintBtn').classList.add('hidden');$('game').classList.add('answered');
+  $('numInput').disabled=true;$('numSubmit').disabled=true;setMathPadEnabled(false);try{$('numInput').blur();}catch(e){}$('hintBtn').classList.add('hidden');$('notStudiedBtn').classList.add('hidden');$('game').classList.add('answered');
   const fb=$('feedback');fb.classList.remove('hidden');
   if(ok){
     G.correct++;G.streak++;save.solved++;
@@ -2276,6 +2295,7 @@ $('hintBtn').onclick=()=>{
   else btn.textContent=lvl===1?'💡 Ancora un aiutino (2/3)':'💡 Guidami passo passo (3/3)';
   hb.scrollIntoView({behavior:'smooth',block:'nearest'});
 };
+$('notStudiedBtn').onclick=notStudiedSkip;
 $('nextBtn').onclick=()=>{if(G.mode==='test'){if(G.i>=G.qs.length-1)finishPlacement();else{G.i++;renderQ();}}else if(G.mode==='percorso'){if(G.i>=G.qs.length-1)finish();else{G.i++;renderQ();}}else if(G.mode==='tesi'){if(G.i>=G.qs.length-1)finishThesis();else{G.i++;renderQ();}}else if(G.mode==='orale'||G.mode==='ripasso'||G.mode==='professoressa'||G.mode==='ricerca'){if(G.i>=G.qs.length-1)finishSession();else{G.i++;renderQ();}}else if(G.mode==='rapida'&&G.timeLeft<=0)finishSession();else{G.i++;renderQ();}};
 $('quitBtn').onclick=()=>{clearInterval(timerInt);if(G&&G.mode==='test'){renderMap();show('modes');}else if(G&&G.mode==='tesi'){openThesis();}else if(G&&(G.mode==='allenamento'||G.mode==='ripasso'||G.mode==='orale'||G.mode==='professoressa'||G.mode==='ricerca')&&G.answeredCount>0)finishSession();else if(G&&G.mode==='simulazione'&&G.answeredCount>0)finishExam();else{renderMap();show('modes');}};
 function rankFor(correct,total){
@@ -2543,6 +2563,7 @@ function weakTopics(){
     .filter(x=>x.att>=4&&x.acc<0.75).sort((a,b)=>a.acc-b.acc);
 }
 function renderStats(){
+  renderStudyMap();
   const weak=weakTopics();
   $('statsAdvice').textContent=weak.length?
     'Concentriamoci su '+weak.slice(0,3).map(x=>x.l.name).join(', ')+': sono gli argomenti dove sbagliamo più spesso. Ripassiamo la teoria e poi gli errori, senza fretta e senza punizioni.':
@@ -2556,6 +2577,81 @@ function renderStats(){
 function recordStats(q,ok){
   if(G&&G.mode==='test')return; /* il test iniziale non conta nelle statistiche */
   if(!q||!q.gen)return;const s=save.stats[q.gen]=save.stats[q.gen]||{a:0,c:0};s.a++;if(ok)s.c++;
+  if(ok)clearNotStudied(q.gen); /* risposta giusta: l'argomento risulta studiato */
+}
+/* ---------- «Questo ancora non l'ho studiato» ----------
+   Solo memoria e mappa: nessuna proposta forzata, decide l'utente quando studiare. */
+function notStudiedAllowed(){return !!G&&['percorso','allenamento','orale'].includes(G.mode)&&!G.answered;}
+function clearNotStudied(gen){
+  const e=save.notStudied&&save.notStudied[gen];
+  if(e&&e.active){e.active=false;e.cleared=todayKey();}
+}
+function markNotStudied(q){
+  if(!q||!q.gen)return null;
+  save.notStudied=save.notStudied||{};
+  const e=save.notStudied[q.gen]=save.notStudied[q.gen]||{count:0,active:false,level:0,last:null,cleared:null,sample:''};
+  e.count=(e.count||0)+1;e.active=true;e.level=q.level||e.level||0;e.last=todayKey();e.cleared=null;
+  e.sample=String(q.q||'').replace(/<[^>]*>/g,'').slice(0,140);
+  persist();return e;
+}
+function replacementQuestion(oldQ){
+  const used=new Set((G.qs||[]).map(x=>x.q));(G.skippedQs||[]).forEach(t=>used.add(t));
+  if(G.mode==='orale'){
+    /* pool orale limitato: conta come diversa anche stessa traccia con risposta diversa */
+    const usedKey=new Set((G.qs||[]).map(x=>x.q+'|'+x.answer));
+    for(let t=0;t<60;t++){
+      const pool=oralQuestions((oldQ.level||G.level)-1);
+      const cand=pool.find(x=>!used.has(x.q)||!usedKey.has(x.q+'|'+x.answer));
+      if(cand&&(cand.q!==oldQ.q||cand.answer!==oldQ.answer))return cand;
+    }
+    return null;
+  }
+  const gens=GEN[oldQ.gen];if(!gens||!gens.length)return null;
+  for(let t=0;t<80;t++){
+    const q=pick(gens)();q.gen=oldQ.gen;q.level=oldQ.level;
+    if(!used.has(q.q))return q;
+  }
+  return null;
+}
+function notStudiedSkip(){
+  if(!notStudiedAllowed())return;
+  const q=G.qs[G.i];if(!q)return;
+  const repl=replacementQuestion(q);
+  if(!repl){$('coachText').textContent='Per ora non ho un’altra domanda diversa su questo argomento: proviamo questa insieme, oppure tocca «Aiutami, Marilù». 🌿';beep(220,.15,'triangle');return;}
+  markNotStudied(q);
+  G.skippedQs=G.skippedQs||[];G.skippedQs.push(q.q);
+  G.notStudiedSkips=(G.notStudiedSkips||0)+1;
+  G.qs[G.i]=repl; /* stessa lunghezza d'esame, nessuna penalità, non conta sbagliata */
+  beep(660,.12);
+  renderQ();
+  const L=LEVELS[(q.level||1)-1];
+  $('coachText').textContent='Va bene, nessun problema! 📚 Ho segnato «'+(L?L.name:q.gen)+'» tra le cose ancora da studiare: lo ritrovi nella mappa «Cosa ho studiato / cosa no». Quando vuoi tu lo studiamo insieme. Intanto ecco un’altra domanda.';
+}
+function topicStudyState(l,i){
+  const n=i+1,s=save.stats[l.gen]||{a:0,c:0},e=(save.notStudied||{})[l.gen];
+  const acc=s.a?s.c/s.a:null;
+  if(e&&e.active)return{key:'todo',badge:'📚 Ancora da studiare',detail:'Segnato '+(e.count===1?'1 volta':e.count+' volte')+(e.last?' · ultima il '+e.last.split('-').reverse().join('/'):'')};
+  if(s.a>=4&&acc<0.6)return{key:'fragile',badge:'🌿 Fragile, da rinforzare',detail:Math.round(acc*100)+'% di risposte giuste ('+s.c+'/'+s.a+')'};
+  if(save.theorySeen[n]||s.a>0||save.grades[n])return{key:'done',badge:'✅ Studiato',detail:(save.theorySeen[n]?'Teoria letta':'')+(s.a?((save.theorySeen[n]?' · ':'')+s.c+'/'+s.a+' risposte giuste'):'')};
+  return{key:'none',badge:'○ Non ancora iniziato',detail:'Quando vuoi, parti dalla teoria'};
+}
+function renderStudyMap(){
+  const box=$('studyMapRows'),sum=$('studyMapSummary');if(!box||!sum)return;
+  const counts={done:0,todo:0,fragile:0,none:0};
+  box.innerHTML='';
+  LEVELS.forEach((l,i)=>{
+    const st=topicStudyState(l,i);counts[st.key]++;
+    const row=document.createElement('div');row.className='studyMapRow';
+    row.innerHTML='<div class="smMain"><b>'+(i+1)+'. '+l.name+'</b><br><span class="studyBadge '+st.key+'">'+st.badge+'</span><br><small>'+st.detail+'</small></div>';
+    if(st.key==='todo'||st.key==='fragile'||st.key==='none'){
+      const b=document.createElement('button');b.className='btn ghost small';b.textContent='📚 Teoria';
+      b.setAttribute('aria-label','Studia la teoria di '+l.name+' quando vuoi');
+      b.onclick=()=>showTheory(i+1,null,'stats');
+      row.appendChild(b);
+    }
+    box.appendChild(row);
+  });
+  sum.innerHTML='<p><b>✅ Studiati: '+counts.done+'</b> · <b>📚 Ancora da studiare: '+counts.todo+'</b> · <b>🌿 Fragili: '+counts.fragile+'</b> · ○ Non iniziati: '+counts.none+' su '+LEVELS.length+' esami.</p>';
 }
 function bankMistake(q){
   if(!q||!q.gen)return;
@@ -3176,7 +3272,7 @@ function showGraduation(){
   $('statsBack').onclick=()=>show(navFrom);$('statsErrors').onclick=startReview;
   $('formulaSearch').addEventListener('input',renderFormulario);
   $('formulaTopic').addEventListener('change',renderFormulario);
-  $('theoryGo').onclick=()=>{const n=theoryNext;theoryNext=null;if(theoryExamN){save.theorySeen[theoryExamN]=1;theoryExamN=null;persist();}if(n)n();else show(theoryFrom);};
+  $('theoryGo').onclick=()=>{const n=theoryNext;theoryNext=null;if(theoryExamN){save.theorySeen[theoryExamN]=1;clearNotStudied(LEVELS[theoryExamN-1].gen);theoryExamN=null;persist();}if(n)n();else{show(theoryFrom);if(theoryFrom==='stats')renderStats();}};
   $('theoryBack').onclick=()=>{theoryNext=null;theoryExamN=null;show(theoryFrom);}; /* tornare indietro non segna la scheda come letta */
   $('planBack').onclick=()=>show(navFrom);
   $('planSave').onclick=()=>{
