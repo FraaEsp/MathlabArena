@@ -67,7 +67,7 @@ Ogni livello è un vero esame universitario, da sostenere a scelta **breve (10 d
 
 ### 💚 Marilù e l'aula
 - Marilù a mezzo busto, illustrata in dettaglio, ti accompagna in ogni schermata: festeggia con coriandoli di simboli matematici, spiega alla lavagna, ti chiede **come ti senti** e adatta la difficoltà
-- Di base **silenzio**, con solo **effetti sonori leggeri** — la **musica tranquilla da studio** è spenta e si può accendere dal pulsante 🎵 (nessuna voce)
+- Di base **silenzio**, con solo **effetti sonori leggeri** — la **musica tranquilla da studio** è spenta e si può accendere dal pulsante 🎵 (voce solo nell'intro)
 - **Aula esplorabile**: tocca libri, orologio, pianta, mappamondo e altri oggetti per scoprire frasi e **simboli matematici da collezionare**
 - L'aula **cambia con le stagioni e le feste** e cresce con i tuoi progressi
 - **Trofei, titoli e guardaroba**: outfit per ogni anno universitario e accessori da sbloccare per Marilù
@@ -102,7 +102,7 @@ Ogni livello è un vero esame universitario, da sostenere a scelta **breve (10 d
 
 1. Scarica o clona questo repository.
 2. Apri **`index.html`** nel browser del telefono o del computer. Fatto: non serve installare nulla e non serve internet.
-3. Guarda l'introduzione con Marilù che entra in aula (o saltala), fai il **test iniziale** e comincia dal primo esame che Marilù ti consiglia.
+3. Tocca **«Tocca per entrare in aula»**: apri la porta in prima persona e Marilù ti accoglie animata dicendo «Benvenuti in aula, l'esame sta per iniziare» (o salta con **Salta**), fai il **test iniziale** e comincia dal primo esame che Marilù ti consiglia.
 
 ### Aggiungilo alla schermata home 📱
 
@@ -116,7 +116,7 @@ Sulla schermata home comparirà l'icona con il viso di Marilù, e il gioco si ap
 ## 🛠️ Tecnologia
 
 - **Un singolo file `index.html`** autosufficiente: HTML, CSS e JavaScript senza librerie esterne e senza risorse da scaricare
-- Illustrazione di Marilù e icona incorporate; effetti sonori leggeri e musica opzionale (spenta di base) generati con WebAudio; nessuna voce
+- Illustrazione di Marilù e icona incorporate; intro video animata di Marilù incorporata nel file (offline); effetti sonori leggeri e musica opzionale (spenta di base); voce solo nell'intro, poi silenzio
 - Salvataggio locale nel browser (`localStorage`): voti, libretto, errori da ripassare, guardaroba, tesi e progressi restano sul tuo telefono
 - Rispetta `prefers-reduced-motion` per chi preferisce meno animazioni
 
