@@ -1060,6 +1060,7 @@ input,select,textarea{font-size:16px!important}
 <div class="modeMia" id="modeMia"></div>
 <div class="modeSpeech"><b>Ciao, sono Marilù!</b> 👋<br>Il mio sogno è <b>laurearmi in Matematica e Fisica</b>: mi aiuti tu, esame dopo esame? Segui il percorso, ripassa la teoria, simula un vero esame scritto o allenati con me.</div>
 </div>
+<div class="dailyCard hidden" id="selectionPrompt"></div>
 <div class="dailyCard" id="dailyCard"><b>🌿 Oggi ti consiglio…</b><br><span id="dailyText">Marilù sta guardando i tuoi progressi…</span>
 <div id="dailyGoalBox" style="margin-top:12px"></div>
 <div class="row"><button class="btn" id="dailyGo">Inizia con Marilù →</button></div></div>
@@ -1316,6 +1317,15 @@ input,select,textarea{font-size:16px!important}
 </div>
 <p style="text-align:center;line-height:1.5">Nessun timer: conta capire. Il voto va da <b>18</b> con il 60% di risposte giuste a <b>30 e lode</b> con il 100%.</p>
 <div class="row"><button class="btn ghost small" id="examLenCancel">← Torna al libretto</button></div>
+</div></div>
+<div class="overlay hidden" id="subtopicOverlay" role="dialog" aria-modal="true" aria-labelledby="subtopicTitle"><div class="sheet">
+<h2 id="subtopicTitle" style="margin-top:0;text-align:center">📚 Cosa hai già studiato?</h2>
+<p id="subtopicText" style="text-align:center;line-height:1.55"></p>
+<div class="lenChoices">
+<button class="btn" id="subtopicGoSelect">🗺️ Seleziono i sottoargomenti<small>Le domande dell’esame verranno solo da quelli</small></button>
+<button class="btn ghost" id="subtopicContinueAll">Continua con tutti i tipi<small>Per questa volta, senza selezione</small></button>
+</div>
+<div class="row"><button class="btn ghost small" id="subtopicCancel">← Torna indietro</button></div>
 </div></div>
 <div class="overlay hidden" id="calcOverlay" role="dialog" aria-label="Calcolatrice scientifica"><div class="sheet">
 <h3 style="margin-top:0;color:#0f5c46">🧮 Calcolatrice scientifica</h3>
@@ -2052,11 +2062,30 @@ $('examLenShort').onclick=()=>{const n=pendingExam;closeExamLength();if(n)startL
 $('examLenLong').onclick=()=>{const n=pendingExam;closeExamLength();if(n)startLevel(n,20);};
 $('examLenCancel').onclick=closeExamLength;
 $('examLenOverlay').addEventListener('click',e=>{if(e.target.id==='examLenOverlay')closeExamLength();});
+function hasSubtopicSelection(gen){
+  if((save.manualStudied||{})[gen]===true)return true;
+  const manual=save.manualStudiedTypes||{};
+  return Object.keys(manual).some(k=>k.startsWith(gen+'#')&&manual[k]===true);
+}
+function anySelection(){
+  return Object.values(save.manualStudied||{}).some(v=>v===true)||
+         Object.values(save.manualStudiedTypes||{}).some(v=>v===true);
+}
+let subtopicProceed=null;
 function startLevel(n,len){
   const total=len===20?20:10;
   const proceed=()=>{if(EXAM_STORY[n]&&!save.seenStory[n]){showStory(n,()=>beginLevel(n,total));}else beginLevel(n,total);};
-  if(!save.theorySeen[n]){showTheory(n,proceed,'home');return;}
-  proceed();
+  const afterTheory=()=>{
+    if(!hasSubtopicSelection(LEVELS[n-1].gen)){
+      subtopicProceed=proceed;
+      $('subtopicText').innerHTML='💬 <b>Marilù:</b> «Per <b>'+LEVELS[n-1].name+'</b> non hai ancora selezionato i sottoargomenti che hai studiato. Parti da zero e scegli tu: così le domande dell’esame verranno <b>solo da quelli</b>. Se preferisci, per questa volta continuiamo con tutti i tipi.»';
+      $('subtopicOverlay').classList.remove('hidden');
+      return;
+    }
+    proceed();
+  };
+  if(!save.theorySeen[n]){showTheory(n,afterTheory,'home');return;}
+  afterTheory();
 }
 function allowedModels(gen){
   /* Solo sottoargomenti selezionati come studiati, se l'utente ne ha scelti per questo esame.
@@ -2785,7 +2814,8 @@ function replacementQuestion(oldQ){
     const usedKey=new Set((G.qs||[]).map(x=>x.q+'|'+x.answer));
     for(let t=0;t<60;t++){
       const pool=oralQuestions((oldQ.level||G.level)-1);
-      const cand=pool.find(x=>!used.has(x.q)||!usedKey.has(x.q+'|'+x.answer));
+      const cand=pool.find(x=>x.q!==oldQ.q&&(!used.has(x.q)||!usedKey.has(x.q+'|'+x.answer)))
+        ||pool.find(x=>!used.has(x.q)||!usedKey.has(x.q+'|'+x.answer));
       if(cand&&(cand.q!==oldQ.q||cand.answer!==oldQ.answer))return cand;
     }
     /* pool esaurito: almeno una domanda diversa da quella attuale */
@@ -3147,6 +3177,10 @@ function renderDaily(){
     }
   }
   txt.innerHTML=msg;btn.textContent=label;renderDailyGoal();
+  const sp=$('selectionPrompt');
+  if(sp){const none=!anySelection();sp.classList.toggle('hidden',!none);
+    if(none){sp.innerHTML='<b>🗺️ Prima cosa: cosa hai già studiato?</b><br>All’inizio non è selezionato niente: sei tu a scegliere, argomento per argomento e sottoargomento per sottoargomento. Così Marilù sa su cosa basarsi e le domande degli esami verranno solo da ciò che hai selezionato.<div class="row"><button class="btn" id="selectionPromptGo">Seleziono cosa ho studiato →</button></div>';
+      $('selectionPromptGo').onclick=()=>{renderStudyMap();show('studied');};}}
 }
 
 /* piano di studio e costanza */
@@ -3531,7 +3565,10 @@ function showGraduation(){
   $('modesLibretto').onclick=()=>openLibretto('modes');$('homeLibretto').onclick=()=>openLibretto('home');
   $('modesStudy').onclick=()=>openStudy('modes');$('homeStudy').onclick=()=>openStudy('home');
   $('modesErrors').onclick=startReview;$('modesStats').onclick=()=>openStats('modes');
-  $('modesStudied').onclick=()=>{renderStudyMap();show('studied');};$('modesMixed').onclick=startMixedReview;$('studiedBack').onclick=()=>show('modes');
+  $('modesStudied').onclick=()=>{renderStudyMap();show('studied');};$('modesMixed').onclick=startMixedReview;
+  $('subtopicGoSelect').onclick=()=>{$('subtopicOverlay').classList.add('hidden');subtopicProceed=null;renderStudyMap();show('studied');};
+  $('subtopicContinueAll').onclick=()=>{$('subtopicOverlay').classList.add('hidden');const f=subtopicProceed;subtopicProceed=null;if(f)f();};
+  $('subtopicCancel').onclick=()=>{$('subtopicOverlay').classList.add('hidden');subtopicProceed=null;renderMap();show('home');};$('studiedBack').onclick=()=>show('modes');
   $('modesPlan').onclick=()=>openPlan('modes');
   $('libExport').onclick=downloadLibretto;$('libCopy').onclick=copyLibretto;
   $('saveExport').onclick=()=>{
