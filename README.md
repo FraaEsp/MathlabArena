@@ -81,7 +81,7 @@ Ogni livello è un vero esame universitario, da sostenere a scelta **breve (10 d
 - Layout verticale mobile-first, pulsanti grandi da toccare col dito, nessuna sovrapposizione; dopo ogni risposta la spiegazione alla lavagna viene portata in vista e il pulsante **Avanti** resta sempre raggiungibile in una barra fissa in basso (con spazio per la barra gesti del telefono); menu delle modalità come **lista elegante crema e verde** con Marilù e il consiglio del giorno in evidenza
 - **Completamente offline**: un singolo file, nessuna connessione, nessuno store, nessun account
 - Progressi salvati automaticamente sul dispositivo, con **esportazione/importazione** dal libretto per non perderli cambiando telefono; le foglioline di serenità sono solo decorative: gli errori non tolgono mai nulla
-- Icona con il viso di Marilù quando aggiungi il gioco alla schermata home
+- Icona lavagna verde con formule quando installi il gioco come app
 
 ---
 
@@ -106,12 +106,15 @@ Ogni livello è un vero esame universitario, da sostenere a scelta **breve (10 d
 2. Apri **`index.html`** nel browser del telefono o del computer. Fatto: non serve installare nulla e non serve internet.
 3. Tocca **«Tocca per entrare in aula»**: apri la porta in prima persona e Marilù ti accoglie animata dicendo «Benvenuti in aula, l'esame sta per iniziare» (o salta con **Salta**), fai il **test iniziale** e comincia dal primo esame che Marilù ti consiglia.
 
-### Aggiungilo alla schermata home 📱
+### Installala come app 📲 (Android e iPhone)
 
-- **Android (Chrome):** menu ⋮ → *Aggiungi a schermata Home*
-- **iPhone (Safari):** pulsante Condividi → *Aggiungi a Home*
+MathLab Arena è un'app installabile (PWA): una volta installata si apre dall'icona
+sulla Home **a tutto schermo, senza barra del browser**, con l'intro di Marilù,
+e funziona **offline**.
 
-Sulla schermata home comparirà l'icona con il viso di Marilù, e il gioco si aprirà come un'app, anche offline.
+- **Dal gioco:** tocca **«📲 Installa l'app»** nel menu delle modalità.
+- **Android (Chrome):** conferma *Installa*, oppure menu ⋮ → *Installa app*.
+- **iPhone (Safari):** pulsante **Condividi** ⬆️ → *Aggiungi alla schermata Home* → *Aggiungi*.
 
 ---
 
@@ -126,8 +129,11 @@ Sulla schermata home comparirà l'icona con il viso di Marilù, e il gioco si ap
 
 ```
 mathlab-arena/
-├── index.html          ← il gioco completo (file unico, offline)
-├── icon.png            ← icona con il viso di Marilù
+├── index.html          ← il gioco completo (offline)
+├── manifest.webmanifest← identità dell'app installabile (PWA)
+├── sw.js               ← service worker: cache offline dell'app
+├── icon.png            ← icona lavagna verde con formule
+├── icon-192.png / icon-512.png / icon-maskable-512.png / apple-touch-icon.png
 ├── assets/
 │   └── marilu.webp     ← illustrazione di Marilù
 └── README.md           ← questa pagina
@@ -136,7 +142,7 @@ mathlab-arena/
 ## 🚀 Roadmap
 
 - **Ora:** sviluppo e rifinitura su GitHub — nuovi generatori di problemi, bilanciamento e contenuti di studio sempre più completi.
-- **In futuro:** possibile pubblicazione su **Android** come app vera e propria, se il gioco lo meriterà.
+- **App:** installabile ora su **Android e iPhone** dal link (PWA, tutto schermo e offline). Progetto nativo Capacitor preparato per un futuro passaggio sugli store (Play Store e App Store), se il gioco lo meriterà.
 
 ---
 
