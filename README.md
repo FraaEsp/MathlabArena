@@ -73,6 +73,7 @@ Ogni livello è un vero esame universitario, da sostenere a scelta **breve (10 d
 - L'aula **cambia con le stagioni e le feste** e cresce con i tuoi progressi
 - **Trofei, titoli e guardaroba**: outfit per ogni anno universitario e accessori da sbloccare per Marilù
 - **Diario di Marilù** e frase motivazionale del giorno
+- **⭐ Feedback e consigli**: dai le **stelle da 1 a 5**, scrivi un consiglio e invialo a Francesco su Instagram (@fra_esp) in un tocco — il messaggio si copia da solo, basta incollarlo in chat
 - **Pause guidate e respirazione** contro l'ansia da esame
 - **Calcolatrice scientifica a discrezione di Marilù** (vietata dove serve la testa, permessa dove serve davvero; angoli in **gradi**, % come percentuale, moltiplicazione implicita, virgola decimale) e **lavagna per fare i calcoli col dito**
 

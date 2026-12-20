@@ -888,6 +888,17 @@ input,select,textarea{font-size:16px!important}
 .tex .limop{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05}
 .tex .limop>.bnd{font-size:.62em}
 @media(max-width:430px){.tex{font-size:.98em}.tex .frac>.num,.tex .frac>.den{padding:0 .18em}}
+.feedbackStars{display:flex;justify-content:center;gap:6px;margin:14px 0 4px;flex-wrap:wrap}
+.feedbackStar{width:56px;height:56px;min-width:56px;border-radius:16px;border:3px solid #c98a3d;background:#fff8ec;color:#d8c49a;font-size:32px;line-height:1;cursor:pointer;touch-action:manipulation}
+.feedbackStar.on{background:#ffe9a8;color:#e8a00c;box-shadow:0 4px 0 rgba(160,90,0,.35)}
+.feedbackStar:active{transform:scale(.94)}
+.feedbackForm{display:grid;gap:12px;margin-top:14px;text-align:left}
+.feedbackForm label{font-weight:700}
+.feedbackForm input,.feedbackForm select,.feedbackForm textarea{width:100%;margin-top:6px;background:#fff;color:#3a2a12;border:3px solid #2a9d8f;border-radius:14px;padding:12px;font-family:inherit;font-size:16px;min-height:50px;box-sizing:border-box}
+.feedbackForm textarea{min-height:120px;resize:vertical;line-height:1.5}
+.feedbackMsg{text-align:center;min-height:1.5em;font-weight:700}
+.feedbackPrev{background:#fff8ec;border:2px solid #e9c98a;border-radius:16px;padding:12px 14px;margin-top:10px;line-height:1.5;overflow-wrap:anywhere}
+@media(max-width:430px){.feedbackStar{width:52px;height:52px;min-width:52px;font-size:30px}}
 </style>
 </head>
 <body>
@@ -1132,7 +1143,7 @@ input,select,textarea{font-size:16px!important}
 <button class="btn" id="modePlacement">Fai il test iniziale →</button></div>
 </div>
 <div class="row"><button class="btn small" id="modesPlan">🗓️ Piano di studio fino all'esame</button><button class="btn small" id="modesLibretto">📖 Libretto di Marilù</button><button class="btn small" id="modesStudy">📚 Ripasso e formulario</button><button class="btn small" id="modesErrors">🔁 Ripassa gli errori</button><button class="btn small" id="modesStats">📊 Statistiche di studio</button><button class="btn small" id="modesStudied">🗺️ Cosa ho studiato</button><button class="btn small" id="modesMixed">🔀 Ripasso misto</button></div>
-<div class="row"><button class="btn small" id="modesRewards">🏆 Trofei e guardaroba</button><button class="btn ghost small" id="replayIntro">🎬 Rivedi l'introduzione</button><button class="btn small" id="modesDiary">📓 Diario di Marilù</button><button class="btn small" id="modesClassroom">🧭 Esplora l'aula</button><button class="btn small" id="modesBreak">🌿 Pausa e respiro</button><button class="btn ghost small" id="modesHow">Come funziona</button></div>
+<div class="row"><button class="btn small" id="modesRewards">🏆 Trofei e guardaroba</button><button class="btn ghost small" id="replayIntro">🎬 Rivedi l'introduzione</button><button class="btn small" id="modesDiary">📓 Diario di Marilù</button><button class="btn small" id="modesClassroom">🧭 Esplora l'aula</button><button class="btn small" id="modesBreak">🌿 Pausa e respiro</button><button class="btn small" id="modesFeedback">⭐ Feedback e consigli</button><button class="btn ghost small" id="modesHow">Come funziona</button></div>
 </section>
 <section id="home" class="hidden">
 <div class="booklet" id="booklet">
@@ -1248,6 +1259,25 @@ input,select,textarea{font-size:16px!important}
 <div id="diaryRows"></div>
 <div class="row"><button class="btn" id="diaryBack">← Torna indietro</button></div>
 </div></section>
+
+<section id="feedbackPage" class="hidden noTex"><div class="panel">
+<h2 style="text-align:center">⭐ Feedback e consigli</h2>
+<div class="storyBubble" style="margin-bottom:14px"><b>Marilù</b><span>Come ti trovi in aula con me? Dammi le <b>stelle</b> e scrivi un <b>consiglio</b>: cosa ti piace, cosa manca, cosa vorresti diverso. Tocca <b>Invia su Instagram</b>: il messaggio si copia da solo e si apre la chat con <b>@fra_esp</b> — tu devi solo <b>incollarlo e inviarlo</b>. Grazie, ci aiuti a migliorare! 🌿</span></div>
+<div class="feedbackStars" id="feedbackStars" role="group" aria-label="Valutazione da 1 a 5 stelle"></div>
+<p class="feedbackMsg" id="feedbackStarsLabel" aria-live="polite">Tocca le stelle per valutare MathLab Arena</p>
+<div class="feedbackForm">
+<label>Di cosa vuoi parlare?<select id="feedbackTopic">
+<option value="Generale">Generale</option><option value="Domande ed esami">Domande ed esami</option>
+<option value="Teoria e spiegazioni">Teoria e spiegazioni</option><option value="Grafica e Marilù">Grafica e Marilù</option>
+<option value="Bug o problema">Bug o problema</option><option value="Nuova idea">Nuova idea</option></select></label>
+<label>Il tuo consiglio<textarea id="feedbackText" maxlength="1000" placeholder="Scrivi qui il tuo consiglio per Marilù e Francesco…"></textarea></label>
+<label>Il tuo nome (facoltativo)<input id="feedbackName" type="text" maxlength="40" placeholder="Come ti chiami?"></label>
+</div>
+<div class="row"><button class="btn" id="feedbackSend">📩 Invia su Instagram</button><button class="btn ghost" id="feedbackCopy">📋 Copia solo il messaggio</button></div>
+<p class="feedbackMsg" id="feedbackMsg" aria-live="polite"></p>
+<div id="feedbackPrev"></div>
+<div class="row"><button class="btn ghost" id="feedbackBack">← Torna alle modalità</button></div>
+</div></section>
 <section id="break" class="hidden"><div class="panel breathWrap">
 <h2>🌿 Pausa guidata con Marilù</h2>
 <div class="storyMia" id="breakMia" style="margin:0 auto"></div>
@@ -1289,6 +1319,7 @@ input,select,textarea{font-size:16px!important}
 <li>Ogni giorno Marilù ti consiglia <b>cosa ripassare oggi</b> in base a errori da rivedere, argomenti deboli, prossimo esame e data dell’esame nel piano di studio.</li>
 <li>Superati tutti i 39 esami arriva la <b>tesi di laurea</b>: scegli l’argomento difficile che ami (topologia e omotopie, analisi funzionale, EDP, teoria dei numeri…), Marilù la discute davanti alla commissione e il <b>voto di laurea va da 66 a 110 e lode</b>, da media e discussione. Poi festa di laurea ed epilogo da professoressa.</li>
 <li>Dopo la laurea si sbloccano <b>Marilù professoressa</b> (orale vero da docente sugli argomenti più duri) e gli <b>esami impossibili da ricercatrice</b> (sfide extra-difficili miste, senza timer), con record salvati.</li>
+<li>Hai un consiglio? Nella sezione <b>⭐ Feedback e consigli</b> del menu dai le <b>stelle da 1 a 5</b>, scrivi la tua idea e la invii a Francesco su Instagram in un tocco.</li>
 <li>Di base c'è <b>silenzio</b>: solo effetti sonori leggeri. La <b>musica tranquilla da studio</b> è spenta e puoi accenderla dal pulsante 🎵 in alto.</li>
 </ul>
 <div class="row"><button class="btn" id="howBack">Torna alla mappa</button></div>
@@ -1804,7 +1835,7 @@ const TIERS=[
 const LEVELS=[];TIERS.forEach(t=>t.levels.forEach(l=>LEVELS.push(Object.assign({tier:t.tier},l))));
 /* ---------- salvataggio ---------- */
 const SAVE_KEY='mathlab-arena-v1';
-function defaultSave(){return {unlocked:1,stars:{},best:{},solved:0,outfit:0,accessory:'none',music:false,seenStory:{},grades:{},stats:{},bank:[],theorySeen:{},history:{},plan:null,session:null,graduated:false,professor:false,symbols:{},mood:null,moodDate:null,placementDone:false,placementSkipped:false,placementLevel:null,placementDate:null,thesisTopic:null,thesisTitle:null,thesisGrade:null,thesisLode:false,thesisDate:null,gradCelebrated:false,postgrad:{profBest:0,profRuns:0,researchBest:0,researchRuns:0},notStudied:{},studyDiary:{},dailyGoal:20,manualStudied:{},manualStudiedTypes:{},examVersion:0};}
+function defaultSave(){return {unlocked:1,stars:{},best:{},solved:0,outfit:0,accessory:'none',music:false,seenStory:{},grades:{},stats:{},bank:[],theorySeen:{},history:{},plan:null,session:null,graduated:false,professor:false,symbols:{},mood:null,moodDate:null,placementDone:false,placementSkipped:false,placementLevel:null,placementDate:null,thesisTopic:null,thesisTitle:null,thesisGrade:null,thesisLode:false,thesisDate:null,gradCelebrated:false,postgrad:{profBest:0,profRuns:0,researchBest:0,researchRuns:0},notStudied:{},studyDiary:{},dailyGoal:20,manualStudied:{},manualStudiedTypes:{},feedback:[],examVersion:0};}
 /* Salvataggio robusto: ogni campo è controllato per tipo; una parte corrotta
    non fa perdere il resto dei progressi. */
 function sanitizeSave(raw){
@@ -1869,6 +1900,10 @@ function sanitizeSave(raw){
       exams:(Array.isArray(e.exams)?e.exams:[]).slice(-20).map(x=>({name:String((x||{}).name||'').slice(0,80),
         kind:String((x||{}).kind||'Esame').slice(0,30),grade:String((x||{}).grade||'').slice(0,20),
         correct:Math.round(num((x||{}).correct,0,1e4,0)),total:Math.round(num((x||{}).total,0,1e4,0))}))};});
+  d.feedback=(Array.isArray(raw.feedback)?raw.feedback:[]).filter(f=>f&&typeof f==='object').slice(-20).map(f=>({
+    stars:Math.round(num(f.stars,1,5,5)),topic:String(f.topic||'Generale').slice(0,40),
+    text:String(f.text||'').slice(0,1000),name:String(f.name||'').slice(0,40),
+    date:typeof f.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(f.date)?f.date:null}));
   d.examVersion=typeof raw.examVersion==='number'&&isFinite(raw.examVersion)?raw.examVersion:0;
   return d;
 }
@@ -2006,7 +2041,7 @@ function renderMap(){
       b.onclick=()=>chooseExamLength(n);
       map.appendChild(b);});});
 }
-function show(id){['modes','home','how','game','result','rewards','story','libretto','thesis','study','theory','stats','studied','graduation','plan','diary','break','classroom'].forEach(s=>$(s).classList.toggle('hidden',s!==id));
+function show(id){['modes','home','how','game','result','rewards','story','libretto','thesis','study','theory','stats','studied','graduation','plan','diary','break','classroom','feedbackPage'].forEach(s=>$(s).classList.toggle('hidden',s!==id));
   if(id==='modes'&&typeof renderDaily==='function'){renderDaily();renderPlacementCard();}
   const el=$(id);el.classList.remove('screen-in');void el.offsetWidth;el.classList.add('screen-in');window.scrollTo(0,0);}
 $('howBtn').onclick=()=>show('how');
@@ -3653,6 +3688,72 @@ function showGraduation(){
   $('libThesis').onclick=openThesis;
   $('modeProf').onclick=startProfessor;$('modeResearch').onclick=startResearch;updatePostgrad();
   $('gradContinue').onclick=()=>{renderMap();show('modes');};
+
+  /* ---------- feedback e consigli ---------- */
+  let feedbackStars=0;
+  const FB_LABELS=['Tocca le stelle per valutare MathLab Arena','1 stella: da migliorare molto','2 stelle: così così','3 stelle: buono','4 stelle: molto bello!','5 stelle: perfetto, bravissima Marilù! 🎓'];
+  function renderFeedback(){
+    const box=$('feedbackStars');box.innerHTML='';
+    for(let i=1;i<=5;i++){const b=document.createElement('button');b.type='button';
+      b.className='feedbackStar'+(i<=feedbackStars?' on':'');b.textContent=i<=feedbackStars?'★':'☆';
+      b.setAttribute('aria-label',i+(i===1?' stella':' stelle'));
+      b.setAttribute('aria-pressed',i<=feedbackStars?'true':'false');
+      b.onclick=()=>{feedbackStars=i;renderFeedback();beep(660+i*60,.12);};
+      box.appendChild(b);}
+    $('feedbackStarsLabel').textContent=FB_LABELS[feedbackStars];
+    const prev=$('feedbackPrev');prev.innerHTML='';
+    (save.feedback||[]).slice().reverse().forEach(f=>{
+      const d=document.createElement('div');d.className='feedbackPrev';
+      const stars='★'.repeat(f.stars)+'☆'.repeat(5-f.stars);
+      d.textContent=stars+' · '+f.topic+(f.name?' · '+f.name:'')+(f.text?' — «'+f.text+'»':'');
+      prev.appendChild(d);});
+    if((save.feedback||[]).length){
+      const h=document.createElement('h3');h.className='rewardH';h.textContent='I tuoi feedback precedenti';
+      prev.insertBefore(h,prev.firstChild);}
+  }
+  function feedbackMessage(){
+    const topic=$('feedbackTopic').value,text=$('feedbackText').value.trim(),name=$('feedbackName').value.trim();
+    return {topic:topic,text:text,name:name,
+      msg:'⭐ Feedback MathLab Arena\nValutazione: '+'★'.repeat(feedbackStars)+'☆'.repeat(5-feedbackStars)+' ('+feedbackStars+'/5)\nArgomento: '+topic+(text?'\nConsiglio: '+text:'')+(name?'\nNome: '+name:'')};
+  }
+  function copyFeedback(txt){
+    if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(txt);
+    return new Promise((res,rej)=>{try{const ta=document.createElement('textarea');ta.value=txt;
+      ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);
+      ta.focus();ta.select();const ok=document.execCommand('copy');ta.remove();
+      ok?res():rej(new Error('copy'));}catch(e){rej(e);}});
+  }
+  function saveFeedback(f){
+    save.feedback=save.feedback||[];
+    save.feedback.push({stars:feedbackStars,topic:f.topic,text:f.text,name:f.name,
+      date:new Date().toISOString().slice(0,10)});
+    if(save.feedback.length>20)save.feedback=save.feedback.slice(-20);
+    persist();
+  }
+  function feedbackReady(){
+    if(!feedbackStars){$('feedbackMsg').textContent='Prima tocca le stelle: quante ne dai a Marilù? ⭐';return false;}
+    return true;
+  }
+  $('modesFeedback').onclick=()=>{renderFeedback();show('feedbackPage');};
+  $('feedbackBack').onclick=()=>show('modes');
+  $('feedbackCopy').onclick=()=>{
+    if(!feedbackReady())return;
+    const f=feedbackMessage();
+    copyFeedback(f.msg).then(()=>{saveFeedback(f);renderFeedback();
+      $('feedbackMsg').textContent='Messaggio copiato! 📋 Ora incollalo dove vuoi, oppure tocca «Invia su Instagram». Grazie! 🌿';})
+    .catch(()=>{$('feedbackMsg').textContent='Copia non riuscita: seleziona e copia a mano il tuo consiglio, poi invialo a @fra_esp su Instagram.';});
+  };
+  $('feedbackSend').onclick=()=>{
+    if(!feedbackReady())return;
+    const f=feedbackMessage();
+    const win=window.open('https://ig.me/m/fra_esp','_blank');
+    copyFeedback(f.msg).then(()=>{saveFeedback(f);renderFeedback();
+      $('feedbackMsg').textContent=win
+        ?'Grazie! 🌿 Messaggio copiato: nella chat Instagram con @fra_esp tocca a lungo e fai «Incolla», poi invia.'
+        :'Grazie! 🌿 Messaggio copiato: apri Instagram, cerca @fra_esp, incolla in messaggio e invia.';})
+    .catch(()=>{saveFeedback(f);renderFeedback();
+      $('feedbackMsg').textContent='Grazie! 🌿 Apri la chat con @fra_esp su Instagram e scrivi lì stelle e consiglio.';});
+  };
   $('modesDiary').onclick=()=>{renderDiary();show('diary');};
   $('diaryBack').onclick=()=>show('modes');
   $('dailyQuote').textContent=dailyQuote();
@@ -3927,7 +4028,7 @@ function texifyTextNode(node){
   const t=node.nodeValue;
   if(/^\s*\d+\s*\/\s*\d+(\s*\/\s*\d+)?\s*(risposte|domande|esami|crediti|CFU)?\s*$/.test(t||''))return; /* conteggi e date, non frazioni */
   if(!t||!MATH_RE.test(t))return;
-  if(node.parentElement&&(node.parentElement.closest('.tex,script,style,textarea,input,select,option,svg')||node.parentElement.namespaceURI==='http://www.w3.org/2000/svg'))return;
+  if(node.parentElement&&(node.parentElement.closest('.tex,.noTex,script,style,textarea,input,select,option,svg')||node.parentElement.namespaceURI==='http://www.w3.org/2000/svg'))return;
   const wrap=el('span','tex');wrap.setAttribute('role','math');wrap.setAttribute('aria-label',t.trim());
   renderInto(wrap,t);
   node.parentNode.replaceChild(wrap,node);
@@ -3936,7 +4037,7 @@ function texify(root){
   if(!root||root.nodeType!==1)return;
   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(n){
     if(!n.nodeValue||!MATH_RE.test(n.nodeValue))return NodeFilter.FILTER_REJECT;
-    const p=n.parentElement;if(!p||p.closest('.tex,script,style,textarea,input,select,option,svg')||p.namespaceURI==='http://www.w3.org/2000/svg')return NodeFilter.FILTER_REJECT;
+    const p=n.parentElement;if(!p||p.closest('.tex,.noTex,script,style,textarea,input,select,option,svg')||p.namespaceURI==='http://www.w3.org/2000/svg')return NodeFilter.FILTER_REJECT;
     return NodeFilter.FILTER_ACCEPT;}});
   const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
   nodes.forEach(texifyTextNode);
