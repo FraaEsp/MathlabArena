@@ -656,7 +656,7 @@ input,select,textarea{font-size:16px!important}
 /* ===== FIX MOBILE: niente sovrapposizioni (telefono 360-430px) ===== */
 @media(max-width:640px){
  html,body{overflow-x:hidden}
- body{padding:10px 10px 34px}
+ body{padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(34px,calc(16px + env(safe-area-inset-bottom))) max(10px,env(safe-area-inset-left))}
  .wrap{max-width:100%}
  svg,img,canvas{max-width:100%}
  /* sfondo solo decorativo, mai sopra i contenuti */
@@ -878,11 +878,14 @@ body{padding-bottom:max(40px,calc(24px + env(safe-area-inset-bottom)))}
 #game .gameActions{bottom:calc(6px + env(safe-area-inset-bottom));padding:7px;gap:6px;margin-top:12px}
 #game .gameActions #nextBtn{min-height:50px;font-size:18px}
 #game .gameActions .btn.small{min-height:44px;padding:7px 6px}
-#saveWarn{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:200;background:#7a1f1f;color:#fff8ec;border-radius:14px;padding:12px 14px;font-weight:700;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#saveWarn{position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));z-index:200;background:#7a1f1f;color:#fff8ec;border-radius:14px;padding:12px 14px;font-weight:700;text-align:left;box-shadow:0 10px 30px rgba(0,0,0,.35);display:flex;gap:10px;align-items:center;max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto}
 </style>
 
 <style id="texStyle">
-.tex{font-family:Georgia,'Times New Roman',serif;font-style:normal;white-space:normal;overflow-wrap:break-word}.tex .frac,.tex .mat,.tex .det,.tex .bigop,.tex .limop,.tex .sqrt{white-space:nowrap}
+.tex{font-family:Georgia,'Times New Roman',serif;font-style:normal;white-space:normal;overflow-wrap:break-word;max-width:100%}
+#game .question,#game .opt,#game .feedback,#game .hintbox,#game .chalkBoard,.item,.theoryBody,.formulaBox{overflow-x:auto;max-width:100%}
+.tex .mat,.tex .det{max-width:100%;overflow-x:auto}
+@media(max-width:400px){#game .gameActions{padding:6px;gap:6px}#game .gameActions #nextBtn{min-height:48px;font-size:17px}#game .gameActions .btn.small{flex:1 1 29%;min-height:44px;font-size:13px;padding:6px 3px}#game .opt,#game .mathPad,#game #numSubmit,#game .feedback,#game .hintbox{scroll-margin-bottom:calc(168px + env(safe-area-inset-bottom))}}.tex .frac,.tex .mat,.tex .det,.tex .bigop,.tex .limop,.tex .sqrt{white-space:nowrap}
 .tex .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .12em;line-height:1.15}
 .tex .frac>.num{border-bottom:.09em solid currentColor;padding:0 .28em;text-align:center}
 .tex .frac>.den{padding:0 .28em;text-align:center}
@@ -1407,7 +1410,7 @@ body{padding-bottom:max(40px,calc(24px + env(safe-area-inset-bottom)))}
 <div class="calcGrid" id="calcGrid"></div>
 <div class="row"><button class="btn ghost small" id="calcClose">Chiudi</button></div>
 </div></div>
-<div class="overlay hidden" id="scratchOverlay" role="dialog" aria-label="Lavagna per i calcoli"><div class="sheet" style="width:min(760px,97vw)">
+<div class="overlay hidden" id="scratchOverlay" role="dialog" aria-label="Lavagna per i calcoli"><div class="sheet" style="width:min(760px,100%);box-sizing:border-box">
 <h3 style="margin-top:0;color:#0f5c46">✏️ Lavagna di Marilù — scrivi i calcoli col dito</h3>
 <canvas id="scratchCanvas" width="900" height="620"></canvas>
 <div class="row"><button class="btn small" id="scratchClear">🧽 Cancella lavagna</button><button class="btn ghost small" id="scratchClose">Chiudi e torna al problema</button></div>
@@ -1648,9 +1651,9 @@ GEN.proiettiva=[
 GEN.multivariabile=[
 ()=>{const a=R(2,6),b=R(2,5);const v=2*a;return num(`f(x,y)=${a}x²y+${b}y³. Quanto vale ∂f/∂x in (1,1)?`,v,`∂f/∂x = ${2*a}xy (il termine ${b}y³ non dipende da x); in (1,1): ${2*a}·1·1 = <b>${v}</b>. La variabile y è trattata come costante.`,'Deriva rispetto a x tenendo y costante.');},
 ()=>{const w=R(2,5),h=R(2,4),c=R(2,6);const v=c*w*h;return num(`Quanto vale ∬ ${c} dx dy sul rettangolo [0,${w}]×[0,${h}]?`,v,`Integrale di una costante = costante × area = ${c} × (${w}·${h}) = <b>${v}</b>.`,'Costante per area del dominio.');},
-()=>{return mc('Se ∇f(P)=0 e la matrice hessiana in P è definita positiva, P è:','Un minimo locale',['Un massimo locale','Un punto di sella','Un punto di flesso'],'Test dell’hessiana: gradiente nullo e hessiana <b>definita positiva</b> ⇒ minimo locale stretto.','La superficie è «a ciotola» verso l’alto.');},
+()=>{return mc('Se f è C² vicino a P, ∇f(P)=0 e la matrice hessiana in P è definita positiva, P è:','Un minimo locale',['Un massimo locale','Un punto di sella','Un punto di flesso'],'Test dell’hessiana (f di classe C² vicino a P): gradiente nullo e hessiana <b>definita positiva</b> ⇒ minimo locale stretto. Senza regolarità C² il test non si applica così com’è.','La superficie è «a ciotola» verso l’alto.');},
 ()=>{const a=R(2,6);return num(`f(x,y)=x²+y². Il gradiente in (${a},0) ha prima componente?`,2*a,`∇f=(2x,2y); in (${a},0) vale (${2*a},0): prima componente <b>${2*a}</b>.`,'Deriva x² rispetto a x.');},
-()=>{return mc('Il teorema di Clairaut (Schwarz) afferma, sotto ipotesi di regolarità:','∂²f/∂x∂y = ∂²f/∂y∂x',['Le derivate miste sono sempre nulle','∇f è sempre conservativo','f è sempre lineare'],'Se le derivate seconde miste sono continue, <b>l’ordine di derivazione non conta</b>: f<sub>xy</sub>=f<sub>yx</sub>.','Derivare prima in x o in y dà lo stesso risultato.');}];
+()=>{return mc('Il teorema di Clairaut (Schwarz) afferma, se f è C² (derivate miste continue):','∂²f/∂x∂y = ∂²f/∂y∂x',['Le derivate miste sono sempre nulle','∇f è sempre conservativo','f è sempre lineare'],'Se le derivate seconde miste sono continue, <b>l’ordine di derivazione non conta</b>: f<sub>xy</sub>=f<sub>yx</sub>.','Derivare prima in x o in y dà lo stesso risultato.');}];
 GEN.edo=[
 ()=>{const k=R(2,5);return mc(`La soluzione generale di y′=${k}y è:`,`y = C·e<sup>${k}x</sup>`,[`y = C·x<sup>${k}</sup>`,`y = ${k}x + C`,`y = C·e<sup>−${k}x</sup>`],`Equazione lineare a coefficienti costanti: y′/y=${k} ⇒ ln|y|=${k}x+c ⇒ <b>y=C·e<sup>${k}x</sup></b>.`,'Separa le variabili: dy/y = k dx.');},
 ()=>{const a=R(2,6);return num(`y′=2x, y(0)=${a}. Quanto vale y(1)?`,a+1,`Integrando: y=x²+C e y(0)=${a} ⇒ C=${a}; y(1)=1+${a}=<b>${a+1}</b>.`,'Integra e usa la condizione iniziale.');},
@@ -1755,7 +1758,7 @@ GEN.quantistica.push(
 ()=>{const h=pick([2,3,4]),f=R(2,9);return num(`E=hf con h=${h} unità e f=${f}: energia del fotone?`,h*f,`E=${h}·${f}=<b>${h*f}</b>.`,'Planck: E=hf.');},
 ()=>{const n=R(2,6);return num(`Buca infinita con E₁=2: E<sub>${n}</sub> vale?`,2*n*n,`E<sub>n</sub>=n²E₁=${n}²·2=<b>${2*n*n}</b>.`,'Quadrato del numero quantico.');},
 ()=>{const h=pick([6,12,20]);const p=pick([2,3,4,5].filter(x=>h%x===0));return num(`λ=h/p con h=${h} unità e p=${p}: λ vale?`,h/p,`λ=${h}/${p}=<b>${h/p}</b> (de Broglie).`,'Momento al denominatore.');},
-()=>{const n=R(1,5);return mc(`Nella buca infinita, il livello n=${n} ha energia proporzionale a:`,`${n*n}`,[`${n}`,`${2*n}`,'1 sempre'],`E<sub>n</sub>∝n²: per n=${n}, proporzionale a <b>${n*n}</b>.`,'Livelli come i quadrati.');},
+()=>{const n=R(1,5);return mc(`Nella buca infinita, il livello n=${n} ha energia proporzionale a:`,`${n*n}`,[`${n*n+2}`,`${2*n+1}`,'0 sempre'],`E<sub>n</sub>∝n²: per n=${n}, proporzionale a <b>${n*n}</b>.`,'Livelli come i quadrati.');},
 ()=>{const k=R(2,8);return num(`Se la frequenza raddoppia da ${k} a ${2*k} (h=1), l’energia del fotone passa da ${k} a?`,2*k,`E=hf è proporzionale a f: raddoppia, <b>${2*k}</b>.`,'Proporzionalità diretta.');});
 GEN.edp.push(
 ()=>{const n=R(2,7);return num(`Autovalore λ di −u′′=λu su [0,π] (Dirichlet) per sin(${n}x)?`,n*n,`−(sin ${n}x)′′=${n}²sin ${n}x: λ=<b>${n*n}</b>.`,'Deriva due volte.');},
@@ -1993,8 +1996,14 @@ function persist(){
        restano ma vanno esportati. Avviso una volta sola, senza bloccare il gioco. */
     if(!saveWarnShown){saveWarnShown=true;
       try{const w=document.createElement('div');w.id='saveWarn';w.setAttribute('role','alert');
-        w.textContent='⚠️ Salvataggio sul telefono non riuscito (memoria piena?): i progressi di questa sessione potrebbero non restare. Esporta i progressi dal Libretto per conservarli.';
-        document.body.appendChild(w);setTimeout(()=>{try{w.remove();}catch(_){}} ,12000);}catch(_){}}
+        const tx=document.createElement('span');
+        tx.textContent='⚠️ Salvataggio sul telefono non riuscito (memoria piena?): i progressi di questa sessione potrebbero non restare. Esporta i progressi dal Libretto per conservarli.';
+        const xb=document.createElement('button');xb.type='button';xb.textContent='✕';
+        xb.setAttribute('aria-label','Chiudi avviso salvataggio');
+        xb.style.cssText='flex:0 0 auto;min-width:44px;min-height:44px;border:2px solid #fff8ec;background:transparent;color:#fff8ec;border-radius:12px;font-size:18px;cursor:pointer';
+        xb.onclick=()=>{try{w.remove();}catch(_){}};
+        w.appendChild(tx);w.appendChild(xb);
+        document.body.appendChild(w);setTimeout(()=>{try{w.remove();}catch(_){}} ,30000);}catch(_){}}
     return false;
   }
 }
@@ -2108,9 +2117,38 @@ function renderMap(){
       b.onclick=()=>chooseExamLength(n);
       map.appendChild(b);});});
 }
-function show(id){['modes','home','how','game','result','rewards','story','libretto','thesis','study','theory','stats','studied','graduation','plan','diary','break','classroom','feedbackPage'].forEach(s=>$(s).classList.toggle('hidden',s!==id));
+const SECTIONS=['modes','home','how','game','result','rewards','story','libretto','thesis','study','theory','stats','studied','graduation','plan','diary','break','classroom','feedbackPage'];
+let currentSection=null,fromPopState=false;
+function show(id){SECTIONS.forEach(s=>$(s).classList.toggle('hidden',s!==id));
+  /* Tasto Indietro Android: ogni sezione è una voce di cronologia, così
+     Indietro torna alla sezione precedente invece di uscire dall'app.
+     La prima sezione (dopo l'intro) sostituisce la voce iniziale. */
+  try{
+    if(id!==currentSection){
+      if(currentSection===null)history.replaceState({section:id},'');
+      else if(!fromPopState)history.pushState({section:id},'');
+      currentSection=id;
+    }
+  }catch(e){}
   if(id==='modes'&&typeof renderDaily==='function'){renderDaily();renderPlacementCard();}
   const el=$(id);el.classList.remove('screen-in');void el.offsetWidth;el.classList.add('screen-in');window.scrollTo(0,0);}
+window.addEventListener('popstate',e=>{
+  try{
+    /* Prima chiudi un overlay aperto, restando nella sezione corrente. */
+    const ov=['scratchOverlay','calcOverlay','examLenOverlay','subtopicOverlay','installOverlay']
+      .map(x=>document.getElementById(x)).find(x=>x&&!x.classList.contains('hidden')&&x.style.display!=='none');
+    if(ov){ov.classList.add('hidden');if(ov.id==='installOverlay')ov.style.display='none';
+      history.pushState({section:currentSection||'modes'},'');return;}
+    if(typeof endIntro==='function'&&$('intro')&&!$('intro').classList.contains('hidden')){
+      endIntro();return;}
+    const s=e.state&&e.state.section;
+    if(s&&SECTIONS.indexOf(s)>=0&&s!==currentSection){
+      fromPopState=true;
+      if(s==='home'||s==='modes')renderMap();
+      show(s);fromPopState=false;
+    }
+  }catch(err){fromPopState=false;}
+});
 let howFrom='home',studiedFrom='modes';
 function openHow(from){howFrom=from||'modes';$('howBack').textContent=howFrom==='home'?'Torna alla mappa':'← Torna alle modalità';show('how');}
 function openStudied(from){studiedFrom=from||'modes';$('studiedBack').textContent=studiedFrom==='home'?'← Torna alla mappa degli esami':'← Torna alle modalità';renderStudyMap();show('studied');}
@@ -2250,14 +2288,19 @@ function beginLevel(n,len){
   const total=len===20?20:10;
   const L=LEVELS[n-1];const gens=GEN[L.gen];
   const questions=[];let guard=0;
-  while(questions.length<total&&guard<900){guard++;const q=genQuestion(L.gen,n);if(!questions.some(x=>x.q===q.q))questions.push(q);}
-  while(questions.length<total){questions.push(genQuestion(L.gen,n));}
+  while(questions.length<total&&guard<3000){guard++;const q=genQuestion(L.gen,n);if(!questions.some(x=>x.q===q.q))questions.push(q);}
+  /* Pochi sottoargomenti selezionati (o tipo fisso senza varianti): mai la
+     stessa domanda ripetuta per riempire l'esame. Si accorcia l'esame alle
+     domande davvero diverse disponibili e Marilù lo dice chiaramente. */
+  const realTotal=Math.max(1,questions.length);
+  const reducedNote=realTotal<total?('Hai selezionato pochi sottoargomenti: per non ripetere la stessa domanda, questo esame ha '+realTotal+(realTotal===1?' domanda diversa':' domande diverse')+' invece di '+total+'. Seleziona altri sottoargomenti in «Cosa ho studiato» per un esame completo. 📚'):'';
   moodAdjustQuestions(questions);
-  G={mode:'percorso',level:n,L:L,qs:questions,i:0,total:total,examLength:total,lives:3,score:0,streak:0,correct:0,answeredCount:0,mistakes:[],answered:false,hintUsed:false,timeLeft:0};
+  G={mode:'percorso',level:n,L:L,qs:questions,i:0,total:realTotal,examLength:total,reducedNote:reducedNote,lives:3,score:0,streak:0,correct:0,answeredCount:0,mistakes:[],answered:false,hintUsed:false,timeLeft:0};
   show('game');renderQ();
+  if(reducedNote)$('coachText').textContent=reducedNote;
   const manual=save.manualStudiedTypes||{};
   const hasSelection=(save.manualStudied||{})[L.gen]!==true&&Object.keys(manual).some(k=>k.startsWith(L.gen+'#'));
-  if(hasSelection)$('coachText').textContent='Domande solo dai sottoargomenti che hai selezionato come studiati in «Cosa ho studiato» ('+allowedModels(L.gen).length+' tipi). Gli altri tipi non compaiono in questo esame. 📚';
+  if(reducedNote){/* nota esame accorciato già mostrata */}else if(hasSelection)$('coachText').textContent='Domande solo dai sottoargomenti che hai selezionato come studiati in «Cosa ho studiato» ('+allowedModels(L.gen).length+' tipi). Gli altri tipi non compaiono in questo esame. 📚';
   else if(Object.keys(manual).length)$('coachText').textContent='Per questo esame non hai ancora selezionato sottoargomenti in «Cosa ho studiato»: uso tutti i tipi di domanda. Quando vuoi, seleziona quelli che hai studiato e l’esame si baserà solo su quelli. 🌿';
 }
 function renderQ(){
@@ -2343,9 +2386,18 @@ function whyWrongHTML(q,given,timeout){
   const trap=th?(' La trappola classica qui è: <b>'+th.t+'</b>.'):'';
   if(timeout)return '<div class="whyWrong"><b>🤔 Perché ho sbagliato?</b><br>Non hai fatto in tempo a rispondere: non è un errore di concetto. Rileggi con calma la soluzione: la prossima volta il metodo ti verrà più veloce.'+trap+'</div>';
   let diag='';
-  const correctNum=q.type==='num'?q.answer:parseOptionNumber(q.answer);
-  const givenNum=q.type==='num'?evalMathExpr(given):parseOptionNumber(given);
-  if(isFinite(correctNum)&&isFinite(givenNum)&&correctNum!==0){
+  /* Diagnosi numerica SOLO se entrambe le opzioni sono numeri puri con la stessa
+     unità: per opzioni come «x=±7», «r=5 cm» contro «25 cm²» o frasi concettuali
+     il confronto tra i primi numeri trovati darebbe diagnosi fuorvianti («quasi»). */
+  const pureNum=txt=>{const t=String(txt==null?'':txt).replace(/<[^>]*>/g,'').trim();
+    const m=t.match(/^[−-]?(\d+(?:[.,]\d+)?)(?:\s*\/\s*([−-]?\d+(?:[.,]\d+)?))?\s*(%|€|cm²|m²|cm|mm|m|kg|g|J|W|A|V|Ω|D|K|s)?$/);
+    if(!m)return null;let v=parseFloat(m[1].replace(',','.'));if(m[2])v/=parseFloat(m[2].replace('−','-').replace(',','.'));
+    return {v:(t[0]==='−'||t[0]==='-')?-v:v,u:m[3]||''};};
+  const pureC=q.type==='mc'?pureNum(q.answer):null,pureG=q.type==='mc'?pureNum(given):null;
+  const numericOk=q.type==='num'||(pureC&&pureG&&pureC.u===pureG.u);
+  const correctNum=q.type==='num'?q.answer:(pureC?pureC.v:NaN);
+  const givenNum=q.type==='num'?evalMathExpr(given):(pureG?pureG.v:NaN);
+  if(numericOk&&isFinite(correctNum)&&isFinite(givenNum)&&correctNum!==0&&givenNum!==correctNum){
     const ratio=givenNum/correctNum;
     if(Math.abs(givenNum+correctNum)<1e-9)diag='Hai ottenuto il <b>segno opposto</b>: il valore è giusto in modulo, ma il segno è girato. Ricontrolla i segni passaggio per passaggio.';
     else if(Math.abs(ratio-2)<0.02)diag='Il tuo risultato è <b>il doppio</b> di quello giusto: probabilmente hai contato due volte qualcosa, o hai dimenticato un fattore 1/2.';
@@ -2575,7 +2627,7 @@ $('hintBtn').onclick=()=>{
   hb.scrollIntoView({behavior:'smooth',block:'nearest'});
 };
 $('notStudiedBtn').onclick=notStudiedSkip;
-$('nextBtn').onclick=()=>{if(!G)return;if(G.mode==='test'){if(G.i>=G.qs.length-1)finishPlacement();else{G.i++;renderQ();}}else if(G.mode==='percorso'){if(G.i>=G.qs.length-1)finish();else{G.i++;renderQ();}}else if(G.mode==='tesi'){if(G.i>=G.qs.length-1)finishThesis();else{G.i++;renderQ();}}else if(G.mode==='orale'||G.mode==='ripasso'||G.mode==='professoressa'||G.mode==='ricerca'){if(G.i>=G.qs.length-1)finishSession();else{G.i++;renderQ();}}else if(G.mode==='rapida'&&G.timeLeft<=0)finishSession();else{G.i++;renderQ();}};
+$('nextBtn').onclick=()=>{if(!G||G._finished)return;const now=Date.now();if(G._nextAt&&now-G._nextAt<400)return;G._nextAt=now;$('nextBtn').disabled=true;setTimeout(()=>{try{$('nextBtn').disabled=false;}catch(e){}},400);if(G.mode==='test'){if(G.i>=G.qs.length-1)finishPlacement();else{G.i++;renderQ();}}else if(G.mode==='percorso'){if(G.i>=G.qs.length-1)finish();else{G.i++;renderQ();}}else if(G.mode==='tesi'){if(G.i>=G.qs.length-1)finishThesis();else{G.i++;renderQ();}}else if(G.mode==='orale'||G.mode==='ripasso'||G.mode==='professoressa'||G.mode==='ricerca'){if(G.i>=G.qs.length-1)finishSession();else{G.i++;renderQ();}}else if(G.mode==='rapida'&&G.timeLeft<=0)finishSession();else{G.i++;renderQ();}};
 $('quitBtn').onclick=()=>{clearInterval(timerInt);if(G&&G.mode==='test'){renderMap();show('modes');}else if(G&&G.mode==='tesi'){openThesis();}else if(G&&(G.mode==='allenamento'||G.mode==='misto'||G.mode==='ripasso'||G.mode==='orale'||G.mode==='professoressa'||G.mode==='ricerca')&&G.answeredCount>0)finishSession();else if(G&&G.mode==='simulazione'&&G.answeredCount>0)finishExam();else{renderMap();show('modes');}};
 function rankFor(correct,total){
   const pct=total?correct/total:0;
@@ -2588,6 +2640,7 @@ function rankFor(correct,total){
 }
 let justUnlocked=0;
 function finish(){
+  if(!G||G._finished)return;G._finished=true; /* doppio tocco/timer: una sola chiusura */
   clearInterval(timerInt);
   const gr=gradeFor(G.correct,G.total);const passed=gr.passed;
   const prevBest=save.grades[G.level]||0;
@@ -2607,6 +2660,7 @@ function finish(){
   if(passed)setTimeout(()=>confettiBurst(0,0,130,true),350);
   $('resRank').textContent=rankFor(G.correct,G.total);
   $('resText').innerHTML='Esame '+G.level+' · '+G.L.name+' · Esame '+(G.total===20?'lungo':'breve')+'<br>Risposte giuste: <b>'+G.correct+'/'+G.total+'</b>'+
+    (G.reducedNote?'<br>📚 '+G.reducedNote:'')+
     (passed?'<br>📖 '+(prevBest>(gr.lode?31:gr.grade)?'Voto di questa prova: <b>'+gr.label+'</b>. Sul libretto resta il tuo voto migliore precedente: <b>'+gradeLabel(prevBest)+'</b>.':prevBest===(gr.lode?31:gr.grade)?'Voto confermato sul libretto di Marilù: <b>'+gr.label+'</b> (uguale al tuo migliore).':'Nuovo voto registrato sul libretto di Marilù: <b>'+gr.label+'</b>.')+' · Media attuale: <b>'+fmt(Math.round(mediaVoti()*100)/100)+'</b> · Crediti: <b>'+totalCFU()+'/'+TOTAL_CFU+' CFU</b>'+
       (G.level<LEVELS.length?'<br>Prossimo esame consigliato: '+(G.level+1)+' · '+LEVELS[G.level].name+' (ma dal libretto puoi scegliere qualsiasi esame).<br>💬 Marilù: «'+(gr.lode?'Trenta e lode! Esame brillantissimo, sono fiera di te!':pct>=0.8?'Ottimo esame! Continuiamo così, verso la laurea!':'Esame superato! Un altro passo verso la laurea.')+'»':('<br>🎓 Ultimo esame superato: ora la <b>tesi di laurea</b>, l’ultimo passo insieme!'))+
       '<br>📖 Media e crediti sul libretto sono aggiornati col voto migliore.'
@@ -2633,7 +2687,10 @@ function isTopicStudied(l,i){
   return !!(save.theorySeen[i+1]||(save.stats[l.gen]&&save.stats[l.gen].a>0)||save.grades[i+1]);
 }
 function studiedGens(){
-  const gens=LEVELS.filter((l,i)=>isTopicStudied(l,i)).map(l=>l.gen);
+  const types=save.manualStudiedTypes||{};
+  const gens=LEVELS.filter((l,i)=>isTopicStudied(l,i)||
+    ((save.manualStudied||{})[l.gen]!==false&&
+     Object.keys(types).some(k=>k.startsWith(l.gen+'#')&&types[k]===true))).map(l=>l.gen);
   return gens.length?gens:LEVELS.map(l=>l.gen); /* nessuno studiato: tutti, per iniziare */
 }
 let modelLabelCache={};
@@ -2685,6 +2742,7 @@ function startBlitz(){
   show('game');renderQ();
 }
 function finishSession(){
+  if(!G||G._finished)return;G._finished=true; /* doppio tocco/timer: una sola chiusura */
   clearInterval(timerInt);
   /* totali coerenti: allenamento/ripasso/orale interrotti contano le risposte date;
      nella Sfida Rapida il problema in corso allo scadere conta come non risposto. */
@@ -2749,12 +2807,12 @@ edp:{i:'Equazioni alle derivate parziali: Laplace, calore, onde. Il linguaggio d
 numeri:{i:'Teoria dei numeri e grafi: congruenze, Fermat, Eulero, strutture discrete.',p:['φ(n) conta gli interi 1≤k≤n coprimi con n (φ(1)=1); φ(p)=p−1 per p primo.','Piccolo teorema di Fermat: a^{p−1}≡1 mod p se p è primo e p∤a.','Albero con n vertici: n−1 spigoli; Kₙ ha n(n−1)/2 spigoli.','Circuito euleriano ⟺ tutti i gradi pari e archi in una sola componente connessa (a meno di vertici isolati); bipartito ⟺ niente cicli dispari.'],f:['φ(n)=n∏(1−1/p) sui primi distinti p che dividono n (n≥1)','a^{p−1} ≡ 1 (mod p) se p è primo e p∤a','spigoli Kₙ = n(n−1)/2'],m:'usa congruenze e conteggi combinatori',t:'applicare Fermat con base multipla di p',o:[['Che cosa conta φ(n)?','Gli interi k con 1≤k≤n coprimi con n',['I divisori di n','I multipli di n','I primi minori di n']],['Quando un grafo è bipartito?','Quando non ha cicli dispari',['Quando è completo','Quando è il grafo completo K₃','Quando ha gradi pari']]],pr:['Fattorizza o disegna il grafo','Applica Fermat/Eulero o conta','Semplifica la congruenza','Verifica le ipotesi']},
 logica:{i:"Logica e insiemi: il linguaggio rigoroso di ogni dimostrazione.",p:["P⇒Q è falsa solo se P vera e Q falsa.","¬∀x P(x) ⟺ ∃x ¬P(x); ¬∃x P(x) ⟺ ∀x ¬P(x).","De Morgan: ¬(P∧Q)⟺¬P∨¬Q.","Per insiemi finiti: |A∪B|=|A|+|B|−|A∩B|; sottoinsiemi di n elementi: 2ⁿ."],f:["|A∪B| = |A|+|B|−|A∩B| (A,B finiti)","|𝒫(A)| = 2^|A| (A finito)","¬(P∧Q) ⟺ ¬P∨¬Q"],m:"traduci in simboli e cerca il controesempio",t:"negare un’implicazione come se fosse una congiunzione",o:[["Negazione di «per ogni x, P(x)»?","Esiste x con non P(x)",["Per ogni x, non P(x)","Nessun x con P(x)","P è sempre falsa"]],["Quando P⇒Q è falsa?","P vera e Q falsa",["P falsa e Q vera","Entrambe vere","Entrambe false"]]],pr:["Scrivi l’enunciato in simboli","Nega quantificatori e connettivi","Cerca un controesempio","Concludi con precisione"]},
 proiettiva:{i:"Geometria proiettiva: niente parallele, punti all’infinito e dualità.",p:["Nel piano proiettivo, due rette distinte si incontrano in esattamente un punto.","ℝP¹ = retta affine + un punto all’infinito.","Dualità: punti ↔ rette.","Bézout: curve piane proiettive di gradi d,e senza componenti comuni si incontrano in d·e punti su ℂ, contati con molteplicità (conica e retta: 2)."],f:["ℝP² = (ℝ³∖{0})/∼","Gradi d,e senza componenti comuni ⇒ d·e intersezioni su ℂ con molteplicità","Piano di Fano (su 𝔽₂): 7 punti, 7 rette"],m:"pensa in coordinate omogenee e usa la dualità",t:"credere che le parallele restino parallele anche nel proiettivo",o:[["Due rette proiettive distinte?","Si incontrano in esattamente un punto",["Sono parallele","Si incontrano in due punti","Mai"]],["Che cosa scambia la dualità?","Punti e rette",["Aree e volumi","Cerchi e rette","Angoli e lati"]]],pr:["Passa in coordinate omogenee","Individua punti all’infinito","Applica dualità o Bézout","Interpreta il risultato"]},
-multivariabile:{i:"Analisi in più variabili: gradiente, hessiana, integrali multipli.",p:["∇f raccoglie le derivate parziali; se ∇f≠0 indica la direzione di massima crescita, D_u f=∇f·u per u versore se f è differenziabile.","Punto critico interno (f derivabile): ∇f=0; hessiana definita decide, semidefinita è inconclusiva.","Clairaut: f_xy=f_yx se continue.","Integrale doppio di costante = costante × area."],f:["∇f = (f_x, f_y)","D_u f = ∇f·u se f è differenziabile (u versore)","∬_R c = c·Area(R)"],m:"deriva tenendo costanti le altre variabili",t:"confondere minimo locale con globale",o:[["Hessiana definita positiva in un punto critico?","Minimo locale",["Massimo locale","Sella","Flesso"]],["Il gradiente indica?","Direzione di massima crescita",["Direzione di crescita nulla","Sempre il minimo","La curvatura"]]],pr:["Calcola le derivate parziali","Trova i punti critici","Studia l’hessiana","Concludi sulla natura"]},
+multivariabile:{i:"Analisi in più variabili: gradiente, hessiana, integrali multipli.",p:["∇f raccoglie le derivate parziali; se f è differenziabile in P e ∇f(P)≠0, il gradiente indica la direzione di massima crescita e D_u f=∇f·u per u versore. Le sole derivate parziali, senza differenziabilità, non bastano.","Punto critico interno (f differenziabile): ∇f=0. Test dell’hessiana: richiede f di classe C² vicino al punto; hessiana definita decide, semidefinita è inconclusiva.","Clairaut: f_xy=f_yx se f è C² (derivate miste continue).","Integrale doppio di costante = costante × area."],f:["∇f = (f_x, f_y)","D_u f = ∇f·u se f è differenziabile (u versore)","∬_R c = c·Area(R)"],m:"deriva tenendo costanti le altre variabili",t:"confondere minimo locale con globale",o:[["Hessiana definita positiva in un punto critico, con f di classe C²?","Minimo locale (stretto)",["Massimo locale","Sella","Flesso"]],["Se f è differenziabile e ∇f≠0, il gradiente indica?","Direzione di massima crescita",["Direzione di crescita nulla","Sempre il minimo","La curvatura"]]],pr:["Calcola le derivate parziali","Trova i punti critici","Studia l’hessiana","Concludi sulla natura"]},
 edo:{i:"Equazioni differenziali ordinarie: modelli di crescita, oscillazioni, stabilità.",p:["y′=ky ⇒ y=C·e^(kx).","Separabili: dy/g(y)=f(x)dx dove g(y)≠0; gli equilibri con g(y)=0 vanno controllati a parte.","Coefficienti costanti: equazione caratteristica.","f′(y*)<0 è sufficiente (non necessaria) per la stabilità asintotica; f′(y*)=0 è inconclusivo. Picard–Lindelöf: unicità locale."],f:["y′=ky ⇒ y=C e^(kx)","λ²+aλ+b=0 (caratteristica di y′′+ay′+by=0, coefficienti costanti)","f′(y*)<0 ⇒ asintoticamente stabile (sufficiente, non necessaria)"],m:"riconosci il tipo: separabile, lineare, a coefficienti costanti",t:"dimenticare la condizione iniziale o la costante C",o:[["Soluzione di y′=ky?","y=C·e^(kx)",["y=Cx^k","y=kx+C","y=C·e^(−kx) sempre"]],["Condizione sufficiente per la stabilità asintotica di un equilibrio?","f′(y*)<0",["f′(y*)>0","f(y*)=1","Mai stabile"]]],pr:["Classifica l’equazione","Trova la soluzione generale","Imponi la condizione iniziale","Studia stabilità e andamento"]},
 lineare2:{i:"Algebra lineare avanzata: teorema spettrale e diagonalizzazione.",p:["Simmetrica reale: autovalori reali, base ortonormale.","Rango-nullità: dim ker + rango = dim dominio.","Traccia = somma degli autovalori complessi contati con molteplicità algebrica; determinante = loro prodotto.","A=PDP⁻¹ ⇒ Aⁿ=PDⁿP⁻¹."],f:["dim ker T + rango T = dim V (V di dimensione finita)","tr A = Σλᵢ, det A = Πλᵢ (λᵢ complessi, con molteplicità)","Aⁿ = P Dⁿ P⁻¹ se A=PDP⁻¹ è diagonalizzabile (n intero ≥0)"],m:"usa autovalori, rango e struttura spettrale",t:"credere che ogni matrice sia diagonalizzabile",o:[["Matrice reale simmetrica?","Diagonalizzabile con autovalori reali",["Sempre invertibile","Autovalori complessi non reali","Nilpotente"]],["Teorema rango-nullità?","dim ker + rango = dim dominio",["rango = nullità sempre","dim ker = 0 sempre","rango = determinante"]]],pr:["Calcola autovalori e autovettori","Verifica diagonalizzabilità","Usa rango-nullità","Interpreta geometricamente"]},
 statistica:{i:"Statistica descrittiva: riassumere dati senza farsi ingannare.",p:["Media sensibile agli outlier; mediana robusta.","Varianza descrittiva σ² (media degli scarti quadratici; per un campione si usa spesso il denominatore n−1), deviazione standard σ.","z=(x−μ)/σ misura la distanza in σ.","Correlazione ≠ causalità."],f:["μ = Σxᵢ/n (n≥1 dati)","σ² = media degli scarti quadratici","z = (x−μ)/σ (σ>0)"],m:"ordina i dati e scegli l’indice giusto",t:"confondere correlazione con causalità",o:[["La mediana è robusta perché?","Dipende dall’ordine, non dagli estremi",["È uguale alla media","Usa i quadrati","Solo per dati normali"]],["r=−0,9 significa?","Forte relazione lineare decrescente",["Causalità certa","Nessuna relazione","Dati uguali"]]],pr:["Ordina e descrivi i dati","Calcola centro e dispersione","Standardizza con z","Interpreta senza causalità indebite"]},
 termodinamica:{i:"Termodinamica: energia, calore, entropia e macchine termiche.",p:["Primo principio: ΔU=Q−W (convenzione fisica).","Carnot (ciclo reversibile tra due sorgenti): η=1−T_f/T_c, temperature assolute in kelvin.","Adiabatica: Q=0.","Secondo principio (Kelvin–Planck): impossibile una macchina ciclica il cui unico effetto sia assorbire calore da un’unica sorgente e convertirlo interamente in lavoro."],f:["ΔU = Q − W","η_Carnot = 1 − T_f/T_c (ciclo reversibile, T in kelvin)","Q = mcΔT (c costante, niente cambiamenti di fase)"],m:"disegna il ciclo e segui segni di Q e W",t:"usare i Celsius nel rendimento di Carnot",o:[["Rendimento di Carnot?","1−T_f/T_c in kelvin",["T_f/T_c","1−T_c/T_f","Sempre 100%"]],["Trasformazione adiabatica?","Q=0",["ΔU=0 sempre","T costante sempre","W=0"]]],pr:["Definisci sistema e convenzione dei segni","Applica il primo principio","Usa kelvin per Carnot","Verifica il secondo principio"]},
-ottica:{i:"Ottica e onde: lenti, rifrazione, interferenza.",p:["Lenti sottili: 1/f=1/d_o+1/d_i.","Diottrie = 1/f in metri.","Snell: n₁sinθ₁=n₂sinθ₂.","Interferenza costruttiva: Δ=mλ (m∈ℤ, attenzione ai salti di fase). In un mezzo di indice n: λν=c/n (ν frequenza); nel vuoto λν=c."],f:["1/f = 1/d_o + 1/d_i (lente sottile, raggi parassiali, convenzioni di segno)","n₁ sinθ₁ = n₂ sinθ₂ (angoli dalla normale; θ₁=0 ⇒ θ₂=0, nessuna deviazione)","λν = c/n nel mezzo, λν = c nel vuoto (ν = frequenza)"],m:"traccia il raggio e applica Snell o le lenti",t:"dimenticare di convertire cm in metri per le diottrie",o:[["Passando a n maggiore, il raggio?","Si avvicina alla normale",["Si allontana","Non devia","Si ferma"]],["Interferenza costruttiva se?","Differenza di cammino multiplo intero di λ",["Multiplo dispari di λ/2","Sempre","Mai"]]],pr:["Disegna raggi e normale","Applica Snell o equazione lenti","Converti le unità","Interpreta immagine o frange"]},
+ottica:{i:"Ottica e onde: lenti, rifrazione, interferenza.",p:["Lenti sottili: 1/f=1/d_o+1/d_i.","Diottrie = 1/f in metri.","Snell: n₁sinθ₁=n₂sinθ₂ (angoli dalla normale; con θ₁>0 e n₂>n₁ il raggio si avvicina alla normale, con θ₁=0 non devia).","Interferenza costruttiva: Δ=mλ (m∈ℤ, attenzione ai salti di fase). In un mezzo di indice n: λν=c/n (ν frequenza); nel vuoto λν=c."],f:["1/f = 1/d_o + 1/d_i (lente sottile, raggi parassiali, convenzioni di segno)","n₁ sinθ₁ = n₂ sinθ₂ (angoli dalla normale; θ₁=0 ⇒ θ₂=0, nessuna deviazione)","λν = c/n nel mezzo, λν = c nel vuoto (ν = frequenza)"],m:"traccia il raggio e applica Snell o le lenti",t:"dimenticare di convertire cm in metri per le diottrie",o:[["Passando a n maggiore con incidenza non normale (θ₁>0), il raggio?","Si avvicina alla normale",["Si allontana","Non devia","Si ferma"]],["Interferenza costruttiva se?","Differenza di cammino multiplo intero di λ",["Multiplo dispari di λ/2","Sempre","Mai"]]],pr:["Disegna raggi e normale","Applica Snell o equazione lenti","Converti le unità","Interpreta immagine o frange"]},
 galois:{i:"Teoria di Galois: simmetrie delle radici e risolubilità per radicali.",p:["Estensione finita di Galois = normale + separabile; allora |Gal(K/F)|=[K:F].","Corrispondenza di Galois per K/F: sottocampi intermedi F⊆E⊆K ↔ sottogruppi di Gal(K/F), con [E:F]=[Gal(K/F):Gal(K/E)].","Abel–Ruffini: niente formula generale dal grado 5.","Campo di spezzamento: dove il polinomio si spezza."],f:["|Gal(K/F)| = [K:F] (estensione finita di Galois)","Sottocampi intermedi F⊆E⊆K ↔ sottogruppi di Gal(K/F)","S₅ non risolubile ⇒ grado 5 non generale"],m:"studia estensione, grado e gruppo insieme",t:"credere che ogni equazione di grado 5 sia irrisolubile in assoluto",o:[["Estensione di Galois è?","Normale e separabile",["Solo finita","Di grado primo","Trascendente"]],["Abel–Ruffini dice?","Niente formula per radicali generale dal grado 5",["Il grado 5 non ha radici","Tutto è risolubile","Galois trovò la formula"]]],pr:["Determina il campo di spezzamento","Calcola il grado","Individua il gruppo di Galois","Usa la corrispondenza"]},
 numerica:{i:"Analisi numerica: approssimare bene, con errori sotto controllo.",p:["Bisezione: intervallo dimezzato a ogni passo.","Newton: x−f(x)/f′(x) con f′(x)≠0; convergenza locale quadratica vicino a una radice semplice se f è C².","Trapezi: h(f(a)+f(b))/2.","Condizionamento ≠ stabilità dell’algoritmo."],f:["Errore bisezione ≤ (b−a)/2ⁿ (f continua, cambio di segno)","xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ) se f′(xₙ)≠0","Trapezi: h(f(a)+f(b))/2"],m:"stima l’errore prima di fidarti del numero",t:"confondere errore di troncamento e arrotondamento",o:[["Iterazione di Newton?","x−f(x)/f′(x)",["x+f(x)","(x+f(x))/2","f′(x)"]],["Problema mal condizionato?","Piccoli errori dati, grandi errori soluzione",["Algoritmo lento","Soluzione intera","Computer vecchio"]]],pr:["Scegli il metodo","Stima errore e convergenza","Itera con criterio di arresto","Valida il risultato"]},
 dinamici:{i:"Sistemi dinamici: stabilità, biforcazioni e caos deterministico.",p:["Discreto xₙ₊₁=f(xₙ): |f′(x*)|<1 è sufficiente per l’attrattività. Continuo ẋ=Ax: asintoticamente stabile ⟺ Re λ<0 per ogni autovalore.","Sella: autovalori reali opposti.","Logistica: raddoppi di periodo verso il caos."],f:["Discreto: |f′(x*)|<1 ⇒ attrattivo (sufficiente)","Continuo: Re λ<0 ∀λ ⇒ asintoticamente stabile","xₙ₊₁=rxₙ(1−xₙ)"],m:"linearizza intorno agli equilibri",t:"confondere stabilità locale e globale",o:[["Condizione sufficiente perché un punto fisso discreto sia attrattivo?","|f′(x*)|<1",["|f′(x*)|>1","f(x*)=0","Sempre"]],["Sella ha autovalori?","Reali di segno opposto",["Entrambi negativi","Complessi","Nulli"]]],pr:["Trova gli equilibri","Linearizza","Classifica stabilità","Disegna il ritratto di fase"]},
@@ -3078,7 +3136,14 @@ function renderStudyMap(){
       const tb=document.createElement('button');tb.className='btn ghost small';tb.style.minHeight='44px';
       tb.dataset.focus='type-'+l.gen+'-'+mi;tb.textContent=on?'✅ Studiato':'⬜ Non ancora';tb.setAttribute('aria-pressed',String(on));
       tb.onclick=()=>{save.manualStudiedTypes=save.manualStudiedTypes||{};
-        save.manualStudiedTypes[l.gen+'#'+mi]=!on;persist();renderStudyMap();beep(660,.1);};
+        if(on&&(save.manualStudied||{})[l.gen]===true){
+          /* Argomento intero scelto a mano: materializza tutti i sottoargomenti
+             come studiati tranne questo, poi togli il flag «intero», altrimenti
+             la deselezione verrebbe ignorata da isTypeStudied/allowedModels. */
+          for(let j=0;j<models;j++)save.manualStudiedTypes[l.gen+'#'+j]=(j!==mi);
+          delete save.manualStudied[l.gen];
+        }else save.manualStudiedTypes[l.gen+'#'+mi]=!on;
+        persist();renderStudyMap();beep(660,.1);};
       line.appendChild(tb);det.appendChild(line);
     }
     row.appendChild(det);
@@ -3121,6 +3186,7 @@ function startSim(){
   show('game');renderQ();
 }
 function finishExam(){
+  if(!G||G._finished)return;G._finished=true; /* doppio tocco/timer: una sola chiusura */
   clearInterval(timerInt);
   /* correzione completa: anche i problemi non raggiunti/non risposti */
   while(G.examLog.length<G.qs.length){
@@ -3270,6 +3336,7 @@ function placementEstimate(){
   return {start:start,hardest:hardest,correct:G.correct};
 }
 function finishPlacement(){
+  if(!G||G._finished)return;G._finished=true; /* doppio tocco/timer: una sola chiusura */
   clearInterval(timerInt);
   const est=placementEstimate();const start=est.start;G.recommended=start;
   const before=save.unlocked;
@@ -3680,6 +3747,7 @@ function graduationGrade(correct,total){
           label:lode?'110 e lode':grade+'/110'};
 }
 function finishThesis(){
+  if(!G||G._finished)return;G._finished=true; /* doppio tocco/timer: una sola chiusura */
   clearInterval(timerInt);
   const t=THESIS_TOPICS.find(x=>x.id===G.thesisId)||THESIS_TOPICS[0];
   const passed=G.correct>=6; /* 60%: 6/10, come per gli esami */
@@ -3912,15 +3980,20 @@ function showGraduation(){
   $('feedbackSend').onclick=async()=>{
     if(feedbackBusy||!feedbackReady())return;
     const f=feedbackMessage();setFeedbackBusy(true);
+    /* Apri Instagram SUBITO, dentro il gesto del tocco: dopo un await il
+       browser bloccherebbe la finestra come popup. La copia viene dopo e
+       il modulo si azzera solo se la copia riesce davvero. */
+    let win=null;try{win=window.open('https://ig.me/m/fra_esp','_blank');}catch(e){}
     try{
-      await copyFeedback(f.msg); /* prima copia, poi apri Instagram */
+      await copyFeedback(f.msg);
       saveFeedback(f);resetFeedbackForm(f);
-      const win=window.open('https://ig.me/m/fra_esp','_blank');
       $('feedbackMsg').textContent=win
         ?'Grazie! 🌿 Messaggio copiato: nella chat Instagram con @fra_esp tocca a lungo e fai «Incolla», poi invia.'
         :'Grazie! 🌿 Messaggio copiato: apri Instagram, cerca @fra_esp, incolla in messaggio e invia.';
     }catch(e){
-      $('feedbackMsg').textContent='Copia non riuscita, Instagram non aperto: copia a mano il tuo consiglio e invialo a @fra_esp.';
+      $('feedbackMsg').textContent=win
+        ?'Instagram è aperto ma la copia non è riuscita: torna qui, copia a mano il tuo consiglio (non l’ho cancellato) e incollalo a @fra_esp.'
+        :'Copia non riuscita e Instagram non aperto: copia a mano il tuo consiglio e invialo a @fra_esp.';
     }
     setFeedbackBusy(false);
   };
@@ -4230,29 +4303,35 @@ function start(){texify(document.body);obs.observe(document.body,{childList:true
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
-<div id="installOverlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="installTitle" style="position:fixed;inset:0;z-index:9999;background:rgba(10,25,18,.72);display:none;align-items:center;justify-content:center;padding:18px">
-<div style="background:#fdf8ec;color:#1e3a2f;border-radius:18px;max-width:420px;width:100%;padding:22px;box-shadow:0 18px 50px rgba(0,0,0,.35);font-size:16px;line-height:1.5">
+<div id="installOverlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="installTitle" style="position:fixed;inset:0;z-index:9999;background:rgba(10,25,18,.72);display:none;align-items:center;justify-content:center;padding:max(18px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));box-sizing:border-box">
+<div style="background:#fdf8ec;color:#1e3a2f;border-radius:18px;max-width:420px;width:100%;box-sizing:border-box;max-height:calc(100dvh - 36px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch;padding:22px;box-shadow:0 18px 50px rgba(0,0,0,.35);font-size:16px;line-height:1.5">
 <h2 id="installTitle" style="margin:0 0 10px">📲 Installa MathLab Arena</h2>
 <div id="installSteps"></div>
 <button class="btn" id="installClose" style="width:100%;margin-top:16px;min-height:48px">Ho capito</button>
 </div></div>
 <script>
 (function(){
-  var deferred=null;
+  var deferred=null,installed=false;
   var btn=document.getElementById('installApp');
   var overlay=document.getElementById('installOverlay');
   var steps=document.getElementById('installSteps');
   function standalone(){return window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: fullscreen)').matches||window.navigator.standalone===true;}
-  function refresh(){ if(btn) btn.style.display=standalone()?'none':''; }
+  function refresh(){ if(btn) btn.style.display=(standalone()||installed)?'none':''; }
   window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;refresh();});
-  window.addEventListener('appinstalled',function(){deferred=null;refresh();if(overlay){overlay.classList.add('hidden');overlay.style.display='none';}});
+  window.addEventListener('appinstalled',function(){installed=true;deferred=null;refresh();if(overlay){overlay.classList.add('hidden');overlay.style.display='none';}});
   function show(html){steps.innerHTML=html;overlay.classList.remove('hidden');overlay.style.display='flex';}
   if(btn)btn.addEventListener('click',function(){
     if(standalone()){show('<p>L\'app è già installata: la stai usando a tutto schermo. 🎓</p>');return;}
-    if(deferred){deferred.prompt();deferred.userChoice.then(function(){deferred=null;refresh();});return;}
+    if(deferred){var d=deferred;deferred=null;d.prompt();d.userChoice.then(function(c){if(c&&c.outcome==='accepted'){installed=true;if(overlay){overlay.classList.add('hidden');overlay.style.display='none';}}refresh();}).catch(function(){refresh();});return;}
     var ua=navigator.userAgent||'';
     var ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-    if(ios){
+    var inApp=/Instagram|FBAN|FBAV|FB_IAB|WhatsApp|Line\/|TikTok|musical_ly|Snapchat|Twitter|; wv\)/.test(ua);
+    var desktop=!ios&&!/Android|Mobile|Tablet/.test(ua);
+    if(inApp){
+      show('<p>Stai aprendo MathLab Arena <b>dentro un’altra app</b> (Instagram, Facebook, WhatsApp…): da qui l’installazione non è possibile.</p><ol style="margin:8px 0;padding-left:22px"><li>Tocca il menu <b>⋮</b> (o <b>···</b>) in alto</li><li>Tocca <b>«Apri nel browser»</b> (Chrome o Safari)</li><li>Nel browser tocca di nuovo <b>«Installa l’app»</b> qui in MathLab Arena</li></ol>');
+    }else if(desktop){
+      show('<p>Su <b>computer</b> (Chrome o Edge):</p><ol style="margin:8px 0;padding-left:22px"><li>Guarda la <b>barra dell’indirizzo</b>: clicca l’icona <b>Installa</b> (schermo con freccia) a destra</li><li>Oppure apri il menu <b>⋮</b> del browser e scegli <b>«Installa MathLab Arena»</b> / <b>«Salva e condividi → Installa pagina come app»</b></li><li>Conferma con <b>Installa</b></li></ol><p>L’app si aprirà in una sua finestra, anche offline. Su Firefox/Safari desktop l’installazione potrebbe non essere disponibile: usa Chrome o Edge, oppure aggiungi la pagina ai preferiti.</p>');
+    }else if(ios){
       show('<p>Su <b>iPhone/iPad</b>:</p><ol style="margin:8px 0;padding-left:22px"><li>Tocca <b>Condividi</b> ⬆️ in basso in Safari</li><li>Scorri e tocca <b>«Aggiungi alla schermata Home»</b></li><li>Tocca <b>Aggiungi</b></li></ol><p>Troverai l\'icona di MathLab Arena sulla Home: si apre come un\'app vera, a tutto schermo e offline, con l\'intro di Marilù.</p>');
     }else{
       show('<p>Su <b>Android</b>:</p><ol style="margin:8px 0;padding-left:22px"><li>Tocca il menu <b>⋮</b> del browser</li><li>Tocca <b>«Installa app»</b> oppure <b>«Aggiungi a schermata Home»</b></li><li>Conferma con <b>Installa</b></li></ol><p>Troverai l\'icona di MathLab Arena sulla Home: si apre come un\'app vera, a tutto schermo e offline, con l\'intro di Marilù.</p>');

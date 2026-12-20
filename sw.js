@@ -1,12 +1,11 @@
 /* MathLab Arena — service worker: app installabile e offline.
-   Strategia: rete prima per la pagina (aggiornamenti subito),
-   cache come riserva offline; cache-first per icone e manifest. */
-const CACHE = 'mathlab-arena-v1';
+   Strategia: rete prima per la pagina (aggiornamenti subito, solo risposte
+   ok in cache), cache come riserva offline; stale-while-revalidate per
+   icone e manifest (subito dalla cache, aggiornati in sottofondo). */
+const CACHE = 'mathlab-arena-v2';
 const CORE = [
-  './',
   './index.html',
   './manifest.webmanifest',
-  './icon.png',
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png',
@@ -36,21 +35,28 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put('./index.html', copy));
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((cache) => cache.put('./index.html', copy));
+          }
           return res;
         })
-        .catch(() => caches.match('./index.html').then((r) => r || caches.match('./')))
+        .catch(() => caches.match('./index.html'))
     );
     return;
   }
+  /* Stale-while-revalidate: risposta immediata dalla cache se c'è,
+     aggiornamento in sottofondo solo con risposte ok. */
   event.respondWith(
-    caches.match(req).then((cached) => cached || fetch(req).then((res) => {
-      if (res.ok) {
-        const copy = res.clone();
-        caches.open(CACHE).then((cache) => cache.put(req, copy));
-      }
-      return res;
-    }))
+    caches.match(req).then((cached) => {
+      const network = fetch(req).then((res) => {
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((cache) => cache.put(req, copy));
+        }
+        return res;
+      }).catch(() => cached);
+      return cached || network;
+    })
   );
 });
